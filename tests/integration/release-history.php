@@ -77,20 +77,20 @@ $manifest_display_contents = '';
 $release_notes_path = $history_path;
 $release_notes_entries = $releases;
 $remote_manifest_url = FEU_Einsatz_Updater::get_manifest_url();
-$functions_reference_path = FEU_EINSATZ_PLUGIN_DIR . 'docs/PLUGIN_FUNCTIONS_AND_FILES.md';
-$update_guide_path = FEU_EINSATZ_PLUGIN_DIR . 'docs/UPDATE_HOSTING_AND_GITHUB.md';
-$docs_directory = FEU_EINSATZ_PLUGIN_DIR . 'docs';
-$templates_directory = FEU_EINSATZ_PLUGIN_DIR . 'templates';
+$functions_reference_path = 'docs/PLUGIN_FUNCTIONS_AND_FILES.md';
+$update_guide_path = 'docs/UPDATE_HOSTING_AND_GITHUB.md';
+$docs_directory = 'docs/';
+$templates_directory = 'templates/';
 
-$expected_manifest_url = 'https://github.com/wdmin-com/feuer-einsatzberichte/releases/latest/download/update-manifest.json';
+$expected_manifest_url = 'https://wdmin.com/projekt/plugins/feuer-einsatzberichte/update-manifest.json';
 if ($expected_manifest_url !== FEU_Einsatz_Updater::get_default_manifest_url()) {
-    fwrite(STDERR, "::error title=Release updater integration test::The default manifest is not served by the latest GitHub release.\n");
+    fwrite(STDERR, "::error title=Release updater integration test::The default manifest is not served from wdmin.com/projekt/plugins/feuer-einsatzberichte/.\n");
     exit(1);
 }
 
-$expected_package_url = 'https://github.com/wdmin-com/feuer-einsatzberichte/releases/download/v' . FEU_EINSATZ_VERSION . '/feuer-einsatzberichte-' . FEU_EINSATZ_VERSION . '.zip';
+$expected_package_url = 'https://wdmin.com/projekt/plugins/feuer-einsatzberichte/feuer-einsatzberichte.zip';
 if ($expected_package_url !== FEU_Einsatz_Updater::build_package_url()) {
-    fwrite(STDERR, "::error title=Release updater integration test::The version package URL does not match the GitHub release asset.\n");
+    fwrite(STDERR, "::error title=Release updater integration test::The package URL does not match wdmin.com/projekt/plugins/feuer-einsatzberichte/.\n");
     exit(1);
 }
 
@@ -112,6 +112,12 @@ foreach (array_slice($releases, 0, 10) as $release) {
 
 if (isset($releases[10]) && false !== strpos($html, '>' . esc_html((string) $releases[10]['version']) . '</h4>')) {
     fwrite(STDERR, "::error title=Release history integration test::Settings render more than ten release entries.\n");
+    exit(1);
+}
+
+// The update section must not reveal server folders or the plugin location.
+if (false !== strpos($html, untrailingslashit(FEU_EINSATZ_PLUGIN_DIR)) || false !== strpos($html, ABSPATH)) {
+    fwrite(STDERR, "::error title=Release updater integration test::The update section shows a server path.\n");
     exit(1);
 }
 

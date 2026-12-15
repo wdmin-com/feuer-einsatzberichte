@@ -14,7 +14,9 @@ $ids = [];
 $old_get = $_GET;
 $old_request = $_REQUEST;
 try {
-    foreach (['newer' => '2047-09-12', 'older' => '2047-01-13'] as $label => $date) {
+    // The first page shows the featured report plus min(6, posts_per_page) rows,
+    // so with one post per page the third (oldest) report lands on page two.
+    foreach (['newer' => '2047-09-12', 'middle' => '2047-05-10', 'older' => '2047-01-13'] as $label => $date) {
         $id = wp_insert_post([
             'post_type' => 'post',
             'post_status' => 'publish',
@@ -38,6 +40,7 @@ try {
     ]);
     if (false === stripos($html, 'Pagination older ' . $suffix)
         || false !== stripos($html, 'Pagination newer ' . $suffix)
+        || false !== stripos($html, 'Pagination middle ' . $suffix)
         || false === strpos($html, 'feu_page=1')
         || false === strpos($html, 'jahr=2047')
         || false !== strpos($html, '/page/2/')) {
