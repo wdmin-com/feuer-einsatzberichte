@@ -84,6 +84,13 @@ if (isset($active_tab) && 'medien' !== (string) $active_tab) {
         </section>
 
         <section class="feu-admin-settings-surface">
+            <figure class="feu-watermark-sample" data-feu-watermark-sample>
+                <div class="feu-watermark-sample-image">
+                    <img alt="" hidden data-feu-watermark-sample-logo />
+                    <span data-feu-watermark-sample-text></span>
+                </div>
+                <figcaption><?php esc_html_e('Beispielvorschau des Wasserzeichens', 'feuer-einsatzberichte'); ?></figcaption>
+            </figure>
             <div class="feu-admin-settings-range-grid">
                 <label class="feu-admin-settings-range-card">
                     <span><?php esc_html_e('Deckkraft des Bild-Wasserzeichens', 'feuer-einsatzberichte'); ?></span>
@@ -116,3 +123,33 @@ if (isset($active_tab) && 'medien' !== (string) $active_tab) {
         </section>
     </div>
 </div>
+<script>
+(function () {
+    var sample = document.querySelector('[data-feu-watermark-sample]');
+    var selectedLogo = document.getElementById('feu-einsatz-watermark-image-preview');
+    var enabled = document.getElementById('feu_einsatz_photo_watermark_enabled');
+    var text = document.getElementById('feu_einsatz_photo_watermark_text');
+    var scale = document.getElementById('feu_einsatz_photo_watermark_scale');
+    var opacity = document.getElementById('feu_einsatz_photo_watermark_opacity');
+    var sampleLogo = sample.querySelector('[data-feu-watermark-sample-logo]');
+    var sampleText = sample.querySelector('[data-feu-watermark-sample-text]');
+
+    function updateSample() {
+        var image = selectedLogo.querySelector('img');
+        sampleLogo.hidden = !enabled.checked || !image;
+        if (image && sampleLogo.getAttribute('src') !== image.src) {
+            sampleLogo.src = image.src;
+        }
+        sampleLogo.style.maxWidth = Math.max(10, Math.min(90, Number(scale.value))) + '%';
+        sampleLogo.style.maxHeight = sampleLogo.style.maxWidth;
+        sampleLogo.style.opacity = Math.max(5, Math.min(100, Number(opacity.value))) / 100;
+        sampleText.textContent = enabled.checked ? text.value : <?php echo wp_json_encode(__('Wasserzeichen deaktiviert', 'feuer-einsatzberichte')); ?>;
+    }
+
+    [enabled, text, scale, opacity].forEach(function (control) {
+        control.addEventListener('input', updateSample);
+    });
+    new MutationObserver(updateSample).observe(selectedLogo, { childList: true, subtree: true, attributes: true });
+    updateSample();
+}());
+</script>

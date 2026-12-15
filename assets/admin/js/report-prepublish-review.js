@@ -85,8 +85,8 @@
         urlState = state;
         var messages = {
             checking: strings.checking || 'URL wird geprüft …',
-            available: strings.available || 'URL ist verfügbar.',
-            conflict: strings.conflict || 'Diese URL wird bereits verwendet. Bitte den Titel ändern.',
+            available: strings.available || 'Die endgültige URL wird beim Speichern von WordPress festgelegt. Doppelte Titel erhalten automatisch einen eindeutigen Zusatz.',
+            conflict: strings.conflict || 'WordPress ergänzt bei doppelten Titeln automatisch einen eindeutigen Zusatz zur URL.',
             missing_category: strings.missingCategory || 'Bitte eine Hauptkategorie wählen.',
             unavailable: strings.unavailable || 'Die URL kann gerade nicht geprüft werden.',
             legacy: strings.legacy || 'Die URL wird beim Speichern festgelegt.'
@@ -156,10 +156,9 @@
 
         var precision = field('feu_einsatz_map_public_precision');
         var mapStatus = form.querySelector('[data-feu-address-map-preview-status]');
-        var mapMode = form.querySelector('[data-feu-address-map-preview-mode]');
         panel.querySelector('[data-feu-review-map]').textContent = precision === 'hidden'
             ? 'Öffentliche Karte deaktiviert'
-            : [(mapMode ? mapMode.textContent.trim() : ''), (mapStatus ? mapStatus.textContent.trim() : '')].filter(Boolean).join(' · ') || 'Kartenvorschau noch nicht geladen';
+            : ['Öffentlich: ungefährer Einsatzbereich (mind. 500 m)', mapStatus ? mapStatus.textContent.trim() : ''].filter(Boolean).join(' · ');
         updateChecklist();
     }
     openButtons.forEach(function (open) {

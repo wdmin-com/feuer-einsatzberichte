@@ -116,8 +116,7 @@ $dashboard_url = admin_url('admin.php?page=feuer-einsatzberichte');
     <section class="feu-admin-card">
         <div class="feu-admin-card-header">
             <div>
-                <h2><?php esc_html_e('Kartenbild-Status', 'feuer-einsatzberichte'); ?></h2>
-                <p><?php esc_html_e('Zeigt, ob ein Bericht auf Geocoding, Kartenbild oder manuelle Korrektur wartet.', 'feuer-einsatzberichte'); ?></p>
+                <h2><?php esc_html_e('Handlungsbedarf bei Kartenbildern', 'feuer-einsatzberichte'); ?></h2>
             </div>
             <span class="feu-einsatz-dashboard-mapqueue-count"><?php echo esc_html((string) ($map_queue_counters['total'] ?? 0)); ?></span>
         </div>

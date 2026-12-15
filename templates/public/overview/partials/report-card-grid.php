@@ -1,19 +1,20 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
 $report = isset($report) && is_array($report) ? $report : [];
-$image_loading = isset($image_loading) ? (string) $image_loading : 'lazy';
-$show_image = !empty($report['image_url']);
 ?>
-<article class="feuer-call-card">
-    <?php if ($show_image) : ?>
-        <a class="feuer-call-card-media" href="<?php echo esc_url($report['permalink']); ?>" aria-label="<?php echo esc_attr($report['title']); ?>">
-            <?php echo FEU_Einsatz_Template_Helpers::render_overview_card_image($report, 'feuer-call-card-image', ['loading' => $image_loading, 'fetchpriority' => 'auto']); ?>
-        </a>
-    <?php endif; ?>
-    <div class="feuer-call-card-body">
-        <?php if (!empty($report['category']['name'])) : ?><span class="feuer-call-category"><?php echo esc_html($report['category']['name']); ?></span><?php endif; ?>
+<article class="feuer-call-card feuer-call-row">
+    <div class="feuer-call-number">
+        <span><?php esc_html_e('Einsatz-Nr.', 'feuer-einsatzberichte'); ?></span>
+        <strong><?php echo esc_html(!empty($report['number']) ? $report['number'] . '/' . $report['year'] : '—'); ?></strong>
+    </div>
+    <div class="feuer-call-row-content">
+        <?php if (!empty($report['category']['name'])) : ?>
+            <span class="feuer-call-category"><?php echo esc_html($report['category']['name']); ?></span>
+        <?php endif; ?>
         <h2><a href="<?php echo esc_url($report['permalink']); ?>"><?php echo esc_html($report['title']); ?></a></h2>
-        <p><?php echo esc_html($report['event_date']); ?><?php if (!empty($report['event_time'])) : ?> · <?php echo esc_html($report['event_time']); ?> Uhr<?php endif; ?></p>
-        <?php if (!empty($report['excerpt'])) : ?><div class="feuer-call-card-excerpt"><?php echo esc_html($report['excerpt']); ?></div><?php endif; ?>
+        <?php if ('' !== trim((string) ($report['excerpt'] ?? ''))) : ?>
+            <p class="feu-einsatz-compact-excerpt"><?php echo esc_html($report['excerpt']); ?></p>
+        <?php endif; ?>
+        <p class="feuer-call-row-date"><?php echo esc_html($report['event_date']); ?><?php if (!empty($report['event_time'])) : ?> · <?php echo esc_html($report['event_time']); ?><?php endif; ?></p>
     </div>
 </article>

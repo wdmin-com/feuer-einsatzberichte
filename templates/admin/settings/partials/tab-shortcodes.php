@@ -12,6 +12,8 @@ if (!defined('ABSPATH')) {
         <div class="feu-admin-settings-section-header">
             <h2><?php esc_html_e('Shortcodes', 'feuer-einsatzberichte'); ?></h2>
             <p class="description"><?php esc_html_e('Alle verfügbaren Shortcodes des Plugins. Die Codes können direkt in WordPress-Seiten, Beiträge oder Widget-Bereiche eingefügt werden.', 'feuer-einsatzberichte'); ?></p>
+            <label><?php esc_html_e('Shortcode suchen', 'feuer-einsatzberichte'); ?> <input type="search" data-feu-shortcode-search /></label>
+            <p data-feu-shortcode-feedback aria-live="polite"></p>
         </div>
     </div>
 
@@ -215,6 +217,8 @@ if (!defined('ABSPATH')) {
                         <p class="description"><?php echo esc_html($sc['description']); ?></p>
 
                         <?php if (!empty($sc['attributes'])) : ?>
+                            <details>
+                            <summary><?php esc_html_e('Attribute', 'feuer-einsatzberichte'); ?></summary>
                             <table class="feu-shortcode-atts widefat striped">
                                 <thead>
                                     <tr>
@@ -235,8 +239,7 @@ if (!defined('ABSPATH')) {
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
-                        <?php else : ?>
-                            <p class="description feu-shortcode-no-atts"><?php esc_html_e('Keine Attribute – Shortcode wird ohne Parameter verwendet.', 'feuer-einsatzberichte'); ?></p>
+                            </details>
                         <?php endif; ?>
 
                         <div class="feu-shortcode-example">
@@ -245,7 +248,7 @@ if (!defined('ABSPATH')) {
                             <button type="button"
                                     class="button button-small feu-shortcode-copy"
                                     data-code="<?php echo esc_attr($sc['example']); ?>"
-                                    title="<?php esc_attr_e('In Zwischenablage kopieren', 'feuer-einsatzberichte'); ?>">
+                                    aria-label="<?php echo esc_attr(sprintf(__('%s kopieren', 'feuer-einsatzberichte'), $sc['label'])); ?>">
                                 <span class="ti ti-copy" aria-hidden="true"></span>
                                 <?php esc_html_e('Kopieren', 'feuer-einsatzberichte'); ?>
                             </button>
@@ -261,16 +264,18 @@ if (!defined('ABSPATH')) {
 <style>
 .feu-shortcodes-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
     gap: 16px;
     padding: 0 0 20px;
 }
 .feu-shortcode-card {
     margin: 0 !important;
+    min-width: 0;
     padding: 0;
 }
 .feu-shortcode-card-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
@@ -285,7 +290,8 @@ if (!defined('ABSPATH')) {
     padding: 3px 8px;
     border-radius: 3px;
     font-family: monospace;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 .feu-shortcode-label {
     font-size: 13px;
@@ -301,6 +307,8 @@ if (!defined('ABSPATH')) {
 .feu-shortcode-atts {
     margin: 0 0 12px;
     font-size: 12px;
+    table-layout: fixed;
+    overflow-wrap: anywhere;
 }
 .feu-shortcode-atts th {
     font-weight: 600;
@@ -358,35 +366,35 @@ if (!defined('ABSPATH')) {
 
 <script>
 (function() {
-    document.querySelectorAll('.feu-shortcode-copy').forEach(function(btn) {
-        btn.addEventListener('click', function() {
+    var panel = document.getElementById('tab-shortcodes');
+    var feedback = panel.querySelector('[data-feu-shortcode-feedback]');
+    var search = panel.querySelector('[data-feu-shortcode-search]');
+    search.addEventListener('input', function() {
+        var term = search.value.trim().toLocaleLowerCase('de');
+        var visible = 0;
+        panel.querySelectorAll('.feu-shortcode-card').forEach(function(card) {
+            card.hidden = !card.textContent.toLocaleLowerCase('de').includes(term);
+            visible += card.hidden ? 0 : 1;
+        });
+        feedback.textContent = visible ? '' : <?php echo wp_json_encode(__('Keine passenden Shortcodes gefunden.', 'feuer-einsatzberichte')); ?>;
+    });
+
+    panel.querySelectorAll('.feu-shortcode-copy').forEach(function(btn) {
+        btn.addEventListener('click', async function() {
             var code = btn.dataset.code || '';
-            if (!code) return;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(code).then(function() {
-                    btn.classList.add('copied');
-                    btn.textContent = '✓ Kopiert';
-                    setTimeout(function() {
-                        btn.classList.remove('copied');
-                        btn.innerHTML = '<span class="ti ti-copy" aria-hidden="true"></span> Kopieren';
-                    }, 1800);
-                });
-            } else {
-                var ta = document.createElement('textarea');
-                ta.value = code;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.focus();
-                ta.select();
-                try { document.execCommand('copy'); } catch (e) {}
-                document.body.removeChild(ta);
+            try {
+                await navigator.clipboard.writeText(code);
+                feedback.textContent = <?php echo wp_json_encode(__('Shortcode kopiert.', 'feuer-einsatzberichte')); ?>;
                 btn.classList.add('copied');
-                btn.textContent = '✓ Kopiert';
-                setTimeout(function() {
-                    btn.classList.remove('copied');
-                    btn.innerHTML = '<span class="ti ti-copy" aria-hidden="true"></span> Kopieren';
-                }, 1800);
+                window.setTimeout(function() { btn.classList.remove('copied'); }, 1800);
+            } catch (error) {
+                var example = btn.closest('.feu-shortcode-example').querySelector('code');
+                var range = document.createRange();
+                range.selectNodeContents(example);
+                var selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                feedback.textContent = <?php echo wp_json_encode(__('Kopieren nicht verfügbar. Der Shortcode ist für manuelles Kopieren markiert.', 'feuer-einsatzberichte')); ?>;
             }
         });
     });

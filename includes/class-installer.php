@@ -489,10 +489,10 @@ class FEU_Einsatz_Installer {
             'feu_einsatz_map_preview_show_panel_address' => 1,
             'feu_einsatz_map_preview_panel_position' => 'bottom-left',
             'feu_einsatz_map_preview_show_street_label' => 1,
-            'feu_einsatz_map_preview_street_label_prefix' => 'Einsatz Straße',
+            'feu_einsatz_map_preview_street_label_prefix' => 'Einsatzort',
             'feu_einsatz_map_preview_street_label_position' => 'auto',
             'feu_einsatz_map_preview_show_attribution' => 1,
-            'feu_einsatz_map_preview_attribution_text' => 'Leaflet | ' . html_entity_decode('&copy;', ENT_QUOTES, 'UTF-8') . ' OpenStreetMap contributors',
+            'feu_einsatz_map_preview_attribution_text' => 'Leaflet | © OpenStreetMap contributors',
             'feu_einsatz_map_preview_attribution_position' => 'bottom-right',
             'feu_einsatz_map_label_style' => 'bubble',
             'feu_einsatz_map_label_text_color' => '#ffffff',
@@ -521,6 +521,7 @@ class FEU_Einsatz_Installer {
             'feu_einsatz_related_reports_display' => 'cards',
             'feu_einsatz_related_reports_count' => 6,
             'feu_einsatz_single_desaturate_organizations' => 0,
+            'feu_einsatz_single_organizations_display' => 'chips',
             'feu_einsatz_single_info_fields' => ['street', 'location', 'date', 'time', 'category', 'organizations'],
             'feu_einsatz_single_map_display_mode' => 'live',
             'feu_einsatz_single_map_privacy_mode' => 'always',
@@ -941,6 +942,11 @@ class FEU_Einsatz_Installer {
         }
 
         if (version_compare($current_version, FEU_EINSATZ_VERSION, '<')) {
+            $station_name = get_option('feu_einsatz_area_station_name', '');
+            $clean_station_name = FEU_Einsatz_Template_Helpers::sanitize_station_name($station_name);
+            if (is_string($station_name) && $station_name !== $clean_station_name) {
+                update_option('feu_einsatz_area_station_name', $clean_station_name, false);
+            }
             if (version_compare($current_version, '3.2.44', '<')) {
                 self::prepare_legacy_demo_map_repair();
             }

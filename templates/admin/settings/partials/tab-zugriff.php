@@ -28,6 +28,10 @@ $plugin_full_access_roles = isset($plugin_full_access_roles) && is_array($plugin
         </div>
     </div>
 
+    <?php if (!$plugin_access_roles || !$plugin_access_sections) : ?>
+        <p class="feu-admin-empty-state"><?php esc_html_e('Für diese Ansicht stehen keine bearbeitbaren Rollen zur Verfügung. Administratoren können die Zugriffsregeln unter Einstellungen → Zugriff prüfen.', 'feuer-einsatzberichte'); ?></p>
+    <?php endif; ?>
+
     <div class="feu-admin-access-grid">
         <?php foreach ($plugin_access_sections as $section_key => $section_definition) : ?>
             <?php

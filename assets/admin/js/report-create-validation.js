@@ -111,6 +111,7 @@
 
         var node = document.createElement('p');
         node.className = 'feu-einsatz-field-error';
+        node.id = field.id + '-error';
         node.setAttribute('data-feu-field-error-for', field.id);
         node.setAttribute('aria-live', 'polite');
         node.hidden = true;
@@ -130,6 +131,17 @@
 
         field.classList.toggle('feu-einsatz-field-invalid', !valid);
         field.setAttribute('aria-invalid', valid ? 'false' : 'true');
+        var describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) {
+            return id && id !== errorNode.id;
+        });
+        if (!valid) {
+            describedBy.push(errorNode.id);
+        }
+        if (describedBy.length) {
+            field.setAttribute('aria-describedby', describedBy.join(' '));
+        } else {
+            field.removeAttribute('aria-describedby');
+        }
         errorNode.textContent = valid ? '' : configField.message;
         errorNode.hidden = valid;
         return valid ? '' : configField.message;
@@ -187,6 +199,25 @@
             var link = document.createElement('a');
             link.href = '#' + message.id;
             link.textContent = message.text;
+            link.addEventListener('click', function (event) {
+                var target = document.getElementById(message.id);
+                if (!target) {
+                    return;
+                }
+                event.preventDefault();
+                var ancestor = target.parentElement;
+                while (ancestor && ancestor !== form) {
+                    if (ancestor.tagName === 'DETAILS') {
+                        ancestor.open = true;
+                    }
+                    ancestor = ancestor.parentElement;
+                }
+                var control = target.matches('input, select, textarea') ? target : target.querySelector('input[aria-invalid="true"], input, select, textarea');
+                if (control) {
+                    control.focus();
+                }
+                target.scrollIntoView({ block: 'center' });
+            });
             item.appendChild(link);
             noticeList.appendChild(item);
         });

@@ -96,9 +96,9 @@ final class FEU_Einsatz_Report_Post_Type {
             'query_var' => true,
             'hierarchical' => false,
             'supports' => ['title', 'editor', 'author', 'excerpt', 'thumbnail', 'comments', 'revisions'],
-            // Keep existing tags and term relationships visible after a legacy
-            // post is converted; the migration never recreates terms.
-            'taxonomies' => ['category', 'post_tag', FEU_Einsatz_Report_Taxonomy::TAXONOMY],
+            // Einsatzstichworte use their dedicated taxonomy; standard blog
+            // categories are retained only for legacy permalink metadata.
+            'taxonomies' => ['post_tag', FEU_Einsatz_Report_Taxonomy::TAXONOMY],
             'capability_type' => 'post',
             // Creation goes through the plugin form, which validates the URL
             // category and writes the report marker before exposing a route.

@@ -2054,8 +2054,34 @@ class FEU_Einsatz_Database {
      * Kategorie-Statistiken abrufen
      */
     public function get_category_statistics($jahr = null) {
-        if (!$jahr) $jahr = date('Y');
-        $event_year_sql = $this->get_statistics_event_year_sql('event_date', 'p');
+        $jahr = absint($jahr ?: current_time('Y'));
+
+        return $this->get_category_statistics_for_period(
+            sprintf('%04d-01-01', $jahr),
+            sprintf('%04d-12-31', $jahr)
+        );
+    }
+
+    /**
+     * Return one primary keyword count per published report in a date range.
+     */
+    public function get_category_statistics_for_period($date_from, $date_to) {
+        $date_from = is_scalar($date_from) ? (string) $date_from : '';
+        $date_to = is_scalar($date_to) ? (string) $date_to : '';
+        $valid_date = static function($value) {
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+                return false;
+            }
+
+            [$year, $month, $day] = array_map('intval', explode('-', $value));
+            return checkdate($month, $day, $year);
+        };
+
+        if (!$valid_date($date_from) || !$valid_date($date_to) || $date_from > $date_to) {
+            return [];
+        }
+
+        $event_date_sql = $this->get_statistics_event_date_sql('event_date', 'p');
 
         // The donut is a partition of reports, not a count of term
         // relationships. A report with several keywords must appear once.
@@ -2066,10 +2092,11 @@ class FEU_Einsatz_Database {
             LEFT JOIN {$this->wpdb->postmeta} event_date ON p.ID = event_date.post_id AND event_date.meta_key = '_feu_einsatz_datum'
             WHERE p.post_type IN ('post', 'einsatzbericht')
               AND p.post_status = 'publish'
-              AND {$event_year_sql} = %d
+              AND {$event_date_sql} >= %s
+              AND {$event_date_sql} <= %s
               AND pm.meta_key = '_feu_einsatz_einsatzbericht'
               AND pm.meta_value = '1'
-        ", $jahr)));
+        ", $date_from, $date_to)));
         if (!$post_ids) {
             return [];
         }
@@ -2937,31 +2964,10 @@ class FEU_Einsatz_Database {
         $args = wp_parse_args($args, [
             'limit' => 100,
             'offset' => 0,
-            'action_type' => '',
-            'entity_type' => '',
-            'search' => '',
         ]);
 
-        $where = ['1=1'];
-        $params = [];
-
-        if ('' !== $args['action_type']) {
-            $where[] = 'action_type = %s';
-            $params[] = sanitize_key($args['action_type']);
-        }
-
-        if ('' !== $args['entity_type']) {
-            $where[] = 'entity_type = %s';
-            $params[] = sanitize_key($args['entity_type']);
-        }
-
-        if ('' !== $args['search']) {
-            $like = '%' . $this->wpdb->esc_like((string) $args['search']) . '%';
-            $where[] = '(user_name LIKE %s OR message LIKE %s OR details LIKE %s OR page_slug LIKE %s)';
-            array_push($params, $like, $like, $like, $like);
-        }
-
-        $sql = "SELECT * FROM {$this->table_logs} WHERE " . implode(' AND ', $where) . ' ORDER BY created_at DESC LIMIT %d OFFSET %d';
+        [$where, $params] = $this->build_log_filters($args);
+        $sql = "SELECT * FROM {$this->table_logs} WHERE {$where} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d";
         $params[] = max(1, (int) $args['limit']);
         $params[] = max(0, (int) $args['offset']);
 
@@ -2969,10 +2975,20 @@ class FEU_Einsatz_Database {
     }
 
     public function count_logs($args = []) {
+        [$where, $params] = $this->build_log_filters($args);
+        $sql = "SELECT COUNT(*) FROM {$this->table_logs} WHERE {$where}";
+
+        return (int) $this->wpdb->get_var($params ? $this->wpdb->prepare($sql, $params) : $sql);
+    }
+
+    private function build_log_filters(array $args): array {
         $args = wp_parse_args($args, [
             'action_type' => '',
             'entity_type' => '',
             'search' => '',
+            'exclude_visits' => false,
+            'from' => '',
+            'through' => '',
         ]);
 
         $where = ['1=1'];
@@ -2981,6 +2997,8 @@ class FEU_Einsatz_Database {
         if ('' !== $args['action_type']) {
             $where[] = 'action_type = %s';
             $params[] = sanitize_key($args['action_type']);
+        } elseif ($args['exclude_visits']) {
+            $where[] = "action_type <> 'page_visit'";
         }
 
         if ('' !== $args['entity_type']) {
@@ -2994,13 +3012,16 @@ class FEU_Einsatz_Database {
             array_push($params, $like, $like, $like, $like);
         }
 
-        $sql = "SELECT COUNT(*) FROM {$this->table_logs} WHERE " . implode(' AND ', $where);
-
-        if (empty($params)) {
-            return (int) $this->wpdb->get_var($sql);
+        if ('' !== $args['from']) {
+            $where[] = 'created_at >= %s';
+            $params[] = $args['from'] . ' 00:00:00';
+        }
+        if ('' !== $args['through']) {
+            $where[] = 'created_at <= %s';
+            $params[] = $args['through'] . ' 23:59:59';
         }
 
-        return (int) $this->wpdb->get_var($this->wpdb->prepare($sql, $params));
+        return [implode(' AND ', $where), $params];
     }
 
     public function save_archive($data) {

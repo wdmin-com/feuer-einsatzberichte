@@ -13,9 +13,8 @@ body.feu-admin-ui--modern-shell {
     --feu-admin-success: #2f9e44;
     --feu-admin-warning: #d97706;
     --feu-admin-danger: #d92d20;
-    --feu-admin-font: "Inter var", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background: var(--feu-admin-bg);
-    font-family: var(--feu-admin-font);
+    font-family: var(--feu-ui-font, system-ui, sans-serif);
 }
 
 body.feu-admin-ui--modern-shell .wrap.feu-admin-page,
@@ -533,18 +532,6 @@ body.feu-admin-ui--modern-shell .feu-einsatz-tab-content h2 {
     margin-top: 0;
 }
 
-body.feu-admin-ui--modern-shell .feu-admin-form-footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    margin-top: 18px;
-    padding: 14px 18px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid var(--feu-admin-border);
-    box-shadow: var(--feu-admin-shadow-soft);
-}
-
 body.feu-admin-ui--modern-shell .feu-admin-form-footer .submit {
     margin: 0;
     padding: 0;
@@ -893,45 +880,6 @@ body.feu-admin-ui--modern-shell .feu-admin-settings-shell.feu-admin-settings-she
 
 body.feu-admin-ui--modern-shell .feu-admin-settings-topbar {
     min-width: 0;
-}
-
-body.feu-admin-ui--modern-shell .feu-admin-settings-shell--topnav .feu-admin-settings-nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 14px 20px;
-    padding: 14px 16px;
-    border-radius: 4px;
-    box-shadow: none;
-}
-
-body.feu-admin-ui--modern-shell .feu-admin-settings-shell--topnav .feu-admin-settings-nav-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-body.feu-admin-ui--modern-shell .feu-admin-settings-shell--topnav .feu-admin-settings-nav-group + .feu-admin-settings-nav-group {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-}
-
-body.feu-admin-ui--modern-shell .feu-admin-settings-shell--topnav .feu-admin-settings-nav-title {
-    margin-bottom: 0;
-    font-size: 10px;
-}
-
-body.feu-admin-ui--modern-shell .feu-admin-settings-shell--topnav .feu-admin-settings-nav-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-body.feu-admin-ui--modern-shell .feu-admin-settings-shell--topnav .feu-admin-settings-link.nav-tab {
-    padding: 8px 12px;
-    border-radius: 4px;
 }
 
 body.feu-admin-ui--modern-shell .feu-admin-access-grid {

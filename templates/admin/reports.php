@@ -24,13 +24,15 @@ $status_labels = [
     'future' => __('Geplant', 'feuer-einsatzberichte'),
     'private' => __('Privat', 'feuer-einsatzberichte'),
 ];
+$has_active_filters = '' !== $report_search || 'all' !== $report_status || $report_year > 0
+    || '' !== $report_date_from || '' !== $report_date_to || 'asc' === $report_order
+    || '' !== $street_filter || '' !== $postcode_filter || '' !== $city_filter;
 ?>
 <div class="wrap feu-admin-page feu-report-list">
     <div class="feu-admin-page-header">
         <div class="feu-admin-page-heading">
-            <span class="feu-admin-page-eyebrow"><?php esc_html_e('Einsatzberichte', 'feuer-einsatzberichte'); ?></span>
             <h1><?php esc_html_e('Alle Berichte', 'feuer-einsatzberichte'); ?></h1>
-            <p><?php esc_html_e('Berichte finden, Kartenbilder ansehen und fehlende Bilder direkt neu generieren.', 'feuer-einsatzberichte'); ?></p>
+            <p><?php echo esc_html(sprintf(_n('%d Bericht', '%d Berichte', (int) $report_query->found_posts, 'feuer-einsatzberichte'), (int) $report_query->found_posts)); ?></p>
         </div>
         <?php if (FEU_Einsatz_Admin::current_user_can_access_plugin_section('create_report')) : ?>
             <a class="button button-primary" href="<?php echo esc_url(admin_url('admin.php?page=feu-einsatz-neuer-bericht')); ?>"><?php esc_html_e('Neuer Bericht', 'feuer-einsatzberichte'); ?></a>
@@ -76,6 +78,15 @@ $status_labels = [
                 <?php endforeach; ?>
             </select>
         </label>
+        <div class="feu-report-list-filter-actions">
+            <button class="button button-primary" type="submit"><?php esc_html_e('Filtern', 'feuer-einsatzberichte'); ?></button>
+            <?php if ($has_active_filters) : ?>
+                <a class="button" href="<?php echo esc_url($report_list_url); ?>"><?php esc_html_e('Zurücksetzen', 'feuer-einsatzberichte'); ?></a>
+            <?php endif; ?>
+        </div>
+        <details class="feu-report-list-secondary-filters" <?php echo '' !== $report_date_from || '' !== $report_date_to || 'asc' === $report_order ? 'open' : ''; ?>>
+            <summary><?php esc_html_e('Zeitraum und Sortierung', 'feuer-einsatzberichte'); ?></summary>
+            <div class="feu-report-list-secondary-fields">
         <label class="feu-report-list-filter-date">
             <span><?php esc_html_e('Zeitraum von', 'feuer-einsatzberichte'); ?></span>
             <input type="date" name="report_date_from" value="<?php echo esc_attr($report_date_from); ?>" />
@@ -91,17 +102,9 @@ $status_labels = [
                 <option value="asc" <?php selected($report_order, 'asc'); ?>><?php esc_html_e('Älteste Einsätze zuerst', 'feuer-einsatzberichte'); ?></option>
             </select>
         </label>
-        <div class="feu-report-list-filter-actions">
-            <button class="button button-primary" type="submit"><?php esc_html_e('Filter anwenden', 'feuer-einsatzberichte'); ?></button>
-        <?php if ('' !== $report_search || 'all' !== $report_status || $report_year > 0 || '' !== $report_date_from || '' !== $report_date_to || 'asc' === $report_order) : ?>
-            <a class="button" href="<?php echo esc_url($report_list_url); ?>"><?php esc_html_e('Filter zurücksetzen', 'feuer-einsatzberichte'); ?></a>
-        <?php endif; ?>
-        </div>
+            </div>
+        </details>
     </form>
-
-    <div class="feu-report-list-count">
-        <?php echo esc_html(sprintf(_n('%d Bericht', '%d Berichte', (int) $report_query->found_posts, 'feuer-einsatzberichte'), (int) $report_query->found_posts)); ?>
-    </div>
 
     <?php if (!empty($report_query->posts)) : ?>
         <div class="feu-report-list-items">
@@ -176,7 +179,18 @@ $status_labels = [
             </nav>
         <?php endif; ?>
     <?php else : ?>
-        <div class="feu-report-list-empty"><?php esc_html_e('Keine Berichte gefunden. Suche, Status oder Zeitraum anpassen.', 'feuer-einsatzberichte'); ?></div>
+        <div class="feu-report-list-empty">
+            <?php if ($report_query_error) : ?>
+                <h2><?php esc_html_e('Berichte konnten nicht geladen werden', 'feuer-einsatzberichte'); ?></h2>
+                <p><?php esc_html_e('Laden Sie die Seite erneut. Wenn der Fehler bleibt, prüfen Sie das Serverprotokoll.', 'feuer-einsatzberichte'); ?></p>
+            <?php elseif ($has_active_filters || $report_page > 1) : ?>
+                <h2><?php esc_html_e('Keine passenden Berichte', 'feuer-einsatzberichte'); ?></h2>
+                <a href="<?php echo esc_url($report_list_url); ?>"><?php esc_html_e('Alle Berichte anzeigen', 'feuer-einsatzberichte'); ?></a>
+            <?php else : ?>
+                <h2><?php esc_html_e('Noch keine Berichte vorhanden', 'feuer-einsatzberichte'); ?></h2>
+                <p><?php esc_html_e('Neue Einsatzberichte erscheinen hier nach dem Speichern.', 'feuer-einsatzberichte'); ?></p>
+            <?php endif; ?>
+        </div>
     <?php endif; ?>
 
     <dialog class="feu-report-map-dialog" data-feu-map-dialog aria-label="<?php esc_attr_e('Kartenbild ansehen', 'feuer-einsatzberichte'); ?>">

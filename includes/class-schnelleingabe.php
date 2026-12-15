@@ -126,6 +126,9 @@ class FEU_Einsatz_Schnelleingabe {
             'street' => $strasse,
             'house_number' => $hausnummer,
             'postal_code' => $plz,
+            'district' => isset($_POST['feu_einsatz_stadtteil']) && is_string($_POST['feu_einsatz_stadtteil'])
+                ? wp_unslash($_POST['feu_einsatz_stadtteil'])
+                : '',
             'city' => $stadt,
             'title' => $post_title,
             'categories' => $submitted_categories,
@@ -154,15 +157,6 @@ class FEU_Einsatz_Schnelleingabe {
         if ('' === $post_title) {
             $post_title = $this->build_default_title($form_values['categories'], $form_values['street'], $form_values['date']);
         }
-        if ('publish' === $status && FEU_Einsatz_Report_Post_Type::slug_conflicts(sanitize_title($post_title))) {
-            $this->set_flash($origin, [
-                'errors' => [__('Ein Einsatzbericht mit dieser URL existiert bereits.', 'feuer-einsatzberichte')],
-                'form_values' => $form_values,
-            ]);
-            wp_safe_redirect($this->get_return_url($origin));
-            exit;
-        }
-
         $event_dt = DateTimeImmutable::createFromFormat(
             'd.m.Y H:i',
             $form_values['date'] . ' ' . $form_values['time'],
@@ -217,6 +211,7 @@ class FEU_Einsatz_Schnelleingabe {
         update_post_meta($post_id, '_feu_einsatz_strasse', $form_values['street']);
         update_post_meta($post_id, '_feu_einsatz_hausnummer', $form_values['house_number']);
         update_post_meta($post_id, '_feu_einsatz_plz', $form_values['postal_code']);
+        update_post_meta($post_id, '_feu_einsatz_stadtteil', $form_values['district']);
         update_post_meta($post_id, '_feu_einsatz_stadt', $form_values['city']);
         update_post_meta($post_id, '_feu_einsatz_datum', $form_values['date']);
         update_post_meta($post_id, '_feu_einsatz_uhrzeit', $form_values['time']);
@@ -356,6 +351,7 @@ class FEU_Einsatz_Schnelleingabe {
             'street' => sanitize_text_field((string) ($values['street'] ?? '')),
             'house_number' => sanitize_text_field((string) ($values['house_number'] ?? '')),
             'postal_code' => sanitize_text_field((string) ($values['postal_code'] ?? '')),
+            'district' => sanitize_text_field((string) ($values['district'] ?? '')),
             'city' => sanitize_text_field((string) ($values['city'] ?? '')),
             'title' => sanitize_text_field((string) ($values['title'] ?? '')),
             'categories' => array_values(array_unique(array_filter(array_map('absint', (array) ($values['categories'] ?? []))))),

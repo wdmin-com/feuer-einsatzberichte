@@ -32,14 +32,15 @@ $vollstaendige_adresse = trim($strasse . ', ' . $plz . ' ' . $stadt);
         
             <?php foreach ($categories as $category): ?>
                 <?php
-                $legacy_id = FEU_Einsatz_Report_Taxonomy::TAXONOMY === $category->taxonomy
-                    ? (int) get_term_meta((int) $category->term_id, FEU_Einsatz_Report_Taxonomy::LEGACY_TERM_META, true)
-                    : (int) $category->term_id;
-                $category_url = $legacy_id ? get_category_link($legacy_id) : home_url('/einsaetze/');
+                $category_url = FEU_Einsatz_Report_Taxonomy::get_report_term_url($category);
                 ?>
-                <a href="<?php echo esc_url(is_wp_error($category_url) ? home_url('/einsaetze/') : $category_url); ?>" class="feu-einsatz-kategorie-badge">
+                <?php if ('' !== $category_url) : ?>
+                <a href="<?php echo esc_url($category_url); ?>" class="feu-einsatz-kategorie-badge">
                     <?php echo esc_html($category->name); ?>
                 </a>
+                <?php else : ?>
+                <span class="feu-einsatz-kategorie-badge"><?php echo esc_html($category->name); ?></span>
+                <?php endif; ?>
             <?php endforeach; ?>
     </div>
     <?php endif; ?>

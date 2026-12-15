@@ -1,7 +1,45 @@
 (function () {
     'use strict';
 
+    function initCategorySearch(form) {
+        var tools = form.querySelector('[data-feu-category-tools]');
+        if (!tools) {
+            return;
+        }
+
+        var search = tools.querySelector('[data-feu-category-search]');
+        var toggle = tools.querySelector('[data-feu-category-toggle]');
+        var chips = Array.from(form.querySelectorAll('[data-feu-category]'));
+        var empty = form.querySelector('[data-feu-category-empty]');
+        var expanded = false;
+
+        function updateCategories() {
+            var keyword = search.value.trim().toLocaleLowerCase('de');
+            var visible = 0;
+            chips.forEach(function (chip) {
+                var name = chip.textContent.trim().toLocaleLowerCase('de');
+                chip.hidden = keyword
+                    ? !name.includes(keyword)
+                    : !expanded && !chip.hasAttribute('data-feu-frequent-category') && !chip.querySelector('input').checked;
+                visible += chip.hidden ? 0 : 1;
+            });
+            empty.hidden = visible > 0;
+            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            toggle.textContent = toggle.getAttribute(expanded ? 'data-expanded-label' : 'data-collapsed-label');
+        }
+
+        search.addEventListener('input', updateCategories);
+        toggle.addEventListener('click', function () {
+            expanded = !expanded;
+            search.value = '';
+            updateCategories();
+        });
+        tools.hidden = false;
+        updateCategories();
+    }
+
     function initQuickEntryForm(form) {
+        initCategorySearch(form);
         var errorsBox = form.querySelector('[data-feu-errors]');
         var errorsList = form.querySelector('[data-feu-errors-list]');
         var participantSearch = form.querySelector('[data-feu-participant-search]');

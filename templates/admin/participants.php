@@ -141,220 +141,6 @@ if (!function_exists('feu_einsatz_render_default_function_selects')) {
         <div class="notice <?php echo $merge_succeeded ? 'notice-success' : 'notice-error'; ?> is-dismissible"><p><?php echo esc_html($merge_message); ?></p></div>
     <?php endif; ?>
 
-    <details class="feu-einsatz-mannschaft-sync" <?php echo $sync_panel_open ? 'open' : ''; ?>>
-        <summary class="feu-einsatz-mannschaft-sync-toggle">
-            <span class="feu-einsatz-mannschaft-sync-toggle-icon ti ti-refresh" aria-hidden="true"></span>
-            <span class="feu-einsatz-mannschaft-sync-toggle-copy">
-                <strong><?php esc_html_e('Feuer-Mannschaft synchronisieren', 'feuer-einsatzberichte'); ?></strong>
-                <small><?php esc_html_e('Vorschau, manuelle Zuordnung und Verbindungen nur bei Bedarf öffnen.', 'feuer-einsatzberichte'); ?></small>
-            </span>
-            <?php if ($mannschaft_available) : ?>
-                <span class="feu-einsatz-mannschaft-sync-toggle-status"><?php echo esc_html(sprintf(__('%d verbunden', 'feuer-einsatzberichte'), count($linked_mannschaft_participants))); ?></span>
-            <?php endif; ?>
-            <span class="feu-einsatz-mannschaft-sync-toggle-chevron ti ti-chevron-down" aria-hidden="true"></span>
-        </summary>
-        <div class="feu-einsatz-mannschaft-sync-body">
-            <div class="feu-einsatz-mannschaft-sync-heading">
-                <div>
-                    <h2><?php esc_html_e('Feuer-Mannschaft: manuelle Synchronisierung', 'feuer-einsatzberichte'); ?></h2>
-                    <p class="description"><?php esc_html_e('Importiert werden nur Vorname, Nachname, Dienstgrad, Funktion und Profilfoto. Ausbildung, lokale Akte, Archivstatus, Einsätze und Statistik werden nicht überschrieben.', 'feuer-einsatzberichte'); ?></p>
-                </div>
-                <?php if ($mannschaft_available) : ?><a class="button" href="<?php echo esc_url(FEU_Einsatz_Mannschaft_Integration::get_management_url()); ?>"><?php esc_html_e('Feuer-Mannschaft öffnen', 'feuer-einsatzberichte'); ?></a><?php endif; ?>
-            </div>
-
-            <?php if ($mannschaft_available) : ?>
-                <div class="feu-einsatz-sync-preview" aria-label="<?php esc_attr_e('Synchronisierungsvorschau', 'feuer-einsatzberichte'); ?>">
-                    <?php foreach ([
-                        'update' => __('Aktualisieren', 'feuer-einsatzberichte'),
-                        'connect' => __('Sicher verbinden', 'feuer-einsatzberichte'),
-                        'create' => __('Neu anlegen', 'feuer-einsatzberichte'),
-                        'review' => __('Prüfung nötig', 'feuer-einsatzberichte'),
-                        'ignored' => __('Ausgeschlossen', 'feuer-einsatzberichte'),
-                    ] as $preview_key => $preview_label) : ?>
-                        <span class="feu-einsatz-sync-preview-item is-<?php echo esc_attr($preview_key); ?>"><strong><?php echo esc_html((string) ($mannschaft_sync_preview['counts'][$preview_key] ?? 0)); ?></strong> <?php echo esc_html($preview_label); ?></span>
-                    <?php endforeach; ?>
-                </div>
-
-                <?php foreach ($mannschaft_sync_preview['rows'] as $preview_row) : ?>
-                    <?php if ('review' !== $preview_row['status']) continue; ?>
-                    <div class="feu-einsatz-sync-review-row">
-                        <div><strong><?php echo esc_html($preview_row['profile']['name']); ?></strong><span aria-hidden="true"> → </span><?php echo esc_html($preview_row['local_name']); ?><br><small><?php esc_html_e('Ähnliche Namen – keine automatische Zuordnung.', 'feuer-einsatzberichte'); ?></small></div>
-                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                            <input type="hidden" name="action" value="feu_einsatz_connect_mannschaft_profile" />
-                            <input type="hidden" name="feu_einsatz_participant_id" value="<?php echo esc_attr((string) $preview_row['participant']->id); ?>" />
-                            <input type="hidden" name="feu_einsatz_mannschaft_profile_id" value="<?php echo esc_attr((string) $preview_row['profile']['id']); ?>" />
-                            <?php wp_nonce_field('feu_einsatz_connect_mannschaft_profile'); ?>
-                            <button type="submit" class="button button-small"><?php esc_html_e('Zuordnung bestätigen', 'feuer-einsatzberichte'); ?></button>
-                        </form>
-                    </div>
-                <?php endforeach; ?>
-
-                <div class="feu-einsatz-mannschaft-sync-actions">
-                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                        <input type="hidden" name="action" value="feu_einsatz_sync_mannschaft_participants" />
-                        <?php wp_nonce_field('feu_einsatz_sync_mannschaft_participants'); ?>
-                        <button type="submit" class="button button-primary"><?php esc_html_e('Jetzt manuell synchronisieren', 'feuer-einsatzberichte'); ?></button>
-                    </form>
-                    <?php $last_sync = (string) get_option('feu_einsatz_mannschaft_last_sync', ''); ?>
-                    <?php if ('' !== $last_sync) : ?><span class="description"><?php echo esc_html(sprintf(__('Letzte manuelle Synchronisierung: %s', 'feuer-einsatzberichte'), $last_sync)); ?></span><?php endif; ?>
-                </div>
-
-                <?php if (!empty($unlinked_participant_rows) && !empty($unlinked_mannschaft_profiles)) : ?>
-                    <section class="feu-einsatz-mannschaft-sync-section">
-                        <h3><?php esc_html_e('Abweichende Namen verbinden', 'feuer-einsatzberichte'); ?></h3>
-                        <p class="description"><?php esc_html_e('Ordnen Sie ein bestehendes lokales Mitglied einmalig dem richtigen Feuer-Mannschaft-Profil zu.', 'feuer-einsatzberichte'); ?></p>
-                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="feu-einsatz-mannschaft-connect-form">
-                            <input type="hidden" name="action" value="feu_einsatz_connect_mannschaft_profile" />
-                            <?php wp_nonce_field('feu_einsatz_connect_mannschaft_profile'); ?>
-                            <label><span><?php esc_html_e('Lokales Mitglied', 'feuer-einsatzberichte'); ?></span><select name="feu_einsatz_participant_id" required><?php foreach ($unlinked_participant_rows as $participant) : ?><option value="<?php echo esc_attr($participant->id); ?>"><?php echo esc_html(FEU_Einsatz_Template_Helpers::format_participant_name($participant->vorname, $participant->nachname)); ?></option><?php endforeach; ?></select></label>
-                            <label><span><?php esc_html_e('Feuer-Mannschaft-Profil', 'feuer-einsatzberichte'); ?></span><select name="feu_einsatz_mannschaft_profile_id" required><?php foreach ($unlinked_mannschaft_profiles as $profile) : ?><option value="<?php echo esc_attr($profile['id']); ?>"><?php echo esc_html($profile['name']); ?></option><?php endforeach; ?></select></label>
-                            <button type="submit" class="button button-secondary"><?php esc_html_e('Profile verbinden', 'feuer-einsatzberichte'); ?></button>
-                        </form>
-                    </section>
-                <?php endif; ?>
-
-                <?php if (!empty($linked_mannschaft_participants)) : ?>
-                    <section class="feu-einsatz-mannschaft-sync-section">
-                        <h3><?php esc_html_e('Verbundene Profile', 'feuer-einsatzberichte'); ?></h3>
-                        <p class="description"><?php esc_html_e('Beim Lösen bleiben das lokale Profil, alle Einsätze und Statistiken erhalten. Das externe Profil wird von späteren Synchronisierungen ausgeschlossen.', 'feuer-einsatzberichte'); ?></p>
-                        <div class="feu-einsatz-mannschaft-link-list">
-                            <?php foreach ($linked_mannschaft_participants as $participant) : ?>
-                                <div class="feu-einsatz-mannschaft-link-row">
-                                    <div><strong><?php echo esc_html(FEU_Einsatz_Template_Helpers::format_participant_name($participant->vorname, $participant->nachname)); ?></strong><small><?php echo esc_html($mannschaft_profile_index[(int) $participant->external_id]['name'] ?? sprintf(__('Feuer-Mannschaft #%d', 'feuer-einsatzberichte'), (int) $participant->external_id)); ?></small></div>
-                                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('<?php echo esc_js(__('Verbindung wirklich lösen? Lokale Einsätze und Statistik bleiben erhalten.', 'feuer-einsatzberichte')); ?>');">
-                                        <input type="hidden" name="action" value="feu_einsatz_disconnect_mannschaft_profile" />
-                                        <input type="hidden" name="feu_einsatz_participant_id" value="<?php echo esc_attr((string) $participant->id); ?>" />
-                                        <?php wp_nonce_field('feu_einsatz_disconnect_mannschaft_profile_' . (int) $participant->id); ?>
-                                        <button type="submit" class="button button-small feu-einsatz-button-danger-subtle"><?php esc_html_e('Verbindung lösen', 'feuer-einsatzberichte'); ?></button>
-                                    </form>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    </section>
-                <?php endif; ?>
-
-                <?php if (!empty($ignored_mannschaft_profile_ids)) : ?>
-                    <section class="feu-einsatz-mannschaft-sync-section">
-                        <h3><?php esc_html_e('Von der Synchronisierung ausgeschlossen', 'feuer-einsatzberichte'); ?></h3>
-                        <div class="feu-einsatz-mannschaft-link-list">
-                            <?php foreach ($ignored_mannschaft_profile_ids as $profile_id) : ?>
-                                <div class="feu-einsatz-mannschaft-link-row">
-                                    <div><strong><?php echo esc_html($mannschaft_profile_index[$profile_id]['name'] ?? sprintf(__('Feuer-Mannschaft #%d', 'feuer-einsatzberichte'), $profile_id)); ?></strong><small><?php esc_html_e('Wird bei manuellen Synchronisierungen übersprungen.', 'feuer-einsatzberichte'); ?></small></div>
-                                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                                        <input type="hidden" name="action" value="feu_einsatz_allow_mannschaft_profile" />
-                                        <input type="hidden" name="feu_einsatz_mannschaft_profile_id" value="<?php echo esc_attr((string) $profile_id); ?>" />
-                                        <?php wp_nonce_field('feu_einsatz_allow_mannschaft_profile_' . $profile_id); ?>
-                                        <button type="submit" class="button button-small"><?php esc_html_e('Wieder zulassen', 'feuer-einsatzberichte'); ?></button>
-                                    </form>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    </section>
-                <?php endif; ?>
-            <?php else : ?>
-                <p class="description"><?php esc_html_e('Feuer-Mannschaft ist derzeit nicht aktiv oder nicht installiert. Die lokale Mannschaftsverwaltung funktioniert weiterhin vollständig.', 'feuer-einsatzberichte'); ?></p>
-            <?php endif; ?>
-        </div>
-    </details>
-
-    <?php if (count($merge_participant_rows) > 1) : ?>
-        <details class="feu-einsatz-mannschaft-sync feu-einsatz-profile-merge-disclosure" <?php echo $merge_panel_open ? 'open' : ''; ?>>
-            <summary class="feu-einsatz-mannschaft-sync-toggle">
-                <span class="feu-einsatz-mannschaft-sync-toggle-icon ti ti-user-check" aria-hidden="true"></span>
-                <span class="feu-einsatz-mannschaft-sync-toggle-copy">
-                    <strong><?php esc_html_e('Mannschaftsprofile zusammenführen', 'feuer-einsatzberichte'); ?></strong>
-                    <small><?php esc_html_e('Nur öffnen, wenn dieselbe Person doppelt angelegt wurde.', 'feuer-einsatzberichte'); ?></small>
-                </span>
-                <span class="feu-einsatz-mannschaft-sync-toggle-status is-neutral"><?php esc_html_e('Optional', 'feuer-einsatzberichte'); ?></span>
-                <span class="feu-einsatz-mannschaft-sync-toggle-chevron ti ti-chevron-down" aria-hidden="true"></span>
-            </summary>
-            <div class="feu-einsatz-mannschaft-sync-body">
-        <section class="feu-einsatz-profile-merge-card" aria-labelledby="feu-einsatz-profile-merge-title">
-            <div class="feu-einsatz-profile-merge-head">
-                <div>
-                    <span class="feu-admin-page-eyebrow"><?php esc_html_e('Doppelte Identitäten bereinigen', 'feuer-einsatzberichte'); ?></span>
-                    <h2 id="feu-einsatz-profile-merge-title"><?php esc_html_e('Mannschaftsprofile zusammenführen', 'feuer-einsatzberichte'); ?></h2>
-                    <p class="description"><?php esc_html_e('Verwenden Sie diese Funktion, wenn dieselbe Person wegen unterschiedlicher Namen zweimal angelegt wurde. Alle Berichte und Statistiken werden dem Hauptprofil zugeordnet; doppelte Zuordnungen im selben Einsatz werden automatisch entfernt.', 'feuer-einsatzberichte'); ?></p>
-                </div>
-                <span class="feu-einsatz-profile-merge-icon ti ti-user-check" aria-hidden="true"></span>
-            </div>
-
-            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="feu-einsatz-profile-merge-form">
-                <input type="hidden" name="action" value="feu_einsatz_merge_participant_profiles" />
-                <?php wp_nonce_field('feu_einsatz_merge_participant_profiles'); ?>
-                <div class="feu-einsatz-profile-merge-grid">
-                    <label>
-                        <span><?php esc_html_e('Hauptprofil, das erhalten bleibt', 'feuer-einsatzberichte'); ?></span>
-                        <select name="feu_einsatz_primary_participant_id" required>
-                            <option value=""><?php esc_html_e('Hauptprofil auswählen', 'feuer-einsatzberichte'); ?></option>
-                            <?php foreach ($merge_participant_rows as $participant) : ?>
-                                <?php
-                                $participant_name = FEU_Einsatz_Template_Helpers::format_participant_name($participant->vorname, $participant->nachname);
-                                $participant_source = !empty($participant->external_provider) && !empty($participant->external_id)
-                                    ? __(' · Feuer-Mannschaft verbunden', 'feuer-einsatzberichte')
-                                    : __(' · Lokal', 'feuer-einsatzberichte');
-                                ?>
-                                <option value="<?php echo esc_attr($participant->id); ?>"><?php echo esc_html(sprintf('%1$s · %2$d Einsätze%3$s', $participant_name, (int) $participant->usage_count, $participant_source)); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <small><?php esc_html_e('Name, lokale Akte und ID dieses Profils bleiben bestehen.', 'feuer-einsatzberichte'); ?></small>
-                    </label>
-                    <span class="feu-einsatz-profile-merge-arrow" aria-hidden="true">→</span>
-                    <label>
-                        <span><?php esc_html_e('Doppeltes Profil, das aufgenommen wird', 'feuer-einsatzberichte'); ?></span>
-                        <select name="feu_einsatz_duplicate_participant_id" required>
-                            <option value=""><?php esc_html_e('Doppeltes Profil auswählen', 'feuer-einsatzberichte'); ?></option>
-                            <?php foreach ($merge_participant_rows as $participant) : ?>
-                                <?php
-                                $participant_name = FEU_Einsatz_Template_Helpers::format_participant_name($participant->vorname, $participant->nachname);
-                                $participant_source = !empty($participant->external_provider) && !empty($participant->external_id)
-                                    ? __(' · Feuer-Mannschaft verbunden', 'feuer-einsatzberichte')
-                                    : __(' · Lokal', 'feuer-einsatzberichte');
-                                ?>
-                                <option value="<?php echo esc_attr($participant->id); ?>"><?php echo esc_html(sprintf('%1$s · %2$d Einsätze%3$s', $participant_name, (int) $participant->usage_count, $participant_source)); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <small><?php esc_html_e('Einsatzzuordnungen und die externe Verbindung werden in das Hauptprofil übertragen.', 'feuer-einsatzberichte'); ?></small>
-                    </label>
-                </div>
-                <div class="feu-einsatz-profile-merge-options">
-                    <label><input type="checkbox" name="feu_einsatz_keep_primary_name" value="1" checked /> <span><?php esc_html_e('Namen des Hauptprofils dauerhaft behalten, auch bei späteren Synchronisierungen', 'feuer-einsatzberichte'); ?></span></label>
-                    <label><input type="checkbox" name="feu_einsatz_confirm_profile_merge" value="1" required /> <span><?php esc_html_e('Ich bestätige, dass beide Profile dieselbe Person darstellen.', 'feuer-einsatzberichte'); ?></span></label>
-                </div>
-                <div class="feu-einsatz-profile-merge-actions">
-                    <button type="submit" class="button button-primary"><?php esc_html_e('Profile sicher zusammenführen', 'feuer-einsatzberichte'); ?></button>
-                    <p class="description"><?php esc_html_e('Das doppelte Profil wird anschließend ausgeblendet. Historische Einsätze bleiben vollständig erhalten.', 'feuer-einsatzberichte'); ?></p>
-                </div>
-            </form>
-        </section>
-            </div>
-        </details>
-    <?php endif; ?>
-
-    <div class="feu-admin-stat-grid feu-admin-stat-grid--compact">
-        <article class="feu-admin-stat-card">
-            <div class="feu-admin-stat-icon"><span class="ti ti-users-group"></span></div>
-            <div class="feu-admin-stat-content">
-                <span class="feu-admin-stat-label"><?php esc_html_e('Aktive Mitglieder', 'feuer-einsatzberichte'); ?></span>
-                <strong class="feu-admin-stat-value"><?php echo esc_html($active_participants); ?></strong>
-            </div>
-        </article>
-        <article class="feu-admin-stat-card">
-            <div class="feu-admin-stat-icon"><span class="ti ti-archive"></span></div>
-            <div class="feu-admin-stat-content">
-                <span class="feu-admin-stat-label"><?php esc_html_e('Archiviert', 'feuer-einsatzberichte'); ?></span>
-                <strong class="feu-admin-stat-value"><?php echo esc_html($archived_participants); ?></strong>
-            </div>
-        </article>
-        <article class="feu-admin-stat-card">
-            <div class="feu-admin-stat-icon"><span class="ti ti-camera"></span></div>
-            <div class="feu-admin-stat-content">
-                <span class="feu-admin-stat-label"><?php esc_html_e('Mit Foto', 'feuer-einsatzberichte'); ?></span>
-                <strong class="feu-admin-stat-value"><?php echo esc_html($participants_with_photo); ?></strong>
-            </div>
-        </article>
-    </div>
-
     <div class="feu-einsatz-add-participant-trigger">
         <button type="button" id="feu-einsatz-open-add-modal" class="button button-primary">
             <span class="feu-einsatz-button-icon feu-einsatz-button-icon--plus" aria-hidden="true"></span>
@@ -623,6 +409,224 @@ if (!function_exists('feu_einsatz_render_default_function_selects')) {
             </div>
         <?php endif; ?>
     </div>
+    <section class="feu-participant-tools" id="feu-participant-tools" aria-labelledby="feu-participant-tools-title">
+        <h2 id="feu-participant-tools-title"><?php esc_html_e('Mannschaft verwalten', 'feuer-einsatzberichte'); ?></h2>
+    <details class="feu-einsatz-mannschaft-sync" <?php echo $sync_panel_open ? 'open' : ''; ?>>
+        <summary class="feu-einsatz-mannschaft-sync-toggle">
+            <span class="feu-einsatz-mannschaft-sync-toggle-icon ti ti-refresh" aria-hidden="true"></span>
+            <span class="feu-einsatz-mannschaft-sync-toggle-copy">
+                <strong><?php esc_html_e('Feuer-Mannschaft synchronisieren', 'feuer-einsatzberichte'); ?></strong>
+                <small><?php esc_html_e('Vorschau, manuelle Zuordnung und Verbindungen nur bei Bedarf öffnen.', 'feuer-einsatzberichte'); ?></small>
+            </span>
+            <?php if ($mannschaft_available) : ?>
+                <span class="feu-einsatz-mannschaft-sync-toggle-status"><?php echo esc_html(sprintf(__('%d verbunden', 'feuer-einsatzberichte'), count($linked_mannschaft_participants))); ?></span>
+            <?php endif; ?>
+            <span class="feu-einsatz-mannschaft-sync-toggle-chevron ti ti-chevron-down" aria-hidden="true"></span>
+        </summary>
+        <div class="feu-einsatz-mannschaft-sync-body">
+            <div class="feu-einsatz-mannschaft-sync-heading">
+                <div>
+                    <h2><?php esc_html_e('Feuer-Mannschaft: manuelle Synchronisierung', 'feuer-einsatzberichte'); ?></h2>
+                    <p class="description"><?php esc_html_e('Importiert werden nur Vorname, Nachname, Dienstgrad, Funktion und Profilfoto. Ausbildung, lokale Akte, Archivstatus, Einsätze und Statistik werden nicht überschrieben.', 'feuer-einsatzberichte'); ?></p>
+                </div>
+                <?php if ($mannschaft_available) : ?><a class="button" href="<?php echo esc_url(FEU_Einsatz_Mannschaft_Integration::get_management_url()); ?>"><?php esc_html_e('Feuer-Mannschaft öffnen', 'feuer-einsatzberichte'); ?></a><?php endif; ?>
+            </div>
+
+            <?php if ($mannschaft_available) : ?>
+                <div class="feu-einsatz-sync-preview" aria-label="<?php esc_attr_e('Synchronisierungsvorschau', 'feuer-einsatzberichte'); ?>">
+                    <?php foreach ([
+                        'update' => __('Aktualisieren', 'feuer-einsatzberichte'),
+                        'connect' => __('Sicher verbinden', 'feuer-einsatzberichte'),
+                        'create' => __('Neu anlegen', 'feuer-einsatzberichte'),
+                        'review' => __('Prüfung nötig', 'feuer-einsatzberichte'),
+                        'ignored' => __('Ausgeschlossen', 'feuer-einsatzberichte'),
+                    ] as $preview_key => $preview_label) : ?>
+                        <span class="feu-einsatz-sync-preview-item is-<?php echo esc_attr($preview_key); ?>"><strong><?php echo esc_html((string) ($mannschaft_sync_preview['counts'][$preview_key] ?? 0)); ?></strong> <?php echo esc_html($preview_label); ?></span>
+                    <?php endforeach; ?>
+                </div>
+
+                <?php foreach ($mannschaft_sync_preview['rows'] as $preview_row) : ?>
+                    <?php if ('review' !== $preview_row['status']) continue; ?>
+                    <div class="feu-einsatz-sync-review-row">
+                        <div><strong><?php echo esc_html($preview_row['profile']['name']); ?></strong><span aria-hidden="true"> → </span><?php echo esc_html($preview_row['local_name']); ?><br><small><?php esc_html_e('Ähnliche Namen – keine automatische Zuordnung.', 'feuer-einsatzberichte'); ?></small></div>
+                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                            <input type="hidden" name="action" value="feu_einsatz_connect_mannschaft_profile" />
+                            <input type="hidden" name="feu_einsatz_participant_id" value="<?php echo esc_attr((string) $preview_row['participant']->id); ?>" />
+                            <input type="hidden" name="feu_einsatz_mannschaft_profile_id" value="<?php echo esc_attr((string) $preview_row['profile']['id']); ?>" />
+                            <?php wp_nonce_field('feu_einsatz_connect_mannschaft_profile'); ?>
+                            <button type="submit" class="button button-small"><?php esc_html_e('Zuordnung bestätigen', 'feuer-einsatzberichte'); ?></button>
+                        </form>
+                    </div>
+                <?php endforeach; ?>
+
+                <div class="feu-einsatz-mannschaft-sync-actions">
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                        <input type="hidden" name="action" value="feu_einsatz_sync_mannschaft_participants" />
+                        <?php wp_nonce_field('feu_einsatz_sync_mannschaft_participants'); ?>
+                        <button type="submit" class="button button-primary"><?php esc_html_e('Jetzt manuell synchronisieren', 'feuer-einsatzberichte'); ?></button>
+                    </form>
+                    <?php $last_sync = (string) get_option('feu_einsatz_mannschaft_last_sync', ''); ?>
+                    <?php if ('' !== $last_sync) : ?><span class="description"><?php echo esc_html(sprintf(__('Letzte manuelle Synchronisierung: %s', 'feuer-einsatzberichte'), $last_sync)); ?></span><?php endif; ?>
+                </div>
+
+                <?php if (!empty($unlinked_participant_rows) && !empty($unlinked_mannschaft_profiles)) : ?>
+                    <section class="feu-einsatz-mannschaft-sync-section">
+                        <h3><?php esc_html_e('Abweichende Namen verbinden', 'feuer-einsatzberichte'); ?></h3>
+                        <p class="description"><?php esc_html_e('Ordnen Sie ein bestehendes lokales Mitglied einmalig dem richtigen Feuer-Mannschaft-Profil zu.', 'feuer-einsatzberichte'); ?></p>
+                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="feu-einsatz-mannschaft-connect-form">
+                            <input type="hidden" name="action" value="feu_einsatz_connect_mannschaft_profile" />
+                            <?php wp_nonce_field('feu_einsatz_connect_mannschaft_profile'); ?>
+                            <label><span><?php esc_html_e('Lokales Mitglied', 'feuer-einsatzberichte'); ?></span><select name="feu_einsatz_participant_id" required><?php foreach ($unlinked_participant_rows as $participant) : ?><option value="<?php echo esc_attr($participant->id); ?>"><?php echo esc_html(FEU_Einsatz_Template_Helpers::format_participant_name($participant->vorname, $participant->nachname)); ?></option><?php endforeach; ?></select></label>
+                            <label><span><?php esc_html_e('Feuer-Mannschaft-Profil', 'feuer-einsatzberichte'); ?></span><select name="feu_einsatz_mannschaft_profile_id" required><?php foreach ($unlinked_mannschaft_profiles as $profile) : ?><option value="<?php echo esc_attr($profile['id']); ?>"><?php echo esc_html($profile['name']); ?></option><?php endforeach; ?></select></label>
+                            <button type="submit" class="button button-secondary"><?php esc_html_e('Profile verbinden', 'feuer-einsatzberichte'); ?></button>
+                        </form>
+                    </section>
+                <?php endif; ?>
+
+                <?php if (!empty($linked_mannschaft_participants)) : ?>
+                    <section class="feu-einsatz-mannschaft-sync-section">
+                        <h3><?php esc_html_e('Verbundene Profile', 'feuer-einsatzberichte'); ?></h3>
+                        <p class="description"><?php esc_html_e('Beim Lösen bleiben das lokale Profil, alle Einsätze und Statistiken erhalten. Das externe Profil wird von späteren Synchronisierungen ausgeschlossen.', 'feuer-einsatzberichte'); ?></p>
+                        <div class="feu-einsatz-mannschaft-link-list">
+                            <?php foreach ($linked_mannschaft_participants as $participant) : ?>
+                                <div class="feu-einsatz-mannschaft-link-row">
+                                    <div><strong><?php echo esc_html(FEU_Einsatz_Template_Helpers::format_participant_name($participant->vorname, $participant->nachname)); ?></strong><small><?php echo esc_html($mannschaft_profile_index[(int) $participant->external_id]['name'] ?? sprintf(__('Feuer-Mannschaft #%d', 'feuer-einsatzberichte'), (int) $participant->external_id)); ?></small></div>
+                                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" onsubmit="return confirm('<?php echo esc_js(__('Verbindung wirklich lösen? Lokale Einsätze und Statistik bleiben erhalten.', 'feuer-einsatzberichte')); ?>');">
+                                        <input type="hidden" name="action" value="feu_einsatz_disconnect_mannschaft_profile" />
+                                        <input type="hidden" name="feu_einsatz_participant_id" value="<?php echo esc_attr((string) $participant->id); ?>" />
+                                        <?php wp_nonce_field('feu_einsatz_disconnect_mannschaft_profile_' . (int) $participant->id); ?>
+                                        <button type="submit" class="button button-small feu-einsatz-button-danger-subtle"><?php esc_html_e('Verbindung lösen', 'feuer-einsatzberichte'); ?></button>
+                                    </form>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endif; ?>
+
+                <?php if (!empty($ignored_mannschaft_profile_ids)) : ?>
+                    <section class="feu-einsatz-mannschaft-sync-section">
+                        <h3><?php esc_html_e('Von der Synchronisierung ausgeschlossen', 'feuer-einsatzberichte'); ?></h3>
+                        <div class="feu-einsatz-mannschaft-link-list">
+                            <?php foreach ($ignored_mannschaft_profile_ids as $profile_id) : ?>
+                                <div class="feu-einsatz-mannschaft-link-row">
+                                    <div><strong><?php echo esc_html($mannschaft_profile_index[$profile_id]['name'] ?? sprintf(__('Feuer-Mannschaft #%d', 'feuer-einsatzberichte'), $profile_id)); ?></strong><small><?php esc_html_e('Wird bei manuellen Synchronisierungen übersprungen.', 'feuer-einsatzberichte'); ?></small></div>
+                                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                                        <input type="hidden" name="action" value="feu_einsatz_allow_mannschaft_profile" />
+                                        <input type="hidden" name="feu_einsatz_mannschaft_profile_id" value="<?php echo esc_attr((string) $profile_id); ?>" />
+                                        <?php wp_nonce_field('feu_einsatz_allow_mannschaft_profile_' . $profile_id); ?>
+                                        <button type="submit" class="button button-small"><?php esc_html_e('Wieder zulassen', 'feuer-einsatzberichte'); ?></button>
+                                    </form>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </section>
+                <?php endif; ?>
+            <?php else : ?>
+                <p class="description"><?php esc_html_e('Feuer-Mannschaft ist derzeit nicht aktiv oder nicht installiert. Die lokale Mannschaftsverwaltung funktioniert weiterhin vollständig.', 'feuer-einsatzberichte'); ?></p>
+            <?php endif; ?>
+        </div>
+    </details>
+
+    <?php if (count($merge_participant_rows) > 1) : ?>
+        <details class="feu-einsatz-mannschaft-sync feu-einsatz-profile-merge-disclosure" <?php echo $merge_panel_open ? 'open' : ''; ?>>
+            <summary class="feu-einsatz-mannschaft-sync-toggle">
+                <span class="feu-einsatz-mannschaft-sync-toggle-icon ti ti-user-check" aria-hidden="true"></span>
+                <span class="feu-einsatz-mannschaft-sync-toggle-copy">
+                    <strong><?php esc_html_e('Mannschaftsprofile zusammenführen', 'feuer-einsatzberichte'); ?></strong>
+                    <small><?php esc_html_e('Nur öffnen, wenn dieselbe Person doppelt angelegt wurde.', 'feuer-einsatzberichte'); ?></small>
+                </span>
+                <span class="feu-einsatz-mannschaft-sync-toggle-status is-neutral"><?php esc_html_e('Optional', 'feuer-einsatzberichte'); ?></span>
+                <span class="feu-einsatz-mannschaft-sync-toggle-chevron ti ti-chevron-down" aria-hidden="true"></span>
+            </summary>
+            <div class="feu-einsatz-mannschaft-sync-body">
+        <section class="feu-einsatz-profile-merge-card" aria-labelledby="feu-einsatz-profile-merge-title">
+            <div class="feu-einsatz-profile-merge-head">
+                <div>
+                    <span class="feu-admin-page-eyebrow"><?php esc_html_e('Doppelte Identitäten bereinigen', 'feuer-einsatzberichte'); ?></span>
+                    <h2 id="feu-einsatz-profile-merge-title"><?php esc_html_e('Mannschaftsprofile zusammenführen', 'feuer-einsatzberichte'); ?></h2>
+                    <p class="description"><?php esc_html_e('Verwenden Sie diese Funktion, wenn dieselbe Person wegen unterschiedlicher Namen zweimal angelegt wurde. Alle Berichte und Statistiken werden dem Hauptprofil zugeordnet; doppelte Zuordnungen im selben Einsatz werden automatisch entfernt.', 'feuer-einsatzberichte'); ?></p>
+                </div>
+                <span class="feu-einsatz-profile-merge-icon ti ti-user-check" aria-hidden="true"></span>
+            </div>
+
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="feu-einsatz-profile-merge-form">
+                <input type="hidden" name="action" value="feu_einsatz_merge_participant_profiles" />
+                <?php wp_nonce_field('feu_einsatz_merge_participant_profiles'); ?>
+                <div class="feu-einsatz-profile-merge-grid">
+                    <label>
+                        <span><?php esc_html_e('Hauptprofil, das erhalten bleibt', 'feuer-einsatzberichte'); ?></span>
+                        <select name="feu_einsatz_primary_participant_id" required>
+                            <option value=""><?php esc_html_e('Hauptprofil auswählen', 'feuer-einsatzberichte'); ?></option>
+                            <?php foreach ($merge_participant_rows as $participant) : ?>
+                                <?php
+                                $participant_name = FEU_Einsatz_Template_Helpers::format_participant_name($participant->vorname, $participant->nachname);
+                                $participant_source = !empty($participant->external_provider) && !empty($participant->external_id)
+                                    ? __(' · Feuer-Mannschaft verbunden', 'feuer-einsatzberichte')
+                                    : __(' · Lokal', 'feuer-einsatzberichte');
+                                ?>
+                                <option value="<?php echo esc_attr($participant->id); ?>"><?php echo esc_html(sprintf('%1$s · %2$d Einsätze%3$s', $participant_name, (int) $participant->usage_count, $participant_source)); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <small><?php esc_html_e('Name, lokale Akte und ID dieses Profils bleiben bestehen.', 'feuer-einsatzberichte'); ?></small>
+                    </label>
+                    <span class="feu-einsatz-profile-merge-arrow" aria-hidden="true">→</span>
+                    <label>
+                        <span><?php esc_html_e('Doppeltes Profil, das aufgenommen wird', 'feuer-einsatzberichte'); ?></span>
+                        <select name="feu_einsatz_duplicate_participant_id" required>
+                            <option value=""><?php esc_html_e('Doppeltes Profil auswählen', 'feuer-einsatzberichte'); ?></option>
+                            <?php foreach ($merge_participant_rows as $participant) : ?>
+                                <?php
+                                $participant_name = FEU_Einsatz_Template_Helpers::format_participant_name($participant->vorname, $participant->nachname);
+                                $participant_source = !empty($participant->external_provider) && !empty($participant->external_id)
+                                    ? __(' · Feuer-Mannschaft verbunden', 'feuer-einsatzberichte')
+                                    : __(' · Lokal', 'feuer-einsatzberichte');
+                                ?>
+                                <option value="<?php echo esc_attr($participant->id); ?>"><?php echo esc_html(sprintf('%1$s · %2$d Einsätze%3$s', $participant_name, (int) $participant->usage_count, $participant_source)); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <small><?php esc_html_e('Einsatzzuordnungen und die externe Verbindung werden in das Hauptprofil übertragen.', 'feuer-einsatzberichte'); ?></small>
+                    </label>
+                </div>
+                <div class="feu-einsatz-profile-merge-options">
+                    <label><input type="checkbox" name="feu_einsatz_keep_primary_name" value="1" checked /> <span><?php esc_html_e('Namen des Hauptprofils dauerhaft behalten, auch bei späteren Synchronisierungen', 'feuer-einsatzberichte'); ?></span></label>
+                    <label><input type="checkbox" name="feu_einsatz_confirm_profile_merge" value="1" required /> <span><?php esc_html_e('Ich bestätige, dass beide Profile dieselbe Person darstellen.', 'feuer-einsatzberichte'); ?></span></label>
+                </div>
+                <div class="feu-einsatz-profile-merge-actions">
+                    <button type="submit" class="button button-primary"><?php esc_html_e('Profile sicher zusammenführen', 'feuer-einsatzberichte'); ?></button>
+                    <p class="description"><?php esc_html_e('Das doppelte Profil wird anschließend ausgeblendet. Historische Einsätze bleiben vollständig erhalten.', 'feuer-einsatzberichte'); ?></p>
+                </div>
+            </form>
+        </section>
+            </div>
+        </details>
+    <?php endif; ?>
+
+    </section>
+    <div class="feu-admin-stat-grid feu-admin-stat-grid--compact">
+        <article class="feu-admin-stat-card">
+            <div class="feu-admin-stat-icon"><span class="ti ti-users-group"></span></div>
+            <div class="feu-admin-stat-content">
+                <span class="feu-admin-stat-label"><?php esc_html_e('Aktive Mitglieder', 'feuer-einsatzberichte'); ?></span>
+                <strong class="feu-admin-stat-value"><?php echo esc_html($active_participants); ?></strong>
+            </div>
+        </article>
+        <article class="feu-admin-stat-card">
+            <div class="feu-admin-stat-icon"><span class="ti ti-archive"></span></div>
+            <div class="feu-admin-stat-content">
+                <span class="feu-admin-stat-label"><?php esc_html_e('Archiviert', 'feuer-einsatzberichte'); ?></span>
+                <strong class="feu-admin-stat-value"><?php echo esc_html($archived_participants); ?></strong>
+            </div>
+        </article>
+        <article class="feu-admin-stat-card">
+            <div class="feu-admin-stat-icon"><span class="ti ti-camera"></span></div>
+            <div class="feu-admin-stat-content">
+                <span class="feu-admin-stat-label"><?php esc_html_e('Mit Foto', 'feuer-einsatzberichte'); ?></span>
+                <strong class="feu-admin-stat-value"><?php echo esc_html($participants_with_photo); ?></strong>
+            </div>
+        </article>
+    </div>
+
+
 </div>
 
 <div class="feu-einsatz-action-toast" data-feu-participant-toast role="status" aria-live="polite" hidden>

@@ -1,10 +1,10 @@
 <?php
 /**
  * Plugin Name: Feuer-Einsatzberichte
- * Plugin URI: https://wdmin.com/plugins/feuer-einsatzberichte/
+ * Plugin URI: https://wdmin.com/projekt/plugins/feuer-einsatzberichte/
  * Description: Feuer-Einsatzberichte mit Einsatzverwaltung, Karten, Statistik und Archivierung
- * Version: 3.3.18
- * Update URI: https://wdmin.com/plugins/feuer-einsatzberichte/
+ * Version: 3.3.61
+ * Update URI: https://wdmin.com
  * Requires at least: 7.1
  * Requires PHP: 8.1
  * Author URI: https://wdmin.com/
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 // FEU_Einsatz_* remains available as a legacy alias layer.
 // -------------------------------------------------------------------------
 
-define('FEU_EINSATZ_VERSION', '3.3.18');
+define('FEU_EINSATZ_VERSION', '3.3.61');
 define('FEU_EINSATZ_PLUGIN_FILE', __FILE__);
 define('FEU_EINSATZ_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('FEU_EINSATZ_PLUGIN_URL', plugin_dir_url(__FILE__));

@@ -223,6 +223,7 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
             'feu_einsatz_related_reports_display' => FEU_Einsatz_Template_Helpers::normalize_related_reports_display(get_option('feu_einsatz_related_reports_display', 'cards')),
             'feu_einsatz_related_reports_count' => max(1, min(12, absint(get_option('feu_einsatz_related_reports_count', 6)))),
             'feu_einsatz_single_desaturate_organizations' => (int) get_option('feu_einsatz_single_desaturate_organizations', 0),
+            'feu_einsatz_single_organizations_display' => FEU_Einsatz_Template_Helpers::normalize_single_organizations_display(get_option('feu_einsatz_single_organizations_display', 'chips')),
             'feu_einsatz_single_info_fields' => FEU_Einsatz_Template_Helpers::normalize_single_info_fields(
                 get_option('feu_einsatz_single_info_fields', FEU_Einsatz_Template_Helpers::get_default_single_info_fields())
             ),
@@ -232,25 +233,25 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
             'feu_einsatz_overview_show_stats' => (int) get_option('feu_einsatz_overview_show_stats', 1),
             'feu_einsatz_overview_map_mode' => FEU_Einsatz_Template_Helpers::normalize_overview_map_mode(get_option('feu_einsatz_overview_map_mode', 'all')),
             'feu_einsatz_overview_show_year_filter' => (int) get_option('feu_einsatz_overview_show_year_filter', 1),
-            'feu_einsatz_social_share_enabled_networks' => FEU_Einsatz_Template_Helpers::normalize_social_share_networks(
+            'feu_einsatz_social_share_enabled_networks' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_networks(
                 get_option('feu_einsatz_social_share_enabled_networks', FEU_Einsatz_Template_Helpers::get_default_social_share_networks())
             ),
-            'feu_einsatz_social_share_image_mode' => FEU_Einsatz_Template_Helpers::normalize_social_share_image_mode(
+            'feu_einsatz_social_share_image_mode' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_image_mode(
                 get_option('feu_einsatz_social_share_image_mode', 'post_image')
             ),
             'feu_einsatz_social_share_background_id' => absint(get_option('feu_einsatz_social_share_background_id', 0)),
-            'feu_einsatz_social_share_fields' => FEU_Einsatz_Template_Helpers::normalize_social_share_fields(
+            'feu_einsatz_social_share_fields' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_fields(
                 get_option('feu_einsatz_social_share_fields', FEU_Einsatz_Template_Helpers::get_default_social_share_fields())
             ),
-            'feu_einsatz_social_share_layout' => FEU_Einsatz_Template_Helpers::normalize_social_share_layout(
+            'feu_einsatz_social_share_layout' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_layout(
                 get_option('feu_einsatz_social_share_layout', 'wide')
             ),
             'feu_einsatz_social_share_logo_id' => absint(get_option('feu_einsatz_social_share_logo_id', 0)),
-            'feu_einsatz_social_share_badge_text' => FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+            'feu_einsatz_social_share_badge_text' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
                 get_option('feu_einsatz_social_share_badge_text', 'PRESSEMITTEILUNG'),
                 'PRESSEMITTEILUNG'
             ),
-            'feu_einsatz_social_share_cta_text' => FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+            'feu_einsatz_social_share_cta_text' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
                 get_option('feu_einsatz_social_share_cta_text', 'Weitere Infos'),
                 'Weitere Infos'
             ),
@@ -270,12 +271,12 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
             'feu_einsatz_social_share_panel_radius' => max(0, min(120, absint(get_option('feu_einsatz_social_share_panel_radius', 30)))),
             'feu_einsatz_social_share_badge_radius' => max(0, min(120, absint(get_option('feu_einsatz_social_share_badge_radius', 40)))),
             'feu_einsatz_social_share_link_radius' => max(0, min(80, absint(get_option('feu_einsatz_social_share_link_radius', 14)))),
-            'feu_einsatz_social_share_text_align' => FEU_Einsatz_Template_Helpers::normalize_social_share_text_align(get_option('feu_einsatz_social_share_text_align', 'auto')),
-            'feu_einsatz_social_share_logo_position' => FEU_Einsatz_Template_Helpers::normalize_social_share_logo_position(get_option('feu_einsatz_social_share_logo_position', 'bottom-right')),
+            'feu_einsatz_social_share_text_align' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_text_align(get_option('feu_einsatz_social_share_text_align', 'auto')),
+            'feu_einsatz_social_share_logo_position' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_logo_position(get_option('feu_einsatz_social_share_logo_position', 'bottom-right')),
             'feu_einsatz_social_meta_enabled' => (int) get_option('feu_einsatz_social_meta_enabled', 1),
             'feu_einsatz_social_meta_canonical_enabled' => (int) get_option('feu_einsatz_social_meta_canonical_enabled', 1),
             'feu_einsatz_social_meta_schema_enabled' => (int) get_option('feu_einsatz_social_meta_schema_enabled', 1),
-            'feu_einsatz_social_meta_twitter_site' => FEU_Einsatz_Template_Helpers::normalize_social_share_account_handle(
+            'feu_einsatz_social_meta_twitter_site' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_account_handle(
                 get_option('feu_einsatz_social_meta_twitter_site', '')
             ),
             'feu_einsatz_role_access' => FEU_Einsatz_Admin::get_plugin_role_access_settings(),
@@ -479,7 +480,7 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
             update_option('feu_einsatz_area_station_street', sanitize_text_field(wp_unslash($_POST['feu_einsatz_area_station_street'])));
         }
         if (isset($_POST['feu_einsatz_area_station_name'])) {
-            update_option('feu_einsatz_area_station_name', sanitize_text_field(wp_unslash($_POST['feu_einsatz_area_station_name'])));
+            update_option('feu_einsatz_area_station_name', FEU_Einsatz_Template_Helpers::sanitize_station_name(wp_unslash($_POST['feu_einsatz_area_station_name'])));
         }
         if (isset($_POST['feu_einsatz_area_station_postcode'])) {
             update_option('feu_einsatz_area_station_postcode', preg_replace('/\D+/', '', (string) wp_unslash($_POST['feu_einsatz_area_station_postcode'])));
@@ -521,6 +522,12 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
             isset($_POST['feu_einsatz_related_reports_count']) ? max(1, min(12, absint(wp_unslash($_POST['feu_einsatz_related_reports_count'])))) : 6
         );
         update_option('feu_einsatz_single_desaturate_organizations', isset($_POST['feu_einsatz_single_desaturate_organizations']) ? 1 : 0);
+        update_option(
+            'feu_einsatz_single_organizations_display',
+            FEU_Einsatz_Template_Helpers::normalize_single_organizations_display(
+                isset($_POST['feu_einsatz_single_organizations_display']) ? wp_unslash($_POST['feu_einsatz_single_organizations_display']) : 'chips'
+            )
+        );
         update_option('feu_einsatz_feature_organizations_enabled', isset($_POST['feu_einsatz_feature_organizations_enabled']) ? 1 : 0);
         update_option(
             'feu_einsatz_single_info_fields',
@@ -548,13 +555,13 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
         delete_option('feu_einsatz_overview_scroll_animation');
         update_option(
             'feu_einsatz_social_share_enabled_networks',
-            FEU_Einsatz_Template_Helpers::normalize_social_share_networks(
+            FEU_Einsatz_Social_Share_Settings::normalize_social_share_networks(
                 isset($_POST['feu_einsatz_social_share_enabled_networks']) ? wp_unslash($_POST['feu_einsatz_social_share_enabled_networks']) : []
             )
         );
         update_option(
             'feu_einsatz_social_share_image_mode',
-            FEU_Einsatz_Template_Helpers::normalize_social_share_image_mode(
+            FEU_Einsatz_Social_Share_Settings::normalize_social_share_image_mode(
                 isset($_POST['feu_einsatz_social_share_image_mode']) ? wp_unslash($_POST['feu_einsatz_social_share_image_mode']) : 'post_image'
             )
         );
@@ -564,13 +571,13 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
         );
         update_option(
             'feu_einsatz_social_share_fields',
-            FEU_Einsatz_Template_Helpers::normalize_social_share_fields(
+            FEU_Einsatz_Social_Share_Settings::normalize_social_share_fields(
                 isset($_POST['feu_einsatz_social_share_fields']) ? wp_unslash($_POST['feu_einsatz_social_share_fields']) : []
             )
         );
         update_option(
             'feu_einsatz_social_share_layout',
-            FEU_Einsatz_Template_Helpers::normalize_social_share_layout(
+            FEU_Einsatz_Social_Share_Settings::normalize_social_share_layout(
                 isset($_POST['feu_einsatz_social_share_layout']) ? wp_unslash($_POST['feu_einsatz_social_share_layout']) : 'wide'
             )
         );
@@ -580,14 +587,14 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
         );
         update_option(
             'feu_einsatz_social_share_badge_text',
-            FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+            FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
                 isset($_POST['feu_einsatz_social_share_badge_text']) ? wp_unslash($_POST['feu_einsatz_social_share_badge_text']) : '',
                 'PRESSEMITTEILUNG'
             )
         );
         update_option(
             'feu_einsatz_social_share_cta_text',
-            FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+            FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
                 isset($_POST['feu_einsatz_social_share_cta_text']) ? wp_unslash($_POST['feu_einsatz_social_share_cta_text']) : '',
                 'Weitere Infos'
             )
@@ -673,13 +680,13 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
         );
         update_option(
             'feu_einsatz_social_share_text_align',
-            FEU_Einsatz_Template_Helpers::normalize_social_share_text_align(
+            FEU_Einsatz_Social_Share_Settings::normalize_social_share_text_align(
                 isset($_POST['feu_einsatz_social_share_text_align']) ? wp_unslash($_POST['feu_einsatz_social_share_text_align']) : 'auto'
             )
         );
         update_option(
             'feu_einsatz_social_share_logo_position',
-            FEU_Einsatz_Template_Helpers::normalize_social_share_logo_position(
+            FEU_Einsatz_Social_Share_Settings::normalize_social_share_logo_position(
                 isset($_POST['feu_einsatz_social_share_logo_position']) ? wp_unslash($_POST['feu_einsatz_social_share_logo_position']) : 'bottom-right'
             )
         );
@@ -688,7 +695,7 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
         update_option('feu_einsatz_social_meta_schema_enabled', isset($_POST['feu_einsatz_social_meta_schema_enabled']) ? 1 : 0);
         update_option(
             'feu_einsatz_social_meta_twitter_site',
-            FEU_Einsatz_Template_Helpers::normalize_social_share_account_handle(
+            FEU_Einsatz_Social_Share_Settings::normalize_social_share_account_handle(
                 isset($_POST['feu_einsatz_social_meta_twitter_site']) ? wp_unslash($_POST['feu_einsatz_social_meta_twitter_site']) : ''
             )
         );
@@ -794,6 +801,7 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
             'feu_einsatz_related_reports_display' => FEU_Einsatz_Template_Helpers::normalize_related_reports_display(get_option('feu_einsatz_related_reports_display', 'cards')),
             'feu_einsatz_related_reports_count' => max(1, min(12, absint(get_option('feu_einsatz_related_reports_count', 6)))),
             'feu_einsatz_single_desaturate_organizations' => (int) get_option('feu_einsatz_single_desaturate_organizations', 0),
+            'feu_einsatz_single_organizations_display' => FEU_Einsatz_Template_Helpers::normalize_single_organizations_display(get_option('feu_einsatz_single_organizations_display', 'chips')),
             'feu_einsatz_single_info_fields' => FEU_Einsatz_Template_Helpers::normalize_single_info_fields(
                 get_option('feu_einsatz_single_info_fields', FEU_Einsatz_Template_Helpers::get_default_single_info_fields())
             ),
@@ -803,25 +811,25 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
             'feu_einsatz_overview_show_stats' => (int) get_option('feu_einsatz_overview_show_stats', 1),
             'feu_einsatz_overview_map_mode' => FEU_Einsatz_Template_Helpers::normalize_overview_map_mode(get_option('feu_einsatz_overview_map_mode', 'all')),
             'feu_einsatz_overview_show_year_filter' => (int) get_option('feu_einsatz_overview_show_year_filter', 1),
-            'feu_einsatz_social_share_enabled_networks' => FEU_Einsatz_Template_Helpers::normalize_social_share_networks(
+            'feu_einsatz_social_share_enabled_networks' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_networks(
                 get_option('feu_einsatz_social_share_enabled_networks', FEU_Einsatz_Template_Helpers::get_default_social_share_networks())
             ),
-            'feu_einsatz_social_share_image_mode' => FEU_Einsatz_Template_Helpers::normalize_social_share_image_mode(
+            'feu_einsatz_social_share_image_mode' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_image_mode(
                 get_option('feu_einsatz_social_share_image_mode', 'post_image')
             ),
             'feu_einsatz_social_share_background_id' => absint(get_option('feu_einsatz_social_share_background_id', 0)),
-            'feu_einsatz_social_share_fields' => FEU_Einsatz_Template_Helpers::normalize_social_share_fields(
+            'feu_einsatz_social_share_fields' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_fields(
                 get_option('feu_einsatz_social_share_fields', FEU_Einsatz_Template_Helpers::get_default_social_share_fields())
             ),
-            'feu_einsatz_social_share_layout' => FEU_Einsatz_Template_Helpers::normalize_social_share_layout(
+            'feu_einsatz_social_share_layout' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_layout(
                 get_option('feu_einsatz_social_share_layout', 'wide')
             ),
             'feu_einsatz_social_share_logo_id' => absint(get_option('feu_einsatz_social_share_logo_id', 0)),
-            'feu_einsatz_social_share_badge_text' => FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+            'feu_einsatz_social_share_badge_text' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
                 get_option('feu_einsatz_social_share_badge_text', 'PRESSEMITTEILUNG'),
                 'PRESSEMITTEILUNG'
             ),
-            'feu_einsatz_social_share_cta_text' => FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+            'feu_einsatz_social_share_cta_text' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
                 get_option('feu_einsatz_social_share_cta_text', 'Weitere Infos'),
                 'Weitere Infos'
             ),
@@ -841,12 +849,12 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
             'feu_einsatz_social_share_panel_radius' => max(0, min(120, absint(get_option('feu_einsatz_social_share_panel_radius', 30)))),
             'feu_einsatz_social_share_badge_radius' => max(0, min(120, absint(get_option('feu_einsatz_social_share_badge_radius', 40)))),
             'feu_einsatz_social_share_link_radius' => max(0, min(80, absint(get_option('feu_einsatz_social_share_link_radius', 14)))),
-            'feu_einsatz_social_share_text_align' => FEU_Einsatz_Template_Helpers::normalize_social_share_text_align(get_option('feu_einsatz_social_share_text_align', 'auto')),
-            'feu_einsatz_social_share_logo_position' => FEU_Einsatz_Template_Helpers::normalize_social_share_logo_position(get_option('feu_einsatz_social_share_logo_position', 'bottom-right')),
+            'feu_einsatz_social_share_text_align' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_text_align(get_option('feu_einsatz_social_share_text_align', 'auto')),
+            'feu_einsatz_social_share_logo_position' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_logo_position(get_option('feu_einsatz_social_share_logo_position', 'bottom-right')),
             'feu_einsatz_social_meta_enabled' => (int) get_option('feu_einsatz_social_meta_enabled', 1),
             'feu_einsatz_social_meta_canonical_enabled' => (int) get_option('feu_einsatz_social_meta_canonical_enabled', 1),
             'feu_einsatz_social_meta_schema_enabled' => (int) get_option('feu_einsatz_social_meta_schema_enabled', 1),
-            'feu_einsatz_social_meta_twitter_site' => FEU_Einsatz_Template_Helpers::normalize_social_share_account_handle(
+            'feu_einsatz_social_meta_twitter_site' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_account_handle(
                 get_option('feu_einsatz_social_meta_twitter_site', '')
             ),
             'feu_einsatz_role_access' => FEU_Einsatz_Admin::get_plugin_role_access_settings(),
@@ -904,6 +912,7 @@ if (!empty($_POST) && FEU_Einsatz_Admin::current_user_can_access_plugin_section(
             'feu_einsatz_related_reports_display' => __('Weitere Einsatzberichte', 'feuer-einsatzberichte'),
             'feu_einsatz_related_reports_count' => __('Anzahl weitere Einsatzberichte', 'feuer-einsatzberichte'),
             'feu_einsatz_single_desaturate_organizations' => __('Kräfte vor Ort entsättigen', 'feuer-einsatzberichte'),
+            'feu_einsatz_single_organizations_display' => __('Darstellung der Kräfte vor Ort', 'feuer-einsatzberichte'),
             'feu_einsatz_single_info_fields' => __('Sichtbare Einsatzinformationen', 'feuer-einsatzberichte'),
             'feu_einsatz_single_map_display_mode' => __('Darstellung von Karte/Bild', 'feuer-einsatzberichte'),
             'feu_einsatz_single_map_privacy_mode' => __('Datenschutz-Verhalten der Karte', 'feuer-einsatzberichte'),
@@ -1119,7 +1128,10 @@ $map_preview_show_panel_heading = (int) get_option('feu_einsatz_map_preview_show
 $map_preview_show_panel_address = (int) get_option('feu_einsatz_map_preview_show_panel_address', 1);
 $map_preview_panel_position = $this->normalize_map_preview_position(get_option('feu_einsatz_map_preview_panel_position', 'bottom-left'), 'bottom-left');
 $map_preview_show_street_label = (int) get_option('feu_einsatz_map_preview_show_street_label', 1);
-$map_preview_street_label_prefix = (string) get_option('feu_einsatz_map_preview_street_label_prefix', 'Einsatz Straße');
+$map_preview_street_label_prefix = (string) get_option('feu_einsatz_map_preview_street_label_prefix', 'Einsatzort');
+if (in_array($map_preview_street_label_prefix, ['Einsatz Straße', 'Einsatz Strasse'], true)) {
+    $map_preview_street_label_prefix = 'Einsatzort';
+}
 $map_preview_street_label_position = $this->normalize_map_preview_position(get_option('feu_einsatz_map_preview_street_label_position', 'auto'), 'auto', true);
 $map_preview_show_attribution = (int) get_option('feu_einsatz_map_preview_show_attribution', 1);
 $map_preview_attribution_text = (string) get_option('feu_einsatz_map_preview_attribution_text', 'Leaflet | ' . html_entity_decode('&copy;', ENT_QUOTES, 'UTF-8') . ' OpenStreetMap contributors');
@@ -1142,10 +1154,10 @@ $map_preview_font_options = $this->get_map_preview_font_option_definitions();
 $area_page_enabled = (int) get_option('feu_einsatz_area_page_enabled', 0);
 $area_show_calls = (int) get_option('feu_einsatz_area_show_calls', 1);
 $area_entries = FEU_Einsatz_Template_Helpers::sanitize_area_entry_list(get_option('feu_einsatz_area_postcodes', []));
-$area_station_street = (string) get_option('feu_einsatz_area_station_street', '');
-$area_station_name = (string) get_option('feu_einsatz_area_station_name', '');
-$area_station_postcode = preg_replace('/\D+/', '', (string) get_option('feu_einsatz_area_station_postcode', ''));
-$area_station_city = (string) get_option('feu_einsatz_area_station_city', 'Hamburg');
+$area_station_street = sanitize_text_field(get_option('feu_einsatz_area_station_street', ''));
+$area_station_name = sanitize_text_field(get_option('feu_einsatz_area_station_name', ''));
+$area_station_postcode = preg_replace('/\D+/', '', sanitize_text_field(get_option('feu_einsatz_area_station_postcode', '')));
+$area_station_city = sanitize_text_field(get_option('feu_einsatz_area_station_city', 'Hamburg'));
 $area_station_logo_id = absint(get_option('feu_einsatz_area_station_logo_id', 0));
 $area_station_logo_size = max(20, min(96, absint(get_option('feu_einsatz_area_station_logo_size', 40))));
 $area_station_logo_url = $area_station_logo_id ? wp_get_attachment_image_url($area_station_logo_id, 'medium') : '';
@@ -1159,6 +1171,7 @@ $related_reports_display = FEU_Einsatz_Template_Helpers::normalize_related_repor
 $related_reports_count = max(1, min(12, absint(get_option('feu_einsatz_related_reports_count', 6))));
 $single_live_map_show_station = (int) get_option('feu_einsatz_single_live_map_show_station', 0);
 $single_desaturate_organizations = (int) get_option('feu_einsatz_single_desaturate_organizations', 0);
+$single_organizations_display = FEU_Einsatz_Template_Helpers::normalize_single_organizations_display(get_option('feu_einsatz_single_organizations_display', 'chips'));
 $single_info_fields = FEU_Einsatz_Template_Helpers::normalize_single_info_fields(
     get_option('feu_einsatz_single_info_fields', FEU_Einsatz_Template_Helpers::get_default_single_info_fields())
 );
@@ -1167,28 +1180,28 @@ $single_map_privacy_mode = FEU_Einsatz_Template_Helpers::normalize_single_map_pr
 $overview_show_stats = (int) get_option('feu_einsatz_overview_show_stats', 1);
 $overview_map_mode = FEU_Einsatz_Template_Helpers::normalize_overview_map_mode(get_option('feu_einsatz_overview_map_mode', 'all'));
 $overview_show_year_filter = (int) get_option('feu_einsatz_overview_show_year_filter', 1);
-$social_share_network_definitions = FEU_Einsatz_Template_Helpers::get_social_share_network_definitions();
-$social_share_enabled_networks = FEU_Einsatz_Template_Helpers::normalize_social_share_networks(
+$social_share_network_definitions = FEU_Einsatz_Social_Share_Settings::get_social_share_network_definitions();
+$social_share_enabled_networks = FEU_Einsatz_Social_Share_Settings::normalize_social_share_networks(
     get_option('feu_einsatz_social_share_enabled_networks', FEU_Einsatz_Template_Helpers::get_default_social_share_networks())
 );
-$social_share_image_mode = FEU_Einsatz_Template_Helpers::normalize_social_share_image_mode(get_option('feu_einsatz_social_share_image_mode', 'post_image'));
+$social_share_image_mode = FEU_Einsatz_Social_Share_Settings::normalize_social_share_image_mode(get_option('feu_einsatz_social_share_image_mode', 'post_image'));
 $social_share_background_id = absint(get_option('feu_einsatz_social_share_background_id', 0));
 $social_share_background_url = $social_share_background_id ? wp_get_attachment_image_url($social_share_background_id, 'medium') : '';
-$social_share_field_definitions = FEU_Einsatz_Template_Helpers::get_social_share_field_definitions();
-$social_share_fields = FEU_Einsatz_Template_Helpers::normalize_social_share_fields(
+$social_share_field_definitions = FEU_Einsatz_Social_Share_Settings::get_social_share_field_definitions();
+$social_share_fields = FEU_Einsatz_Social_Share_Settings::normalize_social_share_fields(
     get_option('feu_einsatz_social_share_fields', FEU_Einsatz_Template_Helpers::get_default_social_share_fields())
 );
-$social_share_layout_definitions = FEU_Einsatz_Template_Helpers::get_social_share_layout_definitions();
-$social_share_layout = FEU_Einsatz_Template_Helpers::normalize_social_share_layout(
+$social_share_layout_definitions = FEU_Einsatz_Social_Share_Settings::get_social_share_layout_definitions();
+$social_share_layout = FEU_Einsatz_Social_Share_Settings::normalize_social_share_layout(
     get_option('feu_einsatz_social_share_layout', 'wide')
 );
 $social_share_logo_id = absint(get_option('feu_einsatz_social_share_logo_id', 0));
 $social_share_logo_url = $social_share_logo_id ? wp_get_attachment_image_url($social_share_logo_id, 'medium') : '';
-$social_share_badge_text = FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+$social_share_badge_text = FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
     get_option('feu_einsatz_social_share_badge_text', 'PRESSEMITTEILUNG'),
     'PRESSEMITTEILUNG'
 );
-$social_share_cta_text = FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+$social_share_cta_text = FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
     get_option('feu_einsatz_social_share_cta_text', 'Weitere Infos'),
     'Weitere Infos'
 );
@@ -1208,18 +1221,18 @@ $social_share_image_blur = max(0, min(20, absint(get_option('feu_einsatz_social_
 $social_share_panel_radius = max(0, min(120, absint(get_option('feu_einsatz_social_share_panel_radius', 30))));
 $social_share_badge_radius = max(0, min(120, absint(get_option('feu_einsatz_social_share_badge_radius', 40))));
 $social_share_link_radius = max(0, min(80, absint(get_option('feu_einsatz_social_share_link_radius', 14))));
-$social_share_text_align_options = FEU_Einsatz_Template_Helpers::get_social_share_text_align_options();
-$social_share_text_align = FEU_Einsatz_Template_Helpers::normalize_social_share_text_align(
+$social_share_text_align_options = FEU_Einsatz_Social_Share_Settings::get_social_share_text_align_options();
+$social_share_text_align = FEU_Einsatz_Social_Share_Settings::normalize_social_share_text_align(
     get_option('feu_einsatz_social_share_text_align', 'auto')
 );
-$social_share_logo_position_options = FEU_Einsatz_Template_Helpers::get_social_share_logo_position_options();
-$social_share_logo_position = FEU_Einsatz_Template_Helpers::normalize_social_share_logo_position(
+$social_share_logo_position_options = FEU_Einsatz_Social_Share_Settings::get_social_share_logo_position_options();
+$social_share_logo_position = FEU_Einsatz_Social_Share_Settings::normalize_social_share_logo_position(
     get_option('feu_einsatz_social_share_logo_position', 'bottom-right')
 );
 $social_meta_enabled = (int) get_option('feu_einsatz_social_meta_enabled', 1);
 $social_meta_canonical_enabled = (int) get_option('feu_einsatz_social_meta_canonical_enabled', 1);
 $social_meta_schema_enabled = (int) get_option('feu_einsatz_social_meta_schema_enabled', 1);
-$social_meta_twitter_site = FEU_Einsatz_Template_Helpers::normalize_social_share_account_handle(
+$social_meta_twitter_site = FEU_Einsatz_Social_Share_Settings::normalize_social_share_account_handle(
     get_option('feu_einsatz_social_meta_twitter_site', '')
 );
 $social_share_preview_example = [
@@ -1339,7 +1352,7 @@ if (!is_array($manifest_display_payload) && is_array($remote_manifest_payload)) 
 }
 $manifest_display_contents = '';
 if (is_array($manifest_display_payload)) {
-    unset($manifest_display_payload['download_url'], $manifest_display_payload['package'], $manifest_display_payload['package_hash']);
+    unset($manifest_display_payload['download_url'], $manifest_display_payload['package'], $manifest_display_payload['package_hash'], $manifest_display_payload['homepage'], $manifest_display_payload['details_url'], $manifest_display_payload['icons'], $manifest_display_payload['banners']);
     $manifest_display_contents = (string) wp_json_encode($manifest_display_payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 }
 $release_notes_path = FEU_EINSATZ_PLUGIN_DIR . 'release-notes.json';
@@ -1350,10 +1363,11 @@ $release_notes_data = json_decode($release_notes_contents, true);
 $release_notes_entries = (is_array($release_notes_data) && !empty($release_notes_data['releases']) && is_array($release_notes_data['releases']))
     ? $release_notes_data['releases']
     : [];
-$functions_reference_path = FEU_EINSATZ_PLUGIN_DIR . 'docs/PLUGIN_FUNCTIONS_AND_FILES.md';
-$update_guide_path = FEU_EINSATZ_PLUGIN_DIR . 'docs/UPDATE_HOSTING_AND_GITHUB.md';
-$docs_directory = FEU_EINSATZ_PLUGIN_DIR . 'docs';
-$templates_directory = FEU_EINSATZ_PLUGIN_DIR . 'templates';
+// Nur Pfade innerhalb des Plugins anzeigen, nie den Serverpfad der Installation.
+$functions_reference_path = 'docs/PLUGIN_FUNCTIONS_AND_FILES.md';
+$update_guide_path = 'docs/UPDATE_HOSTING_AND_GITHUB.md';
+$docs_directory = 'docs/';
+$templates_directory = 'templates/';
 $all_categories = FEU_Einsatz_Report_Taxonomy::enabled()
     ? get_terms(['taxonomy' => FEU_Einsatz_Report_Taxonomy::TAXONOMY, 'hide_empty' => false])
     : get_categories(['hide_empty' => false]);
@@ -1374,59 +1388,13 @@ $default_categories_prompt = 1 === (int) get_option('feu_einsatz_default_categor
 $organizations = $this->db->get_organizations([
     'include_archived' => true,
 ]);
-$settings_summary_cards = [
-    [
-        'label' => __('Funktionen', 'feuer-einsatzberichte'),
-        'value' => count((array) $functions),
-        'icon' => 'ti ti-badge',
-    ],
-    [
-        'label' => __('Einsatzstichworte', 'feuer-einsatzberichte'),
-        'value' => count((array) $selected_categories),
-        'icon' => 'ti ti-tags',
-    ],
-    [
-        'label' => __('Organisationen', 'feuer-einsatzberichte'),
-        'value' => count((array) $organizations),
-        'icon' => 'ti ti-building-community',
-    ],
-    [
-        'label' => __('Version', 'feuer-einsatzberichte'),
-        'value' => FEU_EINSATZ_VERSION,
-        'icon' => 'ti ti-package',
-    ],
-];
 ?>
 
 <div class="wrap feu-einsatz-settings feu-admin-page">
     <div class="feu-admin-page-header">
         <div class="feu-admin-page-heading">
-            <span class="feu-admin-page-eyebrow"><?php esc_html_e('Plugin-Konfiguration', 'feuer-einsatzberichte'); ?></span>
             <h1 class="wp-heading-inline"><?php _e('Einstellungen', 'feuer-einsatzberichte'); ?></h1>
-            <p><?php esc_html_e('Zentrale Verwaltung für Darstellung, Karten, Teilen, Zugriffe und technische Optionen des Plugins.', 'feuer-einsatzberichte'); ?></p>
         </div>
-        <div class="feu-admin-page-actions">
-            <a href="<?php echo esc_url(admin_url('admin.php?page=feu-einsatz-statistiken')); ?>" class="button button-secondary">
-                <span class="ti ti-chart-donut-3"></span>
-                <?php esc_html_e('Statistiken', 'feuer-einsatzberichte'); ?>
-            </a>
-            <a href="<?php echo esc_url(admin_url('admin.php?page=feu-einsatz-archive')); ?>" class="button button-primary">
-                <span class="ti ti-archive"></span>
-                <?php esc_html_e('Archive', 'feuer-einsatzberichte'); ?>
-            </a>
-        </div>
-    </div>
-
-    <div class="feu-admin-stat-grid feu-admin-stat-grid--compact">
-        <?php foreach ($settings_summary_cards as $summary_card) : ?>
-            <article class="feu-admin-stat-card">
-                <div class="feu-admin-stat-icon"><span class="<?php echo esc_attr($summary_card['icon']); ?>"></span></div>
-                <div class="feu-admin-stat-content">
-                    <span class="feu-admin-stat-label"><?php echo esc_html($summary_card['label']); ?></span>
-                    <strong class="feu-admin-stat-value"><?php echo esc_html((string) $summary_card['value']); ?></strong>
-                </div>
-            </article>
-        <?php endforeach; ?>
     </div>
 
     <div class="feu-admin-settings-shell feu-admin-settings-shell--topnav">
@@ -1442,6 +1410,18 @@ $settings_summary_cards = [
         <?php wp_nonce_field('feu_einsatz_save_settings', 'feu_einsatz_settings_nonce'); ?>
         <input type="hidden" name="feu_einsatz_settings_action" value="save" />
         <input type="hidden" name="feu_einsatz_active_tab" id="feu_einsatz_active_tab" value="<?php echo esc_attr($active_tab); ?>" />
+        <div class="feu-admin-form-footer">
+            <p class="submit">
+                <input type="submit"
+                       name="submit"
+                       id="submit"
+                       class="button button-primary"
+                       formnovalidate
+                       value="<?php echo esc_attr__('Einstellungen speichern', 'feuer-einsatzberichte'); ?>" />
+            </p>
+        </div>
+
+        <nav class="feu-settings-section-links" aria-label="<?php esc_attr_e('Abschnitte auf dieser Seite', 'feuer-einsatzberichte'); ?>" hidden data-feu-settings-section-links></nav>
 
         <div class="feu-admin-settings-sections">
         <?php
@@ -1458,6 +1438,7 @@ $settings_summary_cards = [
             'related_reports_display' => $related_reports_display,
             'related_reports_count' => $related_reports_count,
             'single_desaturate_organizations' => $single_desaturate_organizations,
+            'single_organizations_display' => $single_organizations_display,
             'single_info_fields' => $single_info_fields,
             'single_map_display_mode' => $single_map_display_mode,
             'single_map_privacy_mode' => $single_map_privacy_mode,
@@ -1594,6 +1575,7 @@ $settings_summary_cards = [
             'area_page_enabled' => $area_page_enabled,
             'area_show_calls' => $area_show_calls,
             'area_entries' => $area_entries,
+            'area_station_name' => $area_station_name,
             'area_station_street' => $area_station_street,
             'area_station_postcode' => $area_station_postcode,
             'area_station_city' => $area_station_city,
@@ -1649,16 +1631,6 @@ $settings_summary_cards = [
         ?>
         </div>
 
-        <div class="feu-admin-form-footer">
-            <p class="submit">
-                <input type="submit"
-                       name="submit"
-                       id="submit"
-                       class="button button-primary"
-                       formnovalidate
-                       value="<?php echo esc_attr__('Einstellungen speichern', 'feuer-einsatzberichte'); ?>" />
-            </p>
-        </div>
         </form>
         <form id="feu-einsatz-keyword-migrate-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" hidden>
             <input type="hidden" name="action" value="feu_einsatz_keywords_migrate" />
@@ -1789,8 +1761,10 @@ jQuery(document).ready(function($) {
         tab = legacyTabAliases[tab] || tab;
         var safeTab = isValidTab(tab) ? tab : 'allgemein';
 
-        $('.nav-tab').removeClass('nav-tab-active');
-        $('.nav-tab[data-tab="' + safeTab + '"]').addClass('nav-tab-active');
+        var tabs = $('.feu-admin-settings-nav .nav-tab');
+        tabs.removeClass('nav-tab-active').removeAttr('aria-current');
+        var selectedTab = tabs.filter('[data-tab="' + safeTab + '"]').addClass('nav-tab-active').attr('aria-current', 'page');
+        $('[data-feu-settings-current]').text(selectedTab.text().trim());
         $('.feu-einsatz-tab-content')
             .hide()
             .addClass('feu-einsatz-tab-content-hidden');
@@ -1798,6 +1772,28 @@ jQuery(document).ready(function($) {
             .removeClass('feu-einsatz-tab-content-hidden')
             .show();
         $('#feu_einsatz_active_tab').val(safeTab);
+
+        var sectionLinks = document.querySelector('[data-feu-settings-section-links]');
+        var activePanel = document.getElementById('tab-' + safeTab);
+        sectionLinks.replaceChildren();
+        if (activePanel && ['allgemein', 'karten', 'sozial', 'manifest'].indexOf(safeTab) !== -1) {
+            activePanel.querySelectorAll('.feu-admin-settings-surface-head h2, .feu-admin-settings-surface-head h3, .feu-admin-settings-fieldset-head h3').forEach(function(heading, index) {
+                if (!heading.id) {
+                    heading.id = 'feu-settings-' + safeTab + '-section-' + index;
+                }
+                var link = document.createElement('a');
+                link.href = '#' + heading.id;
+                link.textContent = heading.textContent.trim();
+                link.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    heading.scrollIntoView({ block: 'start' });
+                    heading.tabIndex = -1;
+                    heading.focus({ preventScroll: true });
+                });
+                sectionLinks.appendChild(link);
+            });
+        }
+        sectionLinks.hidden = sectionLinks.childElementCount < 2;
 
         if (updateHash) {
             if (window.history && window.history.replaceState) {
@@ -1818,9 +1814,30 @@ jQuery(document).ready(function($) {
         }
     }
 
-    $('.nav-tab').on('click', function(e) {
+    var settingsNavigation = document.querySelector('.feu-admin-settings-navigation');
+    var compactSettings = window.matchMedia('(max-width: 782px)');
+    function syncSettingsNavigation(event) {
+        if (settingsNavigation) {
+            settingsNavigation.open = !event.matches;
+        }
+    }
+    syncSettingsNavigation(compactSettings);
+    compactSettings.addEventListener('change', syncSettingsNavigation);
+
+    $('.feu-admin-settings-nav .nav-tab').on('click', function(e) {
+        var tab = $(this).data('tab');
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.which > 1) {
+            return;
+        }
         e.preventDefault();
-        activateTab($(this).data('tab'), true);
+        if ((tab === 'zugriff' || tab === 'manifest') && tab !== <?php echo wp_json_encode($active_tab); ?>) {
+            window.location.assign(this.href);
+            return;
+        }
+        activateTab(tab, true);
+        if (settingsNavigation && compactSettings.matches) {
+            settingsNavigation.open = false;
+        }
     });
 
     var initialTab = window.location.hash ? window.location.hash.replace('#', '') : '';
@@ -1830,11 +1847,35 @@ jQuery(document).ready(function($) {
         initialTab = $('#feu_einsatz_active_tab').val() || <?php echo wp_json_encode($active_tab); ?>;
     }
 
+    if ((initialTab === 'zugriff' || initialTab === 'manifest') && initialTab !== <?php echo wp_json_encode($active_tab); ?>) {
+        window.location.replace(document.querySelector('.feu-admin-settings-nav [data-tab="' + initialTab + '"]').href);
+        return;
+    }
+
     activateTab(initialTab, false);
 
     $settingsForm.on('input change', 'input:not([type="hidden"]), textarea, select', function() {
         markSettingsDirty(getFieldKey($(this)));
     });
+
+    var keywordSettings = document.getElementById('tab-kategorien');
+    var keywordSearch = keywordSettings && keywordSettings.querySelector('[data-feu-settings-keyword-search]');
+    if (keywordSearch) {
+        var keywordRows = Array.from(keywordSettings.querySelectorAll('.feu-einsatz-categories-list label'));
+        var keywordCount = keywordSettings.querySelector('[data-feu-keyword-selection-count]');
+        function updateKeywordList() {
+            var search = keywordSearch.value.trim().toLocaleLowerCase('de');
+            var selected = 0;
+            keywordRows.forEach(function(row) {
+                row.hidden = !row.textContent.toLocaleLowerCase('de').includes(search);
+                selected += row.querySelector('input:checked') ? 1 : 0;
+            });
+            keywordCount.textContent = <?php echo wp_json_encode(__('%d ausgewählt', 'feuer-einsatzberichte')); ?>.replace('%d', selected);
+        }
+        keywordSearch.addEventListener('input', updateKeywordList);
+        $(keywordSettings).on('change', 'input[name="feu_einsatz_categories[]"]', updateKeywordList);
+        updateKeywordList();
+    }
 
     $settingsForm.on('change', '.feu-admin-settings-module-card input[type="checkbox"]', function() {
         var $card = $(this).closest('.feu-admin-settings-module-card');
@@ -1842,6 +1883,27 @@ jQuery(document).ready(function($) {
         $card.toggleClass('is-disabled', !isVisible);
         $card.find('.feu-admin-settings-module-state').text(isVisible ? texts.sectionVisible : texts.sectionHidden);
     });
+
+    function updatePurgeSummary() {
+        var summary = document.querySelector('[data-feu-purge-summary]');
+        if (!summary) {
+            return;
+        }
+        summary.replaceChildren();
+        $settingsForm.find('input[name="feu_einsatz_purge_sections[]"]:checked').each(function() {
+            var option = this.closest('.feu-admin-purge-option');
+            var item = document.createElement('li');
+            var name = document.createElement('strong');
+            name.textContent = option.querySelector('strong').textContent;
+            var scope = document.createElement('p');
+            scope.textContent = option.querySelector('small').textContent;
+            item.append(name, scope);
+            summary.appendChild(item);
+        });
+        document.querySelector('[data-feu-purge-empty]').hidden = summary.childElementCount > 0;
+    }
+    $settingsForm.on('change', 'input[name="feu_einsatz_purge_sections[]"]', updatePurgeSummary);
+    updatePurgeSummary();
 
     $('[data-feu-select-all-purge]').on('click', function() {
         $settingsForm.find('input[name="feu_einsatz_purge_sections[]"]').prop('checked', true).trigger('change');
