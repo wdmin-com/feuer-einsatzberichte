@@ -3,7 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const admin = fs.readFileSync(path.resolve(__dirname, '..', 'includes', 'class-admin.php'), 'utf8');
+// Seit 3.3.4x sind Teile der Klassen in Traits ausgelagert (includes/class-<prefix>-*-trait.php).
+const withTraits = (dir, file, prefix) => [file, ...fs.readdirSync(dir).filter((name) => name.startsWith(prefix + '-') && name.endsWith('-trait.php')).sort()]
+    .map((name) => fs.readFileSync(path.join(dir, name), 'utf8')).join('\n');
+const admin = withTraits(path.resolve(__dirname, '..', 'includes'), 'class-admin.php', 'class-admin');
 
 test('temporary save hook removal is always restored with finally', () => {
     const removal = "remove_action('save_post', [$this, 'save_post_data'], 10);";
