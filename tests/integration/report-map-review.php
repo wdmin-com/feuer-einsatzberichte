@@ -41,15 +41,19 @@ try {
     update_post_meta($post_id, '_feu_einsatz_generated_map_preview_file', $file);
     update_post_meta($post_id, '_feu_einsatz_generated_map_preview_url', $url);
 
-    if ($has_asset->invoke($admin, $post_id) || FEU_Einsatz_Template_Helpers::get_generated_map_preview_public_url($post_id)) {
+    if ($has_asset->invoke($admin, $post_id) || FEU_Einsatz_Template_Helpers::get_generated_map_preview_public_url($post_id, false)) {
         throw new RuntimeException('A stale map URL was reported as an existing image.');
     }
 
+    // Generated maps carry the render revision and the shape signature they were
+    // drawn for; only then is a file on disk accepted as the current map.
+    update_post_meta($post_id, FEU_Einsatz_Admin::GENERATED_MAP_PREVIEW_REVISION_META, FEU_Einsatz_Template_Helpers::PUBLIC_MAP_RENDER_REVISION . '-' . wp_generate_uuid4());
+    update_post_meta($post_id, '_feu_einsatz_public_map_shape_signature', FEU_Einsatz_Template_Helpers::get_public_map_shape_signature($post_id));
     $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9l8gAAAABJRU5ErkJggg==');
     if (!wp_mkdir_p($uploads['basedir']) || false === file_put_contents($file, $png)) {
         throw new RuntimeException('Could not write map fixture.');
     }
-    if (!$has_asset->invoke($admin, $post_id) || '' === FEU_Einsatz_Template_Helpers::get_generated_map_preview_public_url($post_id)) {
+    if (!$has_asset->invoke($admin, $post_id) || '' === FEU_Einsatz_Template_Helpers::get_generated_map_preview_public_url($post_id, false)) {
         throw new RuntimeException('A readable generated map was not recognized.');
     }
     $card = FEU_Einsatz_Template_Helpers::get_card_image_data($post_id);
@@ -103,7 +107,7 @@ try {
         throw new RuntimeException($attachment_id->get_error_message());
     }
     update_post_meta($post_id, '_feu_einsatz_generated_map_thumbnail_id', $attachment_id);
-    if ($has_asset->invoke($admin, $post_id) || FEU_Einsatz_Template_Helpers::get_generated_map_preview_public_url($post_id)) {
+    if ($has_asset->invoke($admin, $post_id) || FEU_Einsatz_Template_Helpers::get_generated_map_preview_public_url($post_id, false)) {
         throw new RuntimeException('A generated attachment record without its file was reported ready.');
     }
 

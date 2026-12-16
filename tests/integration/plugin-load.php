@@ -203,7 +203,8 @@ $radius_preview_markup = FEU_Einsatz_Template_Helpers::build_local_map_preview_m
 ]);
 if (
     false === strpos($radius_preview_markup, '<ellipse')
-    || false === strpos($radius_preview_markup, 'Feuerwehr-Einsatzbereich')
+    // The radius label now names the incident location ("Einsatzort <Wache>").
+    || false === strpos($radius_preview_markup, '>' . esc_html(FEU_Einsatz_Template_Helpers::get_incident_location_label()) . '</text>')
     || false !== strpos($radius_preview_markup, 'vector-effect="non-scaling-stroke"')
 ) {
     feu_einsatz_ci_fail('A coordinate-only radius did not produce a labelled SVG fallback circle.');
@@ -212,8 +213,10 @@ if (
 $map_label_method = new ReflectionMethod(FEU_Einsatz_Admin::class, 'build_map_preview_street_label');
 $radius_map_label = $map_label_method->invoke($admin, $report_id, 'Bredowstraße, 22113 Hamburg', 'radius');
 $street_map_label = $map_label_method->invoke($admin, $report_id, 'Bredowstraße, 22113 Hamburg', 'full');
-if ('Feuerwehr-Einsatzbereich' !== $radius_map_label || false === strpos($street_map_label, 'Bredowstraße')) {
-    feu_einsatz_ci_fail('Map labels did not distinguish a radius from a street highlight.');
+// Generated map images use one neutral incident label for every highlight mode,
+// so the image never repeats the street name.
+if ($radius_map_label !== $street_map_label || 0 !== strpos($radius_map_label, 'Einsatzort') || false !== strpos($street_map_label, 'Bredowstraße')) {
+    feu_einsatz_ci_fail('Map labels did not use the neutral incident location label.');
 }
 
 $svg_map_method = new ReflectionMethod(FEU_Einsatz_Admin::class, 'build_svg_map_preview');
@@ -224,7 +227,7 @@ $radius_svg = $svg_map_method->invoke($admin, $report_id, 'Bredowstraße, 22113 
 ]);
 if (
     false === strpos($radius_svg, '<ellipse')
-    || false === strpos($radius_svg, 'Feuerwehr-Einsatzbereich')
+    || false === strpos($radius_svg, esc_html($radius_map_label))
     || false !== strpos($radius_svg, '<polyline')
 ) {
     feu_einsatz_ci_fail('Generated radius SVG must contain a labelled circle and no highlighted street.');

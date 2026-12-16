@@ -19,8 +19,16 @@ $url = trailingslashit($uploads['baseurl']) . 'feu-static-map-' . $post_id . '.p
 
 try {
     update_post_meta($post_id, FEU_Einsatz_Report_Post_Type::MARKER_META, '1');
+    // Without a confirmed location the plugin hides generated maps entirely.
+    update_post_meta($post_id, FEU_Einsatz_Template_Helpers::MAP_LOCATION_MODE_META, 'coordinates');
+    update_post_meta($post_id, '_feu_einsatz_latitude', '53.5');
+    update_post_meta($post_id, '_feu_einsatz_longitude', '10.0');
     update_post_meta($post_id, '_feu_einsatz_generated_map_preview_file', $file);
     update_post_meta($post_id, '_feu_einsatz_generated_map_preview_url', $url);
+    // A generated map is only served when it carries the current render revision
+    // and the shape signature it was drawn for, as real map generation writes them.
+    update_post_meta($post_id, FEU_Einsatz_Admin::GENERATED_MAP_PREVIEW_REVISION_META, FEU_Einsatz_Template_Helpers::PUBLIC_MAP_RENDER_REVISION . '-' . wp_generate_uuid4());
+    update_post_meta($post_id, '_feu_einsatz_public_map_shape_signature', FEU_Einsatz_Template_Helpers::get_public_map_shape_signature($post_id));
     $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9l8gAAAABJRU5ErkJggg==');
     if (false === file_put_contents($file, $png)) {
         throw new RuntimeException('Could not write static map fixture.');
@@ -41,8 +49,8 @@ try {
 
     $fingerprint = new ReflectionMethod(FEU_Einsatz_Template_Helpers::class, 'get_single_context_cache_fingerprint');
     $first_fingerprint = $fingerprint->invoke(null, get_post($post_id));
-    update_post_meta($post_id, '_feu_einsatz_generated_map_preview_revision', 'ci-revision-2');
-    if (false === strpos(FEU_Einsatz_Template_Helpers::get_generated_map_preview_public_url($post_id), '?v=ci-revision-2')) {
+    update_post_meta($post_id, '_feu_einsatz_generated_map_preview_revision', FEU_Einsatz_Template_Helpers::PUBLIC_MAP_RENDER_REVISION . '-ci-revision-2');
+    if (false === strpos(FEU_Einsatz_Template_Helpers::get_generated_map_preview_public_url($post_id), '?v=' . FEU_Einsatz_Template_Helpers::PUBLIC_MAP_RENDER_REVISION . '-ci-revision-2')) {
         throw new RuntimeException('Regenerated same-path map image kept the previous browser cache URL.');
     }
     $revision_fingerprint = $fingerprint->invoke(null, get_post($post_id));

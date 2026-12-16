@@ -158,7 +158,8 @@ const reports = calls.map((call, index) => {
   };
 });
 
-const stationCoordinatesKey = md5(`${stationStreet}|${stationPostcode}|${stationCity}`);
+// Matches FEU_Einsatz_Template_Helpers::get_area_station_cache_key() (v2 key).
+const stationCoordinatesKey = `v2_${md5(`${stationStreet}|${stationPostcode}|${stationCity}`)}`;
 
 const manifest = {
   manifest_version: 1,
@@ -211,7 +212,7 @@ const manifest = {
     feu_einsatz_related_reports_count: 6,
   },
   transients: {
-    [`_transient_feu_einsatz_area_station_${stationCoordinatesKey}`]: { latitude: stationCenter[0], longitude: stationCenter[1] },
+    [`_transient_feu_einsatz_area_station_${stationCoordinatesKey}`]: { latitude: stationCenter[0], longitude: stationCenter[1], house_number: "4" },
     [`_transient_timeout_feu_einsatz_area_station_${stationCoordinatesKey}`]: Math.floor(Date.now() / 1000) + 604800,
   },
   reports,

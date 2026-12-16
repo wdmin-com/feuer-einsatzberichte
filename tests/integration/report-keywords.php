@@ -52,6 +52,9 @@ try {
         update_post_meta($post_id, FEU_Einsatz_Report_Post_Type::MARKER_META, '1');
         update_post_meta($post_id, '_feu_einsatz_datum', '2026-09-27');
         if (!$index) {
+            // The report post type no longer registers "category"; legacy reports
+            // created before the keyword cutover still carry those terms.
+            wp_set_object_terms((int) $post_id, $term_ids, 'category');
             FEU_Einsatz_Report_Post_Type::set_category_permalink_meta((int) $post_id, get_term($term_ids[0], 'category'));
         }
     }
@@ -178,24 +181,44 @@ try {
     feu_keyword_assert($canonical_count === $after, 'Keyword cutover changed total statistic count.');
     feu_keyword_assert($canonical_count === (int) Feuer_Einsatzberichte_Core::get_instance()->get_db()->get_total_statistics($year)['total_einsaetze'], 'Keyword donut total differs from report total.');
 
+    // Backups are written as a streamed v2 archive: the manifest lists one
+    // NDJSON file per record kind inside the working directory.
+    $backup_service = Feuer_Einsatzberichte_Core::get_instance()->get_backup();
+    $backup_dir = trailingslashit(get_temp_dir()) . 'feu-keyword-backup-' . $suffix;
+    feu_keyword_assert(wp_mkdir_p($backup_dir), 'Cannot create backup working directory.');
+    $media_files = [];
     $backup = new ReflectionMethod(FEU_Einsatz_Backup_Manager::class, 'build_backup_payload');
-    $manifest = $backup->invoke(Feuer_Einsatzberichte_Core::get_instance()->get_backup());
-    feu_keyword_assert(!empty($manifest['keyword_terms']), 'Backup omitted keyword term definitions.');
+    $backup->setAccessible(true);
+    $manifest = $backup->invokeArgs($backup_service, [$backup_dir, &$media_files]);
+    $manifest['_directory'] = $backup_dir;
+    $archive_records = new ReflectionMethod(FEU_Einsatz_Backup_Manager::class, 'archive_records');
+    $archive_records->setAccessible(true);
+    $read_records = static function (string $kind) use ($archive_records, $backup_service, $manifest): array {
+        return iterator_to_array($archive_records->invoke($backup_service, $manifest, $kind), false);
+    };
+    $keyword_records = $read_records('keyword_terms');
+    feu_keyword_assert(!empty($keyword_records), 'Backup omitted keyword term definitions.');
     $saved_report = null;
-    foreach ($manifest['reports'] as $record) {
+    foreach ($read_records('reports') as $record) {
         if ((int) $record['id'] === $post_ids[0]) {
             $saved_report = $record;
             break;
         }
     }
     feu_keyword_assert(is_array($saved_report) && 2 === count($saved_report['stichworte'] ?? []), 'Backup omitted report keyword relationships.');
-    $restore_terms = new ReflectionMethod(FEU_Einsatz_Backup_Manager::class, 'restore_keyword_terms');
+    $restore_terms = new ReflectionMethod(FEU_Einsatz_Backup_Manager::class, 'restore_term_tree');
+    $restore_terms->setAccessible(true);
     $identity_map = [];
-    foreach ($manifest['terms'] as $category_record) {
+    foreach ($read_records('terms') as $category_record) {
         $identity_map[(int) $category_record['term_id']] = (int) $category_record['term_id'];
     }
-    $restored_map = $restore_terms->invoke(Feuer_Einsatzberichte_Core::get_instance()->get_backup(), $manifest, $identity_map);
+    $restored_map = $restore_terms->invoke($backup_service, $keyword_records, FEU_Einsatz_Report_Taxonomy::TAXONOMY, $identity_map);
     feu_keyword_assert(isset($restored_map[$new_term_ids[0]]) && (int) $restored_map[$new_term_ids[0]] === $new_term_ids[0], 'Backup keyword term mapping failed.');
+    foreach ((array) glob($backup_dir . '/records/*.ndjson') as $record_file) {
+        @unlink($record_file);
+    }
+    @rmdir($backup_dir . '/records');
+    @rmdir($backup_dir);
 
     $rolled_back = FEU_Einsatz_Keyword_Migration::rollback();
     feu_keyword_assert(!is_wp_error($rolled_back), 'Safe rollback failed.');
