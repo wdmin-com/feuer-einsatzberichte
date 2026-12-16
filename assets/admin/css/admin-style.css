@@ -4295,10 +4295,11 @@
 }
 
 .feu-einsatz-day-popover {
-    position: absolute;
+    position: fixed;
     z-index: 30;
-    min-width: 280px;
-    max-width: 420px;
+    width: min(420px, calc(100vw - 24px));
+    max-height: calc(100dvh - 72px);
+    overflow: auto;
 }
 
 .feu-einsatz-day-popover-card {
@@ -7312,10 +7313,6 @@
     gap: 16px;
 }
 
-.feu-einsatz-report-create-page .feu-einsatz-form-grid--address {
-    grid-template-columns: minmax(0, 1.8fr) minmax(180px, .8fr);
-}
-
 .feu-einsatz-report-create-page .feu-einsatz-form-grid--location,
 .feu-einsatz-report-create-page .feu-einsatz-form-grid--timing {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7514,7 +7511,6 @@
 }
 
 @media (max-width: 1040px) {
-    .feu-einsatz-report-create-page .feu-einsatz-form-grid--address,
     .feu-einsatz-report-create-page .feu-einsatz-form-grid--location,
     .feu-einsatz-report-create-page .feu-einsatz-form-grid--timing,
     .feu-einsatz-report-create-page .feu-einsatz-choice-grid,
@@ -9791,7 +9787,29 @@
 }
 
 .feu-einsatz-meta-box .feu-einsatz-form-grid--address {
-    grid-template-columns: minmax(0, 1.8fr) minmax(180px, .72fr);
+    grid-template-columns: minmax(0, 1fr) clamp(5.5rem, 12vw, 7rem) clamp(4.5rem, 10vw, 6rem);
+    column-gap: clamp(6px, 1.5vw, 16px);
+}
+
+.feu-einsatz-address-house-details {
+    grid-column: 1 / -1;
+}
+
+.feu-einsatz-archive-restore-form {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+}
+
+.feu-einsatz-report-create-page .feu-einsatz-form-grid--postcode,
+.feu-einsatz-meta-box .feu-einsatz-form-grid--postcode {
+    grid-template-columns: minmax(180px, 230px);
+}
+
+.feu-einsatz-report-create-page .feu-einsatz-form-grid--municipality-timing,
+.feu-einsatz-meta-box .feu-einsatz-form-grid--municipality-timing {
+    grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(130px, .72fr) minmax(110px, .62fr);
 }
 
 .feu-einsatz-meta-box .feu-einsatz-form-grid--location {
@@ -10063,7 +10081,6 @@
         padding: 14px;
     }
 
-    .feu-einsatz-meta-box .feu-einsatz-form-grid--address,
     .feu-einsatz-meta-box .feu-einsatz-form-grid--location,
     .feu-einsatz-meta-box .feu-einsatz-form-grid--timing,
     .feu-einsatz-meta-box .feu-einsatz-form-grid--coordinates,
@@ -10083,6 +10100,83 @@
 /* =====================================================
    Settings UI — redesigned components
    ===================================================== */
+
+/* Shared visual system for the plugin's primary admin workspaces. */
+.wrap.feu-admin-page {
+    --feu-admin-ink: #142238;
+    --feu-admin-muted: #64748b;
+    --feu-admin-border: #dbe3ed;
+    --feu-admin-surface: #fff;
+    --feu-admin-accent: #1769d2;
+    color: var(--feu-admin-ink);
+}
+
+.feu-admin-page .feu-admin-page-header {
+    align-items: center;
+    margin: 18px 0 20px;
+}
+
+.feu-admin-page .feu-admin-page-heading h1,
+.feu-admin-page .feu-admin-page-heading .wp-heading-inline {
+    color: var(--feu-admin-ink);
+    font-size: clamp(24px, 2vw, 32px);
+    font-weight: 750;
+    letter-spacing: -.035em;
+}
+
+.feu-admin-page .feu-admin-page-eyebrow {
+    color: var(--feu-admin-accent);
+    letter-spacing: .09em;
+}
+
+.feu-admin-page .feu-admin-card,
+.feu-einsatz-archive-page .feu-einsatz-archive-card,
+.feu-einsatz-statistics .feu-einsatz-stats-card,
+.feu-einsatz-participants .feu-einsatz-form-card,
+.feu-einsatz-participants .feu-einsatz-add-participant,
+.feu-einsatz-participants .feu-einsatz-participant-list {
+    border: 1px solid var(--feu-admin-border, #dbe3ed);
+    border-radius: 12px;
+    background: var(--feu-admin-surface, #fff);
+    box-shadow: 0 8px 24px rgba(17, 36, 64, .055);
+}
+
+.feu-einsatz-archive-page .feu-einsatz-archive-card,
+.feu-einsatz-participants .feu-einsatz-form-card,
+.feu-einsatz-participants .feu-einsatz-add-participant,
+.feu-einsatz-participants .feu-einsatz-participant-list {
+    padding: clamp(16px, 2vw, 24px);
+}
+
+.feu-admin-page .feu-admin-page-actions .button,
+.feu-einsatz-archive-page .button,
+.feu-einsatz-settings .button,
+.feu-einsatz-participants .button {
+    min-height: 38px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.feu-admin-page .feu-admin-table,
+.feu-admin-page .wp-list-table {
+    border-color: var(--feu-admin-border, #dbe3ed);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.feu-einsatz-settings .nav-tab-wrapper .nav-tab {
+    border-radius: 8px 8px 0 0;
+}
+
+@media (max-width: 782px) {
+    .feu-admin-page .feu-admin-page-header {
+        align-items: flex-start;
+    }
+
+    .feu-admin-page .feu-admin-page-actions {
+        flex-wrap: wrap;
+    }
+}
 
 .feu-admin-settings-stack {
     display: grid;
@@ -10543,7 +10637,7 @@ body.feu-admin-ui--modern-shell,
 body.feu-admin-ui--modern-shell .wrap,
 .feu-admin-page,
 .feu-einsatz-report-create-page {
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--feu-ui-font, system-ui, sans-serif);
 }
 
 body.feu-admin-ui--modern-shell .feu-admin-settings-main .feu-einsatz-tab-content > h2 {
@@ -11055,11 +11149,6 @@ body.feu-admin-ui--modern-shell .feu-admin-settings-main .feu-einsatz-tab-conten
     max-width: 720px;
     margin: 0;
     color: #646970;
-}
-
-.feu-einsatz-report-create-page .feu-einsatz-report-create-side {
-    position: sticky;
-    top: 46px;
 }
 
 .feu-einsatz-report-create-page .feu-einsatz-form-section--side .inside {
@@ -11944,4 +12033,218 @@ body .feu-einsatz-detail-panel[hidden] {
     .feu-einsatz-profile-merge-arrow { transform: rotate(90deg); }
     .feu-einsatz-profile-merge-actions { align-items: stretch; flex-direction: column; }
     .feu-einsatz-profile-merge-actions .button { min-height: 44px; }
+}
+.feu-einsatz-social-report-builder {
+    display: grid;
+    gap: 22px;
+}
+
+.feu-einsatz-social-report-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid #dce5eb;
+    border-radius: 14px;
+    background: #f8fafc;
+}
+
+.feu-einsatz-social-report-filter > label,
+.feu-einsatz-social-report-custom-fields > label {
+    display: grid;
+    min-width: 190px;
+    gap: 6px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.feu-einsatz-social-report-filter select,
+.feu-einsatz-social-report-filter input[type="date"] {
+    min-height: 42px;
+    border: 1px solid #cbd5df;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.feu-einsatz-social-report-custom-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.feu-einsatz-social-report-custom-fields[hidden] {
+    display: none !important;
+}
+
+.feu-einsatz-social-report-preview {
+    width: min(100%, 760px);
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid #dce5eb;
+    border-radius: 18px;
+    background: #f3f6f9;
+    box-shadow: 0 14px 38px rgba(15, 41, 63, .12);
+}
+
+.feu-einsatz-social-report-preview-head {
+    display: flex;
+    min-height: 205px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 32px;
+    background: linear-gradient(130deg, #0b2941, #14577f);
+    color: #fff;
+}
+
+.feu-einsatz-social-report-eyebrow {
+    display: inline-flex;
+    margin-bottom: 12px;
+    color: #c9d9e6;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.feu-einsatz-social-report-preview-head h3 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(25px, 4vw, 42px);
+    line-height: 1.1;
+}
+
+.feu-einsatz-social-report-preview-head p {
+    margin: 12px 0 0;
+    color: #e6eef4;
+    font-size: 16px;
+}
+
+.feu-einsatz-social-report-total {
+    display: grid;
+    min-width: 130px;
+    justify-items: center;
+    padding: 16px 20px;
+    border-left: 3px solid #e43c4c;
+    border-radius: 0 12px 12px 0;
+    background: rgba(255, 255, 255, .1);
+}
+
+.feu-einsatz-social-report-total strong {
+    color: #fff;
+    font-size: clamp(38px, 6vw, 58px);
+    line-height: 1;
+}
+
+.feu-einsatz-social-report-total span {
+    margin-top: 8px;
+    color: #dbe7ef;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.feu-einsatz-social-report-preview-list {
+    display: grid;
+    gap: 8px;
+    padding: 28px 32px;
+}
+
+.feu-einsatz-social-report-row {
+    display: grid;
+    grid-template-columns: 10px minmax(130px, 1fr) minmax(80px, 180px) 38px;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    padding: 7px 12px;
+    border: 1px solid #e5ebef;
+    border-radius: 9px;
+    background: #fff;
+    color: #203647;
+}
+
+.feu-einsatz-social-report-dot {
+    width: 9px;
+    height: 22px;
+    border-radius: 99px;
+    background: var(--feu-social-report-color, #14577f);
+}
+
+.feu-einsatz-social-report-row strong {
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feu-einsatz-social-report-bar {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #e8edf1;
+}
+
+.feu-einsatz-social-report-bar i {
+    display: block;
+    width: var(--feu-social-report-share, 0%);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--feu-social-report-color, #14577f);
+}
+
+.feu-einsatz-social-report-row > b {
+    color: #142c40;
+    font-size: 16px;
+    text-align: right;
+}
+
+.feu-einsatz-social-report-preview-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 18px;
+    margin: 0 32px;
+    padding: 18px 0 22px;
+    border-top: 1px solid #dce5eb;
+    color: #526779;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.feu-einsatz-social-report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+@media (max-width: 782px) {
+    .feu-einsatz-social-report-preview-head {
+        align-items: flex-start;
+        padding: 24px 20px;
+    }
+
+    .feu-einsatz-social-report-total {
+        min-width: 88px;
+        padding: 12px 10px;
+    }
+
+    .feu-einsatz-social-report-preview-list {
+        padding: 20px 14px;
+    }
+
+    .feu-einsatz-social-report-row {
+        grid-template-columns: 8px minmax(0, 1fr) 76px 30px;
+        gap: 8px;
+        padding-inline: 9px;
+    }
+
+    .feu-einsatz-social-report-row strong {
+        font-size: 12px;
+    }
+
+    .feu-einsatz-social-report-preview-footer {
+        margin-inline: 18px;
+    }
 }

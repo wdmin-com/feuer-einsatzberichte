@@ -415,7 +415,7 @@ class FEU_Einsatz_Report_Share {
             wp_die(esc_html__('Ungueltige Share-Anfrage.', 'feuer-einsatzberichte'), '', ['response' => 400]);
         }
 
-        $expected_signature = FEU_Einsatz_Template_Helpers::get_public_share_image_signature($post_id, $expires_at);
+        $expected_signature = FEU_Einsatz_Social_Share_Settings::get_public_share_image_signature($post_id, $expires_at);
 
         if ('' === $expected_signature || !hash_equals($expected_signature, $signature)) {
             wp_die(esc_html__('Share-Bild konnte nicht freigegeben werden.', 'feuer-einsatzberichte'), '', ['response' => 403]);
@@ -497,6 +497,7 @@ class FEU_Einsatz_Report_Share {
         $map_preview_mtime = ('' !== $map_preview_file && file_exists($map_preview_file)) ? (int) @filemtime($map_preview_file) : 0;
         $fingerprint = [
             'post_id' => $post_id,
+            'map_renderer' => FEU_Einsatz_Template_Helpers::PUBLIC_MAP_RENDER_REVISION,
             'post_modified' => (string) get_post_modified_time('U', true, $post_id),
             'title' => (string) ($share_data['title'] ?? ''),
             'number' => (string) ($share_data['number_label'] ?? ''),
@@ -556,7 +557,7 @@ class FEU_Einsatz_Report_Share {
         ];
 
         $share_text          = $this->build_share_text($settings['fields'], $field_values);
-        $network_definitions = FEU_Einsatz_Template_Helpers::get_social_share_network_definitions();
+        $network_definitions = FEU_Einsatz_Social_Share_Settings::get_social_share_network_definitions();
         $networks            = [];
 
         foreach ((array) $settings['enabled_networks'] as $network_key) {
@@ -633,7 +634,7 @@ class FEU_Einsatz_Report_Share {
             'background_image_url'     => $background_image_url,
             'background_image_id'      => $settings['background_id'],
             'layout'                   => $settings['layout'],
-            'layout_label'             => FEU_Einsatz_Template_Helpers::get_social_share_layout_definitions()[$settings['layout']]['label'] ?? $settings['layout'],
+            'layout_label'             => FEU_Einsatz_Social_Share_Settings::get_social_share_layout_definitions()[$settings['layout']]['label'] ?? $settings['layout'],
             'logo_id'                  => $settings['logo_id'],
             'logo_url'                 => $settings['logo_id'] > 0 ? (string) wp_get_attachment_image_url($settings['logo_id'], 'medium') : '',
             'badge_text'               => $settings['badge_text'],
@@ -718,7 +719,7 @@ class FEU_Einsatz_Report_Share {
             'map_preview_url'          => (string) ($report_context['map_preview_url'] ?? ''),
             'map_preview_file'         => (string) ($report_context['map_preview_file'] ?? ''),
             'number_label'             => (string) ($report_context['number']     ?? ''),
-            'selected_fields'          => FEU_Einsatz_Template_Helpers::normalize_social_share_fields($settings['fields'] ?? []),
+            'selected_fields'          => FEU_Einsatz_Social_Share_Settings::normalize_social_share_fields($settings['fields'] ?? []),
         ];
     }
 
@@ -727,25 +728,25 @@ class FEU_Einsatz_Report_Share {
      */
     private function get_social_share_settings(): array {
         return [
-            'enabled_networks' => FEU_Einsatz_Template_Helpers::normalize_social_share_networks(
+            'enabled_networks' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_networks(
                 get_option('feu_einsatz_social_share_enabled_networks', FEU_Einsatz_Template_Helpers::get_default_social_share_networks())
             ),
-            'image_mode'  => FEU_Einsatz_Template_Helpers::normalize_social_share_image_mode(
+            'image_mode'  => FEU_Einsatz_Social_Share_Settings::normalize_social_share_image_mode(
                 get_option('feu_einsatz_social_share_image_mode', 'post_image')
             ),
             'background_id' => absint(get_option('feu_einsatz_social_share_background_id', 0)),
-            'fields' => FEU_Einsatz_Template_Helpers::normalize_social_share_fields(
+            'fields' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_fields(
                 get_option('feu_einsatz_social_share_fields', FEU_Einsatz_Template_Helpers::get_default_social_share_fields())
             ),
-            'layout' => FEU_Einsatz_Template_Helpers::normalize_social_share_layout(
+            'layout' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_layout(
                 get_option('feu_einsatz_social_share_layout', 'wide')
             ),
             'logo_id' => absint(get_option('feu_einsatz_social_share_logo_id', 0)),
-            'badge_text' => FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+            'badge_text' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
                 get_option('feu_einsatz_social_share_badge_text', 'PRESSEMITTEILUNG'),
                 'PRESSEMITTEILUNG'
             ),
-            'cta_text' => FEU_Einsatz_Template_Helpers::normalize_social_share_card_text(
+            'cta_text' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_card_text(
                 get_option('feu_einsatz_social_share_cta_text', 'Weitere Infos'),
                 'Weitere Infos'
             ),
@@ -765,13 +766,13 @@ class FEU_Einsatz_Report_Share {
             'panel_radius' => max(0, min(120, absint(get_option('feu_einsatz_social_share_panel_radius', 30)))),
             'badge_radius' => max(0, min(120, absint(get_option('feu_einsatz_social_share_badge_radius', 40)))),
             'link_radius' => max(0, min(80, absint(get_option('feu_einsatz_social_share_link_radius', 14)))),
-            'text_align' => FEU_Einsatz_Template_Helpers::normalize_social_share_text_align(
+            'text_align' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_text_align(
                 get_option('feu_einsatz_social_share_text_align', 'auto')
             ),
-            'logo_position' => FEU_Einsatz_Template_Helpers::normalize_social_share_logo_position(
+            'logo_position' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_logo_position(
                 get_option('feu_einsatz_social_share_logo_position', 'bottom-right')
             ),
-            'twitter_handle' => FEU_Einsatz_Template_Helpers::normalize_social_share_account_handle(
+            'twitter_handle' => FEU_Einsatz_Social_Share_Settings::normalize_social_share_account_handle(
                 get_option('feu_einsatz_social_meta_twitter_site', '')
             ),
         ];
@@ -793,7 +794,10 @@ class FEU_Einsatz_Report_Share {
                             ? absint($number_data['number']) . '/' . absint($number_data['year'])
                             : '';
         $map_preview_url = FEU_Einsatz_Template_Helpers::get_generated_map_preview_public_url($post_id);
-        $map_preview_file = trim((string) get_post_meta($post_id, '_feu_einsatz_generated_map_preview_file', true));
+        $map_preview_file = '';
+        if ('' !== $map_preview_url && 0 === strpos((string) get_post_meta($post_id, '_feu_einsatz_generated_map_preview_revision', true), FEU_Einsatz_Template_Helpers::PUBLIC_MAP_RENDER_REVISION . '-')) {
+            $map_preview_file = trim((string) get_post_meta($post_id, '_feu_einsatz_generated_map_preview_file', true));
+        }
 
         if ('' !== $map_preview_file && !file_exists($map_preview_file)) {
             $map_preview_file = '';
@@ -830,7 +834,7 @@ class FEU_Einsatz_Report_Share {
      * @param array<string,string> $field_values
      */
     private function build_share_text(array $selected_fields, array $field_values): string {
-        $selected_fields = FEU_Einsatz_Template_Helpers::normalize_social_share_fields($selected_fields);
+        $selected_fields = FEU_Einsatz_Social_Share_Settings::normalize_social_share_fields($selected_fields);
         $lines = [];
         $meta_parts = [];
 
@@ -1026,7 +1030,7 @@ class FEU_Einsatz_Report_Share {
         $number_label    = trim((string) ($share_data['number_label']  ?? ''));
         $street_label    = trim((string) ($share_data['street_label']  ?? ''));
         $location_label  = trim((string) ($share_data['location_label'] ?? ''));
-        $selected_fields = FEU_Einsatz_Template_Helpers::normalize_social_share_fields($share_data['selected_fields'] ?? []);
+        $selected_fields = FEU_Einsatz_Social_Share_Settings::normalize_social_share_fields($share_data['selected_fields'] ?? []);
         $show_title      = in_array('title', $selected_fields, true) && !empty($share_data['title']);
         $title_y         = 190;
         $meta_y          = 252;
@@ -1123,8 +1127,8 @@ class FEU_Einsatz_Report_Share {
             return false;
         }
 
-        $layout = FEU_Einsatz_Template_Helpers::normalize_social_share_layout($share_data['layout'] ?? 'wide');
-        $dimensions = FEU_Einsatz_Template_Helpers::get_social_share_card_dimensions($layout);
+        $layout = FEU_Einsatz_Social_Share_Settings::normalize_social_share_layout($share_data['layout'] ?? 'wide');
+        $dimensions = FEU_Einsatz_Social_Share_Settings::get_social_share_card_dimensions($layout);
         $width = isset($dimensions['width']) ? max(320, (int) $dimensions['width']) : 1200;
         $height = isset($dimensions['height']) ? max(320, (int) $dimensions['height']) : 630;
         $canvas = imagecreatetruecolor($width, $height);
@@ -1186,8 +1190,8 @@ class FEU_Einsatz_Report_Share {
         $panel_radius = max(0, min(120, (int) ($share_data['panel_radius'] ?? $config['panel_radius'])));
         $badge_radius = max(0, min(120, (int) ($share_data['badge_radius'] ?? (int) round($config['badge_height'] / 2))));
         $link_radius = max(0, min(80, (int) ($share_data['link_radius'] ?? 14)));
-        $text_align_setting = FEU_Einsatz_Template_Helpers::normalize_social_share_text_align($share_data['text_align'] ?? 'auto');
-        $logo_position = FEU_Einsatz_Template_Helpers::normalize_social_share_logo_position($share_data['logo_position'] ?? 'bottom-right');
+        $text_align_setting = FEU_Einsatz_Social_Share_Settings::normalize_social_share_text_align($share_data['text_align'] ?? 'auto');
+        $logo_position = FEU_Einsatz_Social_Share_Settings::normalize_social_share_logo_position($share_data['logo_position'] ?? 'bottom-right');
 
         $overlay_dark = imagecolorallocatealpha($canvas, 8, 15, 28, $has_background ? 92 : 118);
         $white = imagecolorallocate($canvas, 255, 255, 255);
@@ -1219,7 +1223,7 @@ class FEU_Einsatz_Report_Share {
         $number_label = trim((string) ($share_data['number_label'] ?? ''));
         $street_label = trim((string) ($share_data['street_label'] ?? ''));
         $location_label = trim((string) ($share_data['location_label'] ?? ''));
-        $selected_fields = FEU_Einsatz_Template_Helpers::normalize_social_share_fields($share_data['selected_fields'] ?? []);
+        $selected_fields = FEU_Einsatz_Social_Share_Settings::normalize_social_share_fields($share_data['selected_fields'] ?? []);
         $badge_text = trim((string) ($share_data['badge_text'] ?? 'PRESSEMITTEILUNG'));
         $home_host = wp_parse_url(home_url(), PHP_URL_HOST);
         $url_label = $home_host ? preg_replace('/^www\./i', '', (string) $home_host) : $site_label;
@@ -1399,9 +1403,13 @@ class FEU_Einsatz_Report_Share {
 
         if ($used_map_preview_background) {
             $attribution_color = imagecolorallocatealpha($canvas, 255, 255, 255, 24);
+            $attribution_text = 'Leaflet | © OpenStreetMap contributors';
+            if (!($this->fn_font_path)()) {
+                $attribution_text = str_replace('©', '(c)', $attribution_text);
+            }
             $this->draw_text_within_box_v2(
                 $canvas,
-                'Leaflet | ' . html_entity_decode('&copy;', ENT_QUOTES, 'UTF-8') . ' OpenStreetMap contributors',
+                $attribution_text,
                 max(14, (int) round($width / 84)),
                 $attribution_color,
                 18,

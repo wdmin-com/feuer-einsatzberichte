@@ -81,9 +81,7 @@ body.feu-apple-settings select:focus {
 
 /* Report editor ---------------------------------------------------------- */
 body.feu-apple-workspace .wrap.feu-einsatz-report-create-page {
-    max-width: 1480px;
-    margin: 26px auto 64px;
-    padding: 0 18px;
+    min-width: 0;
 }
 
 body.feu-apple-workspace .feu-einsatz-admin-hero {
@@ -424,8 +422,7 @@ body.feu-apple-workspace .feu-einsatz-editor-shell {
 }
 
 body.feu-apple-workspace .feu-einsatz-report-create-side {
-    position: sticky;
-    top: 46px;
+    position: static;
 }
 
 body.feu-apple-workspace .feu-einsatz-form-section--side .inside { padding: 18px; }
@@ -454,9 +451,7 @@ body.feu-apple-workspace .feu-einsatz-toggle-chip.is-active {
 
 /* Settings workspace ----------------------------------------------------- */
 body.feu-apple-settings .wrap.feu-einsatz-settings {
-    max-width: 1480px;
-    margin: 26px auto 64px;
-    padding: 0 18px;
+    min-width: 0;
 }
 
 body.feu-apple-settings .feu-admin-page-header,
@@ -476,10 +471,10 @@ body.feu-apple-settings .feu-admin-settings-shell {
 body.feu-apple-settings .feu-admin-settings-topbar,
 body.feu-apple-settings .feu-admin-settings-nav {
     padding: 10px;
-    border: 1px solid var(--feu-apple-border);
-    border-radius: 18px;
-    background: var(--feu-apple-surface);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .05);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 body.feu-apple-settings .feu-admin-settings-shell--topnav .feu-admin-settings-nav {
@@ -522,7 +517,6 @@ body.feu-apple-settings .feu-einsatz-tab-content {
     border-radius: 22px;
     background: var(--feu-apple-surface);
     box-shadow: var(--feu-apple-shadow);
-    animation: feu-apple-enter .32s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 body.feu-apple-settings .feu-einsatz-tab-content h2 {
@@ -623,7 +617,6 @@ body.feu-apple-settings .feu-einsatz-tab-content > * {
 
 body.feu-apple-settings .feu-admin-settings-form-grid--2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(100%, 1060px);
     gap: 16px;
 }
 
@@ -776,10 +769,6 @@ body.feu-apple-settings .feu-einsatz-organization-row-actions .button:hover {
 /* Organizations are a list of compact action cards, never an eight-column
  * desktop table. This keeps the order controls adjacent and prevents them
  * from wrapping into an unreadable vertical column. */
-body.feu-apple-settings #tab-organisationen {
-    max-width: 1120px;
-}
-
 body.feu-apple-settings .feu-einsatz-organizations-section {
     margin-top: 22px;
 }
@@ -798,7 +787,6 @@ body.feu-apple-settings .feu-einsatz-organization-form {
     grid-template-columns: minmax(170px, 1fr) minmax(210px, 1.35fr) 48px auto;
     gap: 10px;
     align-items: center;
-    max-width: 920px;
 }
 
 body.feu-apple-settings .feu-einsatz-organization-form input.regular-text {
@@ -910,15 +898,9 @@ body.feu-apple-settings .feu-einsatz-organization-row-actions .feu-einsatz-delet
 
 /* Map and social tabs use a consistent two-column workbench. A fieldset
  * cannot overflow its parent, and one-column fallbacks remain intentional. */
-body.feu-apple-settings #tab-karten,
-body.feu-apple-settings #tab-sozial {
-    max-width: 1120px;
-}
-
 body.feu-apple-settings #tab-karten .feu-admin-settings-surface,
 body.feu-apple-settings #tab-sozial .feu-admin-settings-surface {
     width: 100%;
-    max-width: 1060px;
 }
 
 body.feu-apple-settings #tab-karten .feu-admin-settings-form-grid--2,
@@ -926,25 +908,16 @@ body.feu-apple-settings #tab-sozial .feu-admin-settings-form-grid--2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-body.feu-apple-settings #tab-karten .feu-admin-settings-fieldset--preview,
-body.feu-apple-settings #tab-sozial #feu-einsatz-social-share-preview {
+body.feu-apple-settings #tab-karten .feu-admin-settings-fieldset--preview {
     grid-column: 1 / -1;
 }
 
-/* The save action should be available without covering the form. */
 body.feu-apple-settings .feu-admin-form-footer {
-    position: sticky;
-    right: 0;
-    bottom: 16px;
-    z-index: 8;
-    width: fit-content;
-    margin: 22px 0 0 auto;
-    padding: 8px;
-    border: 1px solid rgba(255, 255, 255, .75);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, .76);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, .14);
-    backdrop-filter: blur(18px) saturate(145%);
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 16px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid var(--feu-apple-border);
 }
 
 body.feu-apple-settings .feu-admin-form-footer .submit {
@@ -974,7 +947,7 @@ body.feu-apple-workspace .feu-einsatz-meta-box .feu-einsatz-form-grid {
 }
 
 body.feu-apple-workspace .feu-einsatz-meta-box .feu-einsatz-form-grid--address {
-    grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+    column-gap: clamp(6px, 1.5vw, 16px);
 }
 
 body.feu-apple-workspace .feu-einsatz-meta-box .feu-einsatz-form-grid--location {
@@ -1031,7 +1004,6 @@ body.feu-apple-workspace .feu-einsatz-meta-box textarea.widefat {
         grid-column: 1 / -1;
     }
 
-    body.feu-apple-workspace .feu-einsatz-meta-box .feu-einsatz-form-grid--address,
     body.feu-apple-workspace .feu-einsatz-meta-box .feu-einsatz-form-grid--location,
     body.feu-apple-workspace .feu-einsatz-meta-box .feu-einsatz-form-grid--timing,
     body.feu-apple-workspace .feu-einsatz-meta-box .feu-einsatz-form-grid--municipality-timing,
@@ -1076,8 +1048,7 @@ body.feu-apple-workspace .feu-einsatz-meta-box textarea.widefat {
  * a section has a quiet heading, then one level of grouped controls. */
 body.feu-apple-settings #tab-karten .feu-admin-settings-stack {
     display: grid;
-    gap: 44px;
-    max-width: 1120px;
+    gap: 20px;
 }
 
 body.feu-apple-settings #tab-karten .feu-admin-settings-surface {

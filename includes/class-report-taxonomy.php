@@ -3,13 +3,14 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/** Separate keyword vocabulary for incident reports; legacy categories remain readable. */
+/** Separate keyword vocabulary for incident reports; legacy category terms remain for URL compatibility only. */
 final class FEU_Einsatz_Report_Taxonomy {
     public const TAXONOMY = 'feu_einsatzstichwort';
     public const ENABLED_OPTION = 'feu_einsatz_stichwort_taxonomy_enabled';
     public const SELECTED_OPTION = 'feu_einsatz_stichwort_ids';
     public const PRIMARY_META = '_feu_einsatz_primary_stichwort_id';
     public const LEGACY_TERM_META = '_feu_einsatz_legacy_category_id';
+    public const LEGACY_CATEGORY_CLEANUP_OPTION = 'feu_einsatz_legacy_category_cleanup';
 
     public static function register(): void {
         register_taxonomy(self::TAXONOMY, FEU_Einsatz_Report_Post_Type::readable_post_types(), [
@@ -21,6 +22,7 @@ final class FEU_Einsatz_Report_Taxonomy {
             ],
             'hierarchical' => true,
             'public' => false,
+            'publicly_queryable' => true,
             'show_ui' => true,
             'show_in_menu' => false,
             'show_in_rest' => false,
@@ -35,10 +37,11 @@ final class FEU_Einsatz_Report_Taxonomy {
             'rewrite' => false,
             'query_var' => false,
         ]);
-        add_action('pre_get_terms', [self::class, 'hide_legacy_terms_from_blog_admin']);
         add_action('set_object_terms', [self::class, 'invalidate_after_assignment'], 10, 4);
         add_action('edited_term', [self::class, 'invalidate_after_term_edit'], 10, 3);
         add_action('delete_term', [self::class, 'invalidate_after_term_edit'], 10, 3);
+        add_action('init', [self::class, 'cleanup_legacy_category_relationships'], 99);
+        add_action('pre_get_posts', [self::class, 'route_legacy_category_archives']);
         add_filter('wp_update_term_data', [self::class, 'preserve_mapped_term_slug'], 10, 4);
         add_filter('wp_update_term_parent', [self::class, 'preserve_mapped_term_parent'], 10, 3);
     }
@@ -76,54 +79,135 @@ final class FEU_Einsatz_Report_Taxonomy {
         }
     }
 
-    /** Keep the compatibility mirror out of the ordinary blog category manager. */
-    public static function hide_legacy_terms_from_blog_admin(WP_Term_Query $query): void {
-        static $resolving_root = false;
-        if ($resolving_root) {
+    public static function enabled(): bool {
+        return 1 === (int) get_option(self::ENABLED_OPTION, 0);
+    }
+
+    /** Keep old public category archive URLs useful after reports leave blog categories. */
+    public static function route_legacy_category_archives(WP_Query $query): void {
+        if (is_admin() || !$query->is_main_query() || !self::enabled() || !$query->is_category()) {
             return;
         }
-        if (!self::enabled() || !is_admin() || !function_exists('get_current_screen')) {
+        $root = FEU_Einsatz_Template_Helpers::find_root_category();
+        $category = $query->get_queried_object();
+        if (!($root instanceof WP_Term) || !($category instanceof WP_Term)
+            || ((int) $category->term_id !== (int) $root->term_id
+                && !term_is_ancestor_of((int) $root->term_id, (int) $category->term_id, 'category'))) {
             return;
         }
-        $screen = get_current_screen();
-        if (!$screen || 'post' !== $screen->post_type || !in_array($screen->id, ['edit-category', 'post'], true)) {
-            return;
-        }
-        if ('post' === $screen->id) {
-            $editing_id = isset($_GET['post']) ? absint(wp_unslash($_GET['post'])) : 0;
-            if ($editing_id && FEU_Einsatz_Report_Post_Type::is_marked_report($editing_id)) {
+
+        $query->set('post_type', FEU_Einsatz_Report_Post_Type::POST_TYPE);
+        $query->set('post_status', 'publish');
+        $query->set('cat', '');
+        $query->set('category_name', '');
+        $query->set('category__in', []);
+        $query->set('category__not_in', []);
+        if ((int) $category->term_id !== (int) $root->term_id) {
+            $keywords = get_terms([
+                'taxonomy' => self::TAXONOMY,
+                'hide_empty' => false,
+                'fields' => 'ids',
+                'meta_query' => [[
+                    'key' => self::LEGACY_TERM_META,
+                    'value' => (string) $category->term_id,
+                    'compare' => '=',
+                ]],
+            ]);
+            if (is_wp_error($keywords) || !$keywords) {
+                $query->set('post__in', [0]);
                 return;
             }
-        }
-        // Explicit term lookups and object-term queries must remain complete.
-        // Only ordinary blog category pickers and the list screen are filtered.
-        $taxonomies = (array) ($query->query_vars['taxonomy'] ?? []);
-        if (!in_array('category', $taxonomies, true)
-            || !empty($query->query_vars['include'])
-            || !empty($query->query_vars['slug'])
-            || !empty($query->query_vars['name'])
-            || !empty($query->query_vars['child_of'])
-            || !empty($query->query_vars['object_ids'])) {
-            return;
-        }
-        $resolving_root = true;
-        try {
-            $root = get_category_by_slug('einsatze');
-            if (!($root instanceof WP_Term)) {
-                $root = get_category_by_slug('einsaetze');
-            }
-        } finally {
-            $resolving_root = false;
-        }
-        if ($root instanceof WP_Term) {
-            $excluded = array_map('absint', (array) ($query->query_vars['exclude_tree'] ?? []));
-            $excluded[] = (int) $root->term_id;
-            $query->query_vars['exclude_tree'] = array_values(array_unique($excluded));
+            $existing_tax_query = (array) $query->get('tax_query');
+            $existing_tax_query[] = [
+                'taxonomy' => self::TAXONOMY,
+                'field' => 'term_id',
+                'terms' => array_map('absint', $keywords),
+                'include_children' => true,
+            ];
+            $query->set('tax_query', $existing_tax_query);
         }
     }
 
-    public static function enabled(): bool {
-        return 1 === (int) get_option(self::ENABLED_OPTION, 0);
+    /** Unlink migrated reports from standard categories while keeping a reversible snapshot. */
+    public static function cleanup_legacy_category_relationships(): void {
+        if (!self::enabled()) {
+            return;
+        }
+        $state = get_option(self::LEGACY_CATEGORY_CLEANUP_OPTION, []);
+        if (is_array($state) && 'complete' === ($state['status'] ?? '')) {
+            return;
+        }
+
+        $root = FEU_Einsatz_Template_Helpers::find_root_category();
+        if (!($root instanceof WP_Term)) {
+            return;
+        }
+        $branch_ids = [(int) $root->term_id];
+        $children = get_term_children((int) $root->term_id, 'category');
+        if (is_wp_error($children)) {
+            return;
+        }
+        $branch_ids = array_values(array_unique(array_merge($branch_ids, array_map('absint', $children))));
+
+        if (!is_array($state) || 'pending' !== ($state['status'] ?? '')) {
+            $post_ids = get_posts([
+                'post_type' => FEU_Einsatz_Report_Post_Type::readable_post_types(),
+                'post_status' => ['publish', 'future', 'private', 'pending', 'draft'],
+                'posts_per_page' => -1,
+                'fields' => 'ids',
+                'no_found_rows' => true,
+                'meta_key' => FEU_Einsatz_Report_Post_Type::MARKER_META,
+                'meta_value' => '1',
+                'suppress_filters' => true,
+            ]);
+            $snapshot = [];
+            foreach ($post_ids as $post_id) {
+                $before = array_values(array_unique(array_map('absint', wp_get_post_categories((int) $post_id))));
+                $after = array_values(array_diff($before, $branch_ids));
+                if ($before !== $after) {
+                    $snapshot[(int) $post_id] = ['before' => $before, 'after' => $after];
+                }
+            }
+            $state = [
+                'status' => 'pending',
+                'created_at' => current_time('mysql', true),
+                'posts' => $snapshot,
+            ];
+            update_option(self::LEGACY_CATEGORY_CLEANUP_OPTION, $state, false);
+        }
+
+        foreach ((array) ($state['posts'] ?? []) as $post_id => $record) {
+            if (!get_post((int) $post_id)) {
+                continue;
+            }
+            $current = array_values(array_unique(array_map('absint', wp_get_post_categories((int) $post_id))));
+            $after = array_map('absint', (array) ($record['after'] ?? []));
+            sort($current);
+            sort($after);
+            if ($current === $after) {
+                continue;
+            }
+            $result = wp_set_object_terms((int) $post_id, array_map('absint', (array) ($record['after'] ?? [])), 'category', false);
+            if (is_wp_error($result)) {
+                return;
+            }
+        }
+
+        $state['status'] = 'complete';
+        $state['completed_at'] = current_time('mysql', true);
+        update_option(self::LEGACY_CATEGORY_CLEANUP_OPTION, $state, false);
+    }
+
+    /** Restore the standard category relationships if the taxonomy migration is rolled back. */
+    public static function restore_legacy_category_relationships(): void {
+        $state = get_option(self::LEGACY_CATEGORY_CLEANUP_OPTION, []);
+        foreach ((array) ($state['posts'] ?? []) as $post_id => $record) {
+            if (!get_post((int) $post_id)) {
+                continue;
+            }
+            wp_set_object_terms((int) $post_id, array_map('absint', (array) ($record['before'] ?? [])), 'category', false);
+        }
+        delete_option(self::LEGACY_CATEGORY_CLEANUP_OPTION);
     }
 
     public static function find_root_term(string $taxonomy): ?WP_Term {
@@ -146,11 +230,31 @@ final class FEU_Einsatz_Report_Taxonomy {
             return is_array($terms) ? array_values($terms) : [];
         }
         $legacy = get_the_terms($post_id, 'category');
-        return is_array($legacy) ? array_values($legacy) : [];
+        if (is_array($legacy) && $legacy) {
+            return array_values($legacy);
+        }
+
+        if (FEU_Einsatz_Report_Post_Type::POST_TYPE !== get_post_type($post_id)
+            || !FEU_Einsatz_Report_Post_Type::is_marked_report($post_id)
+            || 'category' !== get_post_meta($post_id, FEU_Einsatz_Report_Post_Type::URL_SCHEME_META, true)) {
+            return [];
+        }
+
+        // Some migrated reports carry the old primary keyword only in the
+        // permalink metadata until their category relationship is saved.
+        $category_id = absint(get_post_meta($post_id, FEU_Einsatz_Report_Post_Type::PRIMARY_CATEGORY_META, true));
+        $category = $category_id ? get_term($category_id, 'category') : null;
+        return $category instanceof WP_Term ? [$category] : [];
     }
 
     public static function get_report_term_ids(int $post_id): array {
         return array_map('intval', wp_list_pluck(self::get_report_terms($post_id), 'term_id'));
+    }
+
+    public static function get_report_term_url(WP_Term $term): string {
+        $url = get_term_link($term);
+
+        return is_wp_error($url) ? '' : $url;
     }
 
     public static function get_selected_ids(): array {
@@ -215,7 +319,7 @@ final class FEU_Einsatz_Report_Taxonomy {
         return $term_id;
     }
 
-    /** Copy, never move: the source category and public permalink remain intact. */
+    /** Copy the legacy keyword before cutover; its category term remains for permalink metadata. */
     public static function copy_report_terms(int $post_id): array|WP_Error {
         $legacy_ids = array_map('intval', wp_get_post_categories($post_id));
         $root = FEU_Einsatz_Template_Helpers::find_root_category();
@@ -254,55 +358,7 @@ final class FEU_Einsatz_Report_Taxonomy {
         return $new_ids;
     }
 
-    public static function legacy_counterpart(int $term_id): int|WP_Error {
-        $term = get_term($term_id, self::TAXONOMY);
-        if (!($term instanceof WP_Term)) {
-            return new WP_Error('invalid_keyword', __('Einsatzstichwort nicht gefunden.', 'feuer-einsatzberichte'));
-        }
-        $root = FEU_Einsatz_Template_Helpers::find_root_category();
-        if (!($root instanceof WP_Term)) {
-            return new WP_Error('missing_legacy_root', __('Die bisherige Kategorie „Einsätze“ fehlt.', 'feuer-einsatzberichte'));
-        }
-        $mapped_id = (int) get_term_meta($term_id, self::LEGACY_TERM_META, true);
-        if ($mapped_id && get_term($mapped_id, 'category') instanceof WP_Term) {
-            if ($mapped_id === (int) $root->term_id || term_is_ancestor_of((int) $root->term_id, $mapped_id, 'category')) {
-                return $mapped_id;
-            }
-            return new WP_Error('invalid_legacy_mapping', __('Ein Einsatzstichwort verweist auf eine fremde Blog-Kategorie.', 'feuer-einsatzberichte'));
-        }
-        if (in_array($term->slug, ['einsaetze', 'einsatze'], true)) {
-            return (int) $root->term_id;
-        }
-        $parent_id = (int) $root->term_id;
-        if ((int) $term->parent > 0) {
-            $parent = self::legacy_counterpart((int) $term->parent);
-            if (is_wp_error($parent)) {
-                return $parent;
-            }
-            $parent_id = (int) $parent;
-        }
-        $existing = get_term_by('slug', (string) $term->slug, 'category');
-        if ($existing instanceof WP_Term) {
-            if ((int) $existing->term_id !== $parent_id && !term_is_ancestor_of((int) $root->term_id, (int) $existing->term_id, 'category')) {
-                return new WP_Error('legacy_slug_conflict', __('Ein Blog-Kategorie-Slug ist bereits vergeben.', 'feuer-einsatzberichte'));
-            }
-            $mapped_id = (int) $existing->term_id;
-        } else {
-            $created = wp_insert_term((string) $term->name, 'category', [
-                'slug' => (string) $term->slug,
-                'description' => (string) $term->description,
-                'parent' => $parent_id,
-            ]);
-            if (is_wp_error($created)) {
-                return $created;
-            }
-            $mapped_id = (int) $created['term_id'];
-        }
-        update_term_meta($term_id, self::LEGACY_TERM_META, $mapped_id);
-        return $mapped_id;
-    }
-
-    /** Temporary compatibility bridge for old public category archives. The override is only for a draft without a fixed slug. */
+    /** Assign report keywords exclusively through the dedicated taxonomy. */
     public static function set_report_terms(int $post_id, array $term_ids, bool $allow_unpublished_primary_change = false): array|WP_Error {
         $term_ids = array_values(array_unique(array_filter(array_map('absint', $term_ids))));
         $previous_primary = (int) get_post_meta($post_id, self::PRIMARY_META, true);
@@ -315,22 +371,9 @@ final class FEU_Einsatz_Report_Taxonomy {
         if (is_wp_error($previous)) {
             return $previous;
         }
-        $legacy_ids = [];
-        foreach ($term_ids as $term_id) {
-            $legacy_id = self::legacy_counterpart($term_id);
-            if (is_wp_error($legacy_id)) {
-                return $legacy_id;
-            }
-            $legacy_ids[] = (int) $legacy_id;
-        }
         $assigned = wp_set_object_terms($post_id, $term_ids, self::TAXONOMY, false);
         if (is_wp_error($assigned)) {
             return $assigned;
-        }
-        $mirrored = wp_set_post_categories($post_id, $legacy_ids, false);
-        if (is_wp_error($mirrored)) {
-            wp_set_object_terms($post_id, array_map('intval', $previous), self::TAXONOMY, false);
-            return $mirrored;
         }
         if (!$previous_primary || !in_array($previous_primary, $term_ids, true)) {
             $ranked = $term_ids;

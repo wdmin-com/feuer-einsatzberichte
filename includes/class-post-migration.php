@@ -71,6 +71,32 @@ final class FEU_Einsatz_Post_Migration {
             "SELECT term_taxonomy_id FROM {$wpdb->term_relationships} WHERE object_id = %d",
             $post_id
         )));
+        // The keyword cutover intentionally removes standard category links.
+        // Reconstruct those links for the migration fingerprint so its existing
+        // rollback journal remains verifiable after the reversible cleanup.
+        $cleanup = get_option(FEU_Einsatz_Report_Taxonomy::LEGACY_CATEGORY_CLEANUP_OPTION, []);
+        $cleanup_record = is_array($cleanup) ? ($cleanup['posts'][$post_id] ?? null) : null;
+        if (is_array($cleanup_record) && isset($cleanup_record['before'], $cleanup_record['after'])) {
+            $categories = array_map('absint', (array) $cleanup_record['before']);
+            $removed_categories = array_diff(
+                $categories,
+                array_map('absint', (array) $cleanup_record['after'])
+            );
+            if ($removed_categories) {
+                $removed_tt_ids = get_terms([
+                    'taxonomy' => 'category',
+                    'include' => array_values($removed_categories),
+                    'hide_empty' => false,
+                    'fields' => 'tt_ids',
+                ]);
+                if (!is_wp_error($removed_tt_ids)) {
+                    $term_taxonomy_ids = array_merge($term_taxonomy_ids, array_map('intval', $removed_tt_ids));
+                }
+            }
+        }
+        $categories = array_values(array_unique($categories));
+        sort($categories, SORT_NUMERIC);
+        $term_taxonomy_ids = array_values(array_unique($term_taxonomy_ids));
         sort($term_taxonomy_ids, SORT_NUMERIC);
 
         return hash('sha256', serialize([

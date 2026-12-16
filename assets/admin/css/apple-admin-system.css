@@ -1,22 +1,24 @@
+@import url("admin-typography.css");
+
 /*
- * Feuer Einsatzberichte — Apple admin system
- * One visual language for every plugin-owned admin screen.  It intentionally
- * resets the former collection of Tabler/legacy cards instead of decorating
- * them with another layer of borders.
+ * Feuer Einsatzberichte — shared plugin administration styles.
  */
-:root {
-    --feu-ui-canvas: #f5f5f7;
+body.feu-admin-ui--modern-shell,
+body.feu-apple-settings {
+    --feu-ui-canvas: #f4f4f1;
     --feu-ui-surface: #ffffff;
-    --feu-ui-elevated: rgba(255, 255, 255, .82);
-    --feu-ui-text: #1d1d1f;
-    --feu-ui-muted: #6e6e73;
-    --feu-ui-line: rgba(29, 29, 31, .12);
-    --feu-ui-blue: #0071e3;
-    --feu-ui-blue-soft: #eaf4ff;
-    --feu-ui-green: #34c759;
-    --feu-ui-radius: 18px;
-    --feu-ui-control-radius: 11px;
-    --feu-ui-shadow: 0 12px 32px rgba(0, 0, 0, .06);
+    --feu-ui-elevated: #ffffff;
+    --feu-ui-text: #1c262b;
+    --feu-ui-muted: #526169;
+    --feu-ui-line: #d7dde0;
+    --feu-ui-blue: #22333b;
+    --feu-ui-blue-soft: #e9eef0;
+    --feu-ui-brand: #9a382f;
+    --feu-ui-focus: #175d9a;
+    --feu-ui-green: #22604a;
+    --feu-ui-radius: 3px;
+    --feu-ui-control-radius: 3px;
+    --feu-ui-shadow: none;
 }
 
 .feu-einsatz-participant-pagination {
@@ -45,7 +47,7 @@
     white-space: nowrap;
 }
 
-.feu-einsatz-archive-card .feu-einsatz-table-actions {
+.feu-archive-row-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -69,25 +71,32 @@ body.feu-admin-ui--modern-shell input,
 body.feu-admin-ui--modern-shell select,
 body.feu-admin-ui--modern-shell textarea,
 body.feu-admin-ui--modern-shell button {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    font-family: var(--feu-ui-font, system-ui, sans-serif);
+}
+
+body.feu-admin-ui--modern-shell .feu-admin-page :is(time, .feu-admin-stat-value, .stat-value, code) {
+    font-variant-numeric: tabular-nums;
 }
 
 body.feu-admin-ui--modern-shell .feu-admin-page,
 body.feu-admin-ui--modern-shell .wrap.feu-einsatz-settings,
-body.feu-admin-ui--modern-shell .wrap.feu-einsatz-report-create-page {
+body.feu-admin-ui--modern-shell .wrap.feu-einsatz-report-create-page,
+body.feu-admin-ui--modern-shell .wrap.feu-einsatz-migration-page {
+    box-sizing: border-box;
     width: auto;
-    max-width: 1360px;
-    margin: 28px auto 48px;
-    padding: 0 24px;
+    min-width: 0;
+    max-width: none;
+    margin: 20px 20px 40px 0;
+    padding: 0;
 }
 
 /* Header: information, not a giant decorative banner. */
 body.feu-admin-ui--modern-shell .feu-admin-page-header,
 body.feu-admin-ui--modern-shell .feu-einsatz-admin-hero {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 12px 24px;
     margin: 0 0 24px;
     padding: 8px 2px 18px;
     border: 0;
@@ -132,7 +141,7 @@ body.feu-admin-ui--modern-shell input[type="submit"] {
     min-height: 38px;
     padding: 0 15px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--feu-ui-control-radius);
     background: #fff;
     box-shadow: inset 0 0 0 1px var(--feu-ui-line);
     color: var(--feu-ui-blue);
@@ -282,51 +291,6 @@ body.feu-admin-ui--modern-shell .feu-admin-table tbody td {
 body.feu-admin-ui--modern-shell .feu-admin-table tbody tr:last-child td { border-bottom: 0; }
 body.feu-admin-ui--modern-shell .feu-admin-table tbody tr:hover td { background: #f8fbff; }
 
-/* Settings navigation is an iOS segmented menu, not a bordered mega-card. */
-body.feu-apple-settings .feu-admin-settings-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin: 0 0 30px;
-    padding: 5px;
-    border: 0;
-    border-radius: 16px;
-    background: rgba(118, 118, 128, .12);
-    box-shadow: none;
-}
-
-body.feu-apple-settings .feu-admin-settings-nav-group {
-    display: contents;
-}
-
-body.feu-apple-settings .feu-admin-settings-nav-title {
-    display: none;
-}
-
-body.feu-apple-settings .feu-admin-settings-nav-links {
-    display: contents;
-}
-
-body.feu-apple-settings .feu-admin-settings-link.nav-tab {
-    float: none;
-    min-height: 34px;
-    margin: 0;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 11px;
-    background: transparent;
-    color: #424245;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 34px;
-}
-
-body.feu-apple-settings .feu-admin-settings-link.nav-tab.nav-tab-active {
-    background: #fff;
-    box-shadow: 0 2px 7px rgba(0, 0, 0, .12);
-    color: var(--feu-ui-blue);
-}
-
 body.feu-apple-settings .feu-admin-settings-link .ti { display: none; }
 
 /* Settings is a product workspace: navigation lives in a quiet side rail and
@@ -346,8 +310,8 @@ body.feu-apple-settings .feu-admin-stat-grid--compact .feu-admin-stat-card {
 
 body.feu-apple-settings .feu-admin-settings-shell--topnav {
     display: grid;
-    grid-template-columns: 210px minmax(0, 1fr) !important;
-    gap: 34px;
+    grid-template-columns: minmax(220px, min(18vw, 280px)) minmax(0, 1fr) !important;
+    gap: 24px;
     align-items: start;
 }
 
@@ -367,6 +331,7 @@ body.feu-apple-settings .feu-admin-settings-nav {
     border: 0;
     border-radius: 0;
     background: transparent;
+    overflow: visible;
 }
 
 body.feu-apple-settings .feu-admin-settings-nav-group,
@@ -376,19 +341,21 @@ body.feu-apple-settings .feu-admin-settings-nav-links {
 }
 
 body.feu-apple-settings .feu-admin-settings-nav-group {
-    padding: 0 0 14px;
+    min-width: 0;
+    padding: 0 0 8px;
 }
 
 body.feu-apple-settings .feu-admin-settings-nav-group + .feu-admin-settings-nav-group {
-    padding-top: 14px;
+    margin-top: 0;
+    padding-top: 8px;
     border-top: 1px solid var(--feu-ui-line);
 }
 
 body.feu-apple-settings .feu-admin-settings-nav-title {
     display: block;
-    margin: 0 0 5px;
+    margin: 0 0 3px;
     padding: 0 10px;
-    color: #86868b;
+    color: var(--feu-ui-muted);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: .07em;
@@ -397,14 +364,18 @@ body.feu-apple-settings .feu-admin-settings-nav-title {
 
 body.feu-apple-settings .feu-admin-settings-link.nav-tab {
     display: flex;
+    float: none;
     align-items: center;
-    min-height: 34px;
-    padding: 0 10px;
+    min-height: 32px;
+    margin: 0;
+    padding: 4px 10px;
     border: 0;
-    border-radius: 9px;
+    border-radius: var(--feu-ui-control-radius);
     color: #424245;
     font-size: 13px;
-    line-height: 34px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 body.feu-apple-settings .feu-admin-settings-link.nav-tab:hover {
@@ -413,9 +384,10 @@ body.feu-apple-settings .feu-admin-settings-link.nav-tab:hover {
 }
 
 body.feu-apple-settings .feu-admin-settings-link.nav-tab.nav-tab-active {
-    background: rgba(0, 113, 227, .12);
+    border-inline-start: 2px solid var(--feu-ui-brand);
+    background: var(--feu-ui-blue-soft);
     box-shadow: none;
-    color: #0066cc;
+    color: var(--feu-ui-text);
 }
 
 body.feu-apple-settings .feu-admin-settings-main,
@@ -425,17 +397,17 @@ body.feu-apple-settings .feu-admin-settings-sections {
 
 body.feu-apple-settings .feu-einsatz-tab-content {
     width: 100%;
-    max-width: 1080px;
+    max-width: none;
     padding: 0;
     border: 0;
+    border-radius: var(--feu-ui-radius);
     background: transparent;
     box-shadow: none;
 }
 
-/* Every settings section is a self-contained card. */
 body.feu-apple-settings .feu-einsatz-tab-content .feu-admin-settings-stack {
     display: grid;
-    gap: 22px;
+    gap: 16px;
 }
 
 body.feu-apple-settings .feu-einsatz-tab-content .feu-admin-settings-surface {
@@ -445,9 +417,9 @@ body.feu-apple-settings .feu-einsatz-tab-content .feu-admin-settings-surface {
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--feu-ui-line);
-    border-radius: 18px;
+    border-radius: var(--feu-ui-radius);
     background: var(--feu-ui-surface);
-    box-shadow: 0 10px 30px rgba(15, 23, 42, .045);
+    box-shadow: none;
 }
 
 body.feu-apple-settings .feu-einsatz-tab-content .feu-admin-settings-surface-head {
@@ -483,7 +455,7 @@ body.feu-apple-settings .feu-einsatz-tab-content .feu-admin-settings-fieldset {
     margin: 20px 22px;
     padding: 18px;
     border: 1px solid #e8edf4;
-    border-radius: 14px;
+    border-radius: var(--feu-ui-radius);
     background: #fbfcfe;
     box-shadow: none;
 }
@@ -504,9 +476,9 @@ body.feu-apple-settings .feu-einsatz-tab-content .feu-admin-settings-form-grid >
 body.feu-apple-settings .feu-einsatz-tab-content.feu-admin-settings-panel--card {
     padding: 22px;
     border: 1px solid var(--feu-ui-line);
-    border-radius: 18px;
+    border-radius: var(--feu-ui-radius);
     background: var(--feu-ui-surface);
-    box-shadow: 0 10px 30px rgba(15, 23, 42, .045);
+    box-shadow: none;
 }
 
 body.feu-apple-settings .feu-einsatz-tab-content.feu-admin-settings-panel--card > h2:first-child,
@@ -679,25 +651,27 @@ body.feu-apple-workspace .feu-einsatz-report-section-nav {
     position: static;
     top: auto;
     z-index: auto;
-    overflow-x: auto;
-    gap: 4px;
-    margin: 0 0 24px;
-    padding: 5px;
-    border: 1px solid rgba(255, 255, 255, .76);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, .76);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, .08);
-    backdrop-filter: blur(16px) saturate(150%);
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 4px 8px;
+    margin: 0 0 16px;
+    padding: 0 0 8px;
+    border: 0;
+    border-bottom: 1px solid var(--feu-ui-line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
 }
 
 body.feu-apple-workspace .feu-apple-editor-step {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     min-height: 34px;
     padding: 0 12px;
-    border-radius: 10px;
+    border-radius: var(--feu-ui-control-radius);
     color: #515154;
     line-height: 34px;
 }
@@ -719,8 +693,8 @@ body.feu-apple-workspace .feu-apple-editor-step .feu-apple-editor-step-number {
 }
 
 body.feu-apple-workspace .feu-apple-editor-step.is-active {
-    background: #fff;
-    box-shadow: 0 2px 7px rgba(0, 0, 0, .1);
+    background: var(--feu-ui-blue-soft);
+    box-shadow: none;
     color: var(--feu-ui-blue);
 }
 
@@ -850,18 +824,16 @@ body.feu-admin-ui--modern-shell .feu-einsatz-archive-file-picker input:focus-vis
 @media (max-width: 782px) {
     body.feu-admin-ui--modern-shell .feu-admin-page,
     body.feu-admin-ui--modern-shell .wrap.feu-einsatz-settings,
-    body.feu-admin-ui--modern-shell .wrap.feu-einsatz-report-create-page { margin-top: 18px; padding: 0 14px; }
+    body.feu-admin-ui--modern-shell .wrap.feu-einsatz-report-create-page,
+    body.feu-admin-ui--modern-shell .wrap.feu-einsatz-migration-page {
+        margin: 16px 0 28px;
+        padding: 0 12px;
+    }
     body.feu-admin-ui--modern-shell .feu-admin-page-header,
     body.feu-admin-ui--modern-shell .feu-einsatz-admin-hero { align-items: flex-start; flex-direction: column; }
     body.feu-apple-settings .feu-admin-stat-grid--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     body.feu-apple-settings .feu-admin-settings-shell--topnav { grid-template-columns: minmax(0, 1fr) !important; gap: 20px; }
     body.feu-apple-settings .feu-admin-settings-topbar { position: static; }
-    body.feu-apple-settings .feu-admin-settings-nav { display: flex; overflow-x: auto; padding: 0 0 8px; border-right: 0; border-bottom: 1px solid var(--feu-ui-line); }
-    body.feu-apple-settings .feu-admin-settings-nav-group,
-    body.feu-apple-settings .feu-admin-settings-nav-links { display: contents; }
-    body.feu-apple-settings .feu-admin-settings-nav-group { padding: 0; border: 0 !important; }
-    body.feu-apple-settings .feu-admin-settings-nav-title { display: none; }
-    body.feu-apple-settings .feu-admin-settings-link.nav-tab { flex: 0 0 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -878,11 +850,6 @@ body.feu-admin-ui--modern-shell .feu-einsatz-report-permalink code {
     overflow-wrap: anywhere;
 }
 
-body.feu-admin-ui--modern-shell .feu-einsatz-migration-page {
-    max-width: 1080px;
-    margin: 28px auto 48px;
-    padding: 0 24px;
-}
 body.feu-admin-ui--modern-shell .feu-einsatz-migration-page > h1 {
     margin: 0 0 12px;
 }
@@ -1017,19 +984,415 @@ body.feu-admin-ui--modern-shell .feu-einsatz-admin-hero-path { color: var(--feu-
         scroll-snap-align: start;
     }
     body.feu-apple-settings .feu-admin-settings-nav {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        gap: 8px;
-        overflow-x: auto;
-        padding: 4px 0 10px;
-        border-right: 0 !important;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 12px;
+        overflow: visible;
+        padding: 8px;
     }
+
     body.feu-apple-settings .feu-admin-settings-nav-group,
-    body.feu-apple-settings .feu-admin-settings-nav-links { display: contents !important; }
-    body.feu-apple-settings .feu-admin-settings-nav-title { display: none !important; }
+    body.feu-apple-settings .feu-admin-settings-nav-links {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    body.feu-apple-settings .feu-admin-settings-nav-title {
+        display: block;
+    }
+
     body.feu-apple-settings .feu-admin-settings-nav a {
-        flex: 0 0 auto;
-        width: auto !important;
-        white-space: nowrap;
+        min-width: 0;
+        min-height: 44px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+body.feu-admin-ui--modern-shell .feu-admin-page-header,
+body.feu-admin-ui--modern-shell .feu-einsatz-admin-hero {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+}
+
+body.feu-admin-ui--modern-shell .feu-admin-page-heading > h1,
+body.feu-admin-ui--modern-shell .feu-einsatz-admin-hero h1 {
+    font-size: clamp(24px, 2.4vw, 32px);
+    line-height: 1.15;
+    letter-spacing: -.025em;
+}
+
+body.feu-admin-ui--modern-shell .feu-admin-page-heading > .feu-admin-page-eyebrow,
+body.feu-admin-ui--modern-shell .feu-einsatz-command-radar,
+body.feu-admin-ui--modern-shell .feu-einsatz-stat-meter {
+    display: none;
+}
+
+.feu-admin-empty-state,
+.feu-report-publish-bar {
+    padding: 12px 16px;
+    border: 1px solid var(--feu-ui-line, #d7dde0);
+    border-radius: var(--feu-ui-radius, 3px);
+    background: #fff;
+}
+
+.feu-report-back {
+    display: block;
+    margin-bottom: 8px;
+}
+
+body.feu-admin-ui--modern-shell .wrap.feu-einsatz-report-create-page {
+    overflow: visible;
+    overflow-x: clip;
+}
+
+.feu-migration-notice p {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.feu-report-other-actions {
+    margin: 0 0 12px;
+}
+
+.feu-report-publish-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 16px;
+    box-shadow: var(--feu-ui-shadow);
+}
+
+.feu-report-publish-bar .feu-einsatz-report-status-actions {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.feu-einsatz-report-create-form :is(input, select, textarea, button):focus-visible {
+    scroll-margin-block: 48px;
+}
+
+.feu-admin-settings-navigation > summary {
+    display: none;
+}
+
+.feu-admin-settings-nav-group--danger .feu-admin-settings-link {
+    color: #a52926;
+}
+
+.feu-archive-operation-head,
+.feu-archive-operation-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+}
+
+.feu-archive-operation-head h2 {
+    margin: 0;
+}
+
+.feu-archive-operation-head strong {
+    padding: 4px 8px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+}
+
+.feu-archive-operation[data-state="error"] .feu-archive-operation-head strong,
+.feu-archive-operation[data-state="unavailable"] .feu-archive-operation-head strong {
+    color: #a52926;
+}
+
+.feu-archive-operation[data-state="success"] .feu-archive-operation-head strong {
+    color: #22604a;
+}
+
+.feu-archive-import-help summary,
+.feu-report-other-actions summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.feu-archive-import-help code {
+    overflow-wrap: anywhere;
+}
+
+.feu-settings-section-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--feu-ui-line);
+    background: #fff;
+    border-radius: var(--feu-ui-radius);
+    margin-bottom: 12px;
+}
+
+.feu-settings-section-links[hidden] {
+    display: none;
+}
+
+.feu-settings-section-links a {
+    padding: 6px 0;
+}
+
+.feu-admin-settings-main :is(h2,h3)[id] {
+    scroll-margin-top: 65px;
+}
+
+.feu-social-settings-fields {
+    min-width: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.feu-participant-tools {
+    margin: 20px 0 16px;
+}
+
+.feu-settings-list-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.feu-einsatz-settings .feu-einsatz-categories-list label[hidden],
+.feu-einsatz-settings .feu-shortcode-card[hidden],
+.feu-watermark-sample img[hidden] {
+    display: none;
+}
+
+.feu-watermark-sample {
+    margin: 0 0 16px;
+    max-width: 440px;
+}
+
+.feu-watermark-sample-image {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 6px;
+    border: 1px solid var(--feu-ui-line);
+    border-radius: 8px;
+    background: #d7e1e4;
+}
+
+.feu-watermark-sample-image img {
+    position: absolute;
+    object-fit: contain;
+}
+
+.feu-watermark-sample-image span {
+    position: absolute;
+    inset: auto 8px 8px;
+    color: #22333b;
+    overflow-wrap: anywhere;
+}
+
+.feu-admin-status-disclosure {
+    margin: 12px 20px 12px 0;
+    padding: 8px 12px;
+    border-block: 1px solid var(--feu-ui-line);
+    background: var(--feu-ui-surface);
+}
+
+.feu-admin-status-disclosure summary {
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.feu-admin-status-disclosure summary span {
+    display: inline-block;
+    margin-inline-start: 8px;
+    color: var(--feu-ui-muted);
+    font-weight: 400;
+}
+
+.feu-admin-status-content {
+    padding-top: 12px;
+}
+
+body.feu-admin-ui--modern-shell :is(.feu-admin-page, .feu-einsatz-report-create-page, .feu-einsatz-migration-page)
+    :is(.feu-admin-page-actions, .feu-report-publish-bar, .feu-admin-inline-actions, .feu-admin-card-actions, .feu-einsatz-table-actions:not(td)) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+body.feu-admin-ui--modern-shell :is(.feu-admin-page, .feu-einsatz-report-create-page, .feu-einsatz-migration-page) .button {
+    box-sizing: border-box;
+    min-height: 38px;
+    max-width: 100%;
+    padding-block: 7px;
+    border-radius: var(--feu-ui-control-radius);
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+body.feu-admin-ui--modern-shell :is(.feu-admin-page, .feu-einsatz-report-create-page, .feu-einsatz-migration-page)
+    :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--feu-ui-focus);
+    outline-offset: 2px;
+}
+
+body.feu-admin-ui--modern-shell :is(.feu-admin-page, .feu-einsatz-report-create-page, .feu-einsatz-migration-page)
+    :is(.feu-admin-card, .feu-admin-stat-card, .postbox.feu-einsatz-form-section, .feu-admin-settings-fieldset, .feu-einsatz-archive-card, .feu-einsatz-participant-list, .feu-einsatz-stat-card, .feu-einsatz-admin-hero) {
+    border-radius: var(--feu-ui-radius);
+    box-shadow: none;
+}
+
+body.feu-apple-workspace :is(.feu-einsatz-report-category-item, .feu-einsatz-participant-chip-card, .feu-einsatz-toggle-chip) {
+    border-radius: var(--feu-ui-control-radius) !important;
+}
+
+body.feu-admin-ui--modern-shell .feu-einsatz-participants .feu-einsatz-participant-action-popover {
+    position: static;
+    inset: auto;
+    margin-top: 6px;
+    border-radius: var(--feu-ui-radius);
+    box-shadow: none;
+}
+
+.feu-archive-row-actions .feu-einsatz-archive-restore-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.feu-archive-row-actions .feu-einsatz-archive-restore-form select {
+    max-width: 100%;
+}
+
+.feu-einsatz-month-day[type="button"] {
+    min-width: 0;
+    min-height: 44px;
+    font: inherit;
+}
+
+.feu-einsatz-month-day[type="button"]:focus-visible,
+.feu-einsatz-day-popover :is(a, button):focus-visible {
+    outline: 2px solid var(--feu-ui-focus);
+    outline-offset: 2px;
+}
+
+.feu-einsatz-day-popover[hidden] {
+    display: none;
+}
+
+.feu-template-source {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.feu-template-source code,
+.feu-admin-purge-summary {
+    overflow-wrap: anywhere;
+}
+
+.feu-admin-purge-summary {
+    padding-top: 12px;
+    border-top: 1px solid var(--feu-ui-line);
+}
+
+.feu-admin-purge-summary h3,
+.feu-admin-purge-summary li p {
+    margin: 0 0 8px;
+}
+
+body.feu-admin-ui--modern-shell .feu-einsatz-statistics .feu-einsatz-stat-visual-card {
+    --feu-stat-accent: #22333b;
+    --feu-stat-accent-rgb: 34, 51, 59;
+    min-height: 0;
+    background: #fff;
+    border-color: var(--feu-ui-line);
+    box-shadow: none;
+    transform: none;
+    opacity: 1;
+}
+
+.feu-einsatz-statistics .feu-einsatz-stat-visual-card::after {
+    content: none;
+}
+
+@media (min-width: 1320px) {
+    .feu-admin-settings-stack.feu-social-settings-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(270px, 1fr);
+        align-items: start;
+    }
+
+    .feu-social-settings-layout #feu-einsatz-social-share-preview {
+        position: sticky;
+        top: 72px;
+    }
+}
+
+@media (max-width: 782px) {
+    .feu-admin-status-disclosure {
+        margin-inline: 12px;
+    }
+
+    body.feu-admin-ui--modern-shell :is(.feu-admin-page, .feu-einsatz-report-create-page, .feu-einsatz-migration-page) .button {
+        min-height: 44px;
+    }
+    .feu-admin-settings-navigation > summary {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding: 12px 8px;
+        cursor: pointer;
+    }
+
+    .feu-admin-settings-navigation > summary::after {
+        content: '+';
+        margin-inline-start: auto;
+    }
+
+    .feu-admin-settings-navigation[open] > summary::after {
+        content: '−';
+    }
+
+    .feu-report-publish-bar {
+        padding: 8px 10px;
+    }
+
+    .feu-report-publish-bar .button {
+        min-height: 44px;
+        line-height: 1.3;
+        padding-block: 8px;
+        white-space: normal;
+    }
+
+    .feu-einsatz-settings .feu-admin-recovery-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feu-einsatz-settings .feu-admin-settings-surface,
+    .feu-einsatz-settings .feu-admin-recovery-card {
+        min-width: 0;
+    }
+
+    .feu-einsatz-settings .feu-admin-recovery-card :is(p, code, button) {
+        overflow-wrap: anywhere;
+        white-space: normal;
     }
 }

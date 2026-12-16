@@ -7,6 +7,18 @@ $logger = FEU_Einsatz_Logger::get_instance();
 $search = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
 $action_filter = isset($_GET['log_action']) ? sanitize_key(wp_unslash($_GET['log_action'])) : '';
 $entity_filter = isset($_GET['log_entity']) ? sanitize_key(wp_unslash($_GET['log_entity'])) : '';
+$show_all_events = 'all' === ($_GET['log_view'] ?? '') || 'page_visit' === $action_filter;
+$parse_log_date = static function ($value): string {
+    if (!is_string($value) || !preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $parts)) {
+        return '';
+    }
+    return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]) ? $value : '';
+};
+$from_date = $parse_log_date($_GET['log_from'] ?? '');
+$through_date = $parse_log_date($_GET['log_through'] ?? '');
+if ('' !== $from_date && '' !== $through_date && $from_date > $through_date) {
+    [$from_date, $through_date] = [$through_date, $from_date];
+}
 $paged = max(1, isset($_GET['paged']) ? absint(wp_unslash($_GET['paged'])) : 1);
 $allowed_per_page = [20, 50, 100];
 $per_page = isset($_GET['per_page']) ? absint(wp_unslash($_GET['per_page'])) : 20;
@@ -14,22 +26,20 @@ if (!in_array($per_page, $allowed_per_page, true)) {
     $per_page = 20;
 }
 $offset = ($paged - 1) * $per_page;
-$logs = $logger ? $logger->get_logs([
-    'limit' => $per_page,
-    'offset' => $offset,
+$log_filters = [
     'action_type' => $action_filter,
     'entity_type' => $entity_filter,
     'search' => $search,
-]) : [];
-$total_logs = $logger ? $logger->count_logs([
-    'action_type' => $action_filter,
-    'entity_type' => $entity_filter,
-    'search' => $search,
-]) : 0;
+    'exclude_visits' => !$show_all_events,
+    'from' => $from_date,
+    'through' => $through_date,
+];
+$logs = $logger ? $logger->get_logs($log_filters + ['limit' => $per_page, 'offset' => $offset]) : [];
+$total_logs = $logger ? $logger->count_logs($log_filters) : 0;
 $total_pages = max(1, (int) ceil($total_logs / $per_page));
 $action_choices = $logger ? $logger->get_action_choices() : [];
 $entity_choices = $logger ? $logger->get_entity_choices() : [];
-$filters_active = '' !== $search || '' !== $action_filter || '' !== $entity_filter;
+$filters_active = '' !== $search || '' !== $action_filter || '' !== $entity_filter || $show_all_events || '' !== $from_date || '' !== $through_date;
 ?>
 
 <div class="wrap feu-einsatz-logs-page feu-admin-page">
@@ -39,10 +49,13 @@ $filters_active = '' !== $search || '' !== $action_filter || '' !== $entity_filt
             <h1><?php esc_html_e('Plugin-Logs', 'feuer-einsatzberichte'); ?></h1>
         </div>
     </div>
-    <p class="description"><?php esc_html_e('Zeigt Datum und Uhrzeit, Benutzer, Bereich, Aktion, Änderungen und Ergebnis jeder protokollierten Aktivität.', 'feuer-einsatzberichte'); ?></p>
-
     <form method="get" class="feu-einsatz-log-filter-bar">
         <input type="hidden" name="page" value="feu-einsatz-logs" />
+        <label class="screen-reader-text" for="feu-einsatz-log-view"><?php esc_html_e('Ereignisse anzeigen', 'feuer-einsatzberichte'); ?></label>
+        <select name="log_view" id="feu-einsatz-log-view">
+            <option value="important" <?php selected(!$show_all_events); ?>><?php esc_html_e('Wichtige Ereignisse', 'feuer-einsatzberichte'); ?></option>
+            <option value="all" <?php selected($show_all_events); ?>><?php esc_html_e('Alle Ereignisse', 'feuer-einsatzberichte'); ?></option>
+        </select>
         <label class="screen-reader-text" for="feu-einsatz-log-search"><?php esc_html_e('Logs durchsuchen', 'feuer-einsatzberichte'); ?></label>
         <input type="search"
                id="feu-einsatz-log-search"
@@ -60,6 +73,13 @@ $filters_active = '' !== $search || '' !== $action_filter || '' !== $entity_filt
                 </option>
             <?php endforeach; ?>
         </select>
+
+        <label for="feu-einsatz-log-from"><?php esc_html_e('Von', 'feuer-einsatzberichte'); ?>
+            <input id="feu-einsatz-log-from" type="date" name="log_from" value="<?php echo esc_attr($from_date); ?>" />
+        </label>
+        <label for="feu-einsatz-log-through"><?php esc_html_e('Bis', 'feuer-einsatzberichte'); ?>
+            <input id="feu-einsatz-log-through" type="date" name="log_through" value="<?php echo esc_attr($through_date); ?>" />
+        </label>
 
         <label class="screen-reader-text" for="feu-einsatz-log-entity"><?php esc_html_e('Nach Bereich filtern', 'feuer-einsatzberichte'); ?></label>
         <select name="log_entity" id="feu-einsatz-log-entity">
@@ -124,7 +144,6 @@ $filters_active = '' !== $search || '' !== $action_filter || '' !== $entity_filt
                         if ('page_visit' === $action_type) {
                             $status_class = 'is-view';
                             $status_label = __('Ansicht', 'feuer-einsatzberichte');
-                            $change_lines[] = __('Keine Änderungen, nur Bereich aufgerufen.', 'feuer-einsatzberichte');
                         } elseif ('runtime_error' === $action_type) {
                             $status_class = 'is-error';
                             $status_label = __('Fehlgeschlagen', 'feuer-einsatzberichte');
@@ -156,7 +175,7 @@ $filters_active = '' !== $search || '' !== $action_filter || '' !== $entity_filt
                             </td>
                             <td data-label="<?php echo esc_attr__('Aktion', 'feuer-einsatzberichte'); ?>">
                                 <div class="feu-einsatz-log-action-text"><?php echo esc_html($action_label); ?></div>
-                                <?php if ('' !== trim((string) $message_text) && $message_text !== $action_label) : ?>
+                                <?php if ('page_visit' !== $action_type && '' !== trim((string) $message_text) && $message_text !== $action_label) : ?>
                                     <div class="feu-einsatz-log-action-note"><?php echo esc_html($message_text); ?></div>
                                 <?php endif; ?>
                                 <?php if ('' !== trim((string) $subject_label)) : ?>
@@ -192,6 +211,9 @@ $filters_active = '' !== $search || '' !== $action_filter || '' !== $entity_filt
                         's' => $search,
                         'log_action' => $action_filter,
                         'log_entity' => $entity_filter,
+                        'log_view' => $show_all_events ? 'all' : 'important',
+                        'log_from' => $from_date,
+                        'log_through' => $through_date,
                         'per_page' => $per_page,
                         'paged' => '%#%',
                     ], admin_url('admin.php')),

@@ -1,6 +1,529 @@
 {
   "releases": [
     {
+      "version": "3.3.61",
+      "date": "2026-12-15",
+      "title": "Neue Update-Adresse, keine Ortsangaben",
+      "summary": "Updates kommen jetzt von wdmin.com/projekt/plugins/feuer-einsatzberichte/.",
+      "changes": [
+        "Update-Manifest und Paket liegen direkt unter der Projektadresse, ohne Unterordner; GitHub-Releases werden nicht mehr abgefragt. Gespeicherte alte Update-Adressen werden automatisch umgestellt.",
+        "Anfragen an den Update-Server senden nur „Feuer-Einsatzberichte/3.3.61“, keine Adresse der Website, keinen Plugin-Pfad und keine Cookies.",
+        "Einstellungen → Lokaler Betrieb zeigt statt Update-Adresse und Serverpfaden nur noch „wdmin.com“ und Dateinamen. Fehler beim Herunterladen nennen keine Adresse."
+      ]
+    },
+    {
+      "version": "3.3.60",
+      "date": "2026-11-30",
+      "title": "Einsatzkategorien wieder erreichbar",
+      "summary": "Kategoriearchive unter /einsaetze/stichwort/ werden von einzelnen Einsatzberichten unterschieden.",
+      "changes": [
+        "Bestehende Kategorieadressen und die Seitennavigation funktionieren mit eigenen Einsatzstichworten und im alten Kategorienmodus.",
+        "Stichwortlinks verwenden die lesbare Archivadresse; vorhandene gleichnamige Legacy-Berichte behalten ihre URL, das Stichwort nutzt dann seine eindeutige Abfrageadresse.",
+        "Archive zeigen nur veröffentlichte Einsatzberichte des gewählten Stichworts. Keine Änderung an Kartendaten, Bildern oder Bildsignaturen."
+      ]
+    },
+    {
+      "version": "3.3.59",
+      "date": "2026-11-23",
+      "title": "Kurzbeschreibung in kompakten Einsatzkarten",
+      "summary": "Kompakte Einsatzkarten und weitere Berichte zeigen einen kurzen Text unter dem Titel.",
+      "changes": [
+        "Die breiten Textkarten in der Einsatzübersicht und weitere Einsatzberichte unter dem Einzelbeitrag zeigen den vorhandenen Auszug mit höchstens zwei sichtbaren Zeilen.",
+        "Ohne Beschreibung erscheint kein leerer Textbereich. Nummer, Kategorie, Datum und Uhrzeit bleiben erhalten; Bilder bleiben auf den neuesten Einsatz beschränkt.",
+        "Kein zusätzlicher Datenabruf und keine Änderung an Kartenbildern oder ihren Signaturen."
+      ]
+    },
+    {
+      "version": "3.3.58",
+      "date": "2026-11-23",
+      "title": "Weitere Einsatzberichte nach Stichwort-Migration",
+      "summary": "Der Block weiterer Einsatzberichte funktioniert auch ohne alte WordPress-Kategoriezuordnungen.",
+      "changes": [
+        "Bei aktiver eigener Einsatzstichwort-Taxonomie fordert die Abfrage weiterer Einsatzberichte keine alten category-Verknüpfungen mehr. Im Legacy-Modus bleibt die Beschränkung auf Einsatz-Kategorien erhalten.",
+        "Der Einzelbeitrags-Kontextcache wird erneuert, damit zuvor leere Blöcke nach der Installation nicht weiter aus dem Cache kommen. Kartenbild-Signaturen und PNG-Warteschlangen bleiben unverändert.",
+        "Regressionstest: drei weitere veröffentlichte Einsatzberichte als Liste und Karten, mit alter Kategorienstruktur und nach Migration. Aktueller Bericht, Entwürfe, private Beiträge und normale Blogbeiträge werden ausgeschlossen."
+      ]
+    },
+    {
+      "version": "3.3.57",
+      "date": "2026-11-23",
+      "title": "Kartenbeschriftung neben der Straßenmarkierung",
+      "summary": "Einsatzort-Beschriftungen wählen freien Platz neben der sichtbaren Straßengeometrie.",
+      "changes": [
+        "Die Live-Karte prüft die gesamte projizierte Straßenlinie gegen das tatsächliche Beschriftungsrechteck. Die Position wird nach Zoom, Verschieben und Größenänderung neu gewählt.",
+        "Auf schmalen Karten kann eine lange Beschriftung schmaler und mehrzeilig neben einer senkrechten Straße erscheinen. Karten-Steuerelemente werden berücksichtigt.",
+        "PNG- und SVG-Beschriftungen berücksichtigen ebenfalls Überschneidungen mit den gezeichneten Straßen. Straßengeometrie und genauer Einsatzmarker bleiben unverändert.",
+        "Keine pauschale PNG-Neuerstellung beim Aktualisieren oder öffentlichen Seitenaufruf."
+      ]
+    },
+    {
+      "version": "3.3.56",
+      "date": "2026-11-23",
+      "title": "Straßenlinien im PNG und stabile Kartenbilder",
+      "summary": "PNG-Overlays erhalten auch lat/lng-Punkte; öffentliche Aufrufe lösen keine Neuerstellung vorhandener Kartenbilder aus.",
+      "changes": [
+        "Der PNG- und SVG-Renderer akzeptiert dieselben Koordinatenformate wie die Live-Karte. Straßen und Abschnitte gehen nicht mehr beim Formatwechsel verloren.",
+        "Unveränderte Geometrie behält ihre Revision auch bei Cache-Migrationen. Verifizierte Feuerwehrhaus-Koordinaten überstehen das Ablaufen des HTTP-Caches.",
+        "Öffentliche Aufrufe verwenden bei Bedarf eine lokale SVG-Vorschau, ohne alle PNG-Bilder automatisch neu zu erzeugen. Alte implizite Reparaturjobs überschreiben vorhandene Dateien nicht.",
+        "Regressionstests prüfen tatsächliche Straßenpixel und Textglyphen für Straße, Abschnitt und Radius statt nur das Vorhandensein einer Bilddatei.",
+        "Beschriftung: Rote Flächen haben eckige Konturen. Der GD-Fallback misst die tatsächliche Zeichenbreite und hält auch längere Feuerwehrnamen innerhalb des Hintergrunds."
+      ]
+    },
+    {
+      "version": "3.3.55",
+      "date": "2026-11-23",
+      "title": "Einsatznummern und genaue Feuerwehrhaus-Adresse",
+      "summary": "Nur der neueste Einsatz zeigt ein Bild; weitere Einsätze erscheinen als breite Textzeilen mit Nummer.",
+      "changes": [
+        "Übersicht: Der neueste Einsatz mit Bild plus sechs breite Textzeilen; danach acht Einsätze je Seite. Einsatznummer und Jahr stehen in jeder Zeile. Die Liste richtet sich auf Desktop an der Höhe der Seitenleiste aus. Unterschiedliche Seitengrößen verursachen keine doppelten oder ausgelassenen Einsätze.",
+        "Feuerwehrhaus: Hausnummern aus dem Adressfeld werden ausdrücklich geocodiert und mit dem Ergebnis abgeglichen. Straßen- und PLZ-Mittelpunkte werden nicht als Gebäude übernommen.",
+        "Veraltete Stationskoordinaten werden nicht wiederverwendet. Die öffentliche Seite kann die geprüften Koordinaten im Hintergrund nachladen, ohne einen Admin-Controller vorauszusetzen.",
+        "Kartenbeschriftung: Straße, Straßenabschnitt und Radius zeigen dauerhaft Einsatzort mit dem eingestellten Feuerwehrnamen, auch ohne genauen Einsatzmarker. Live-Karte und erzeugte Bilder verwenden denselben Text.",
+        "Mobil: Kleinere Einsatznummern, flexible Zeilenumbrüche und begrenzte Kartenbeschriftungen verhindern Überlagerungen."
+      ]
+    },
+    {
+      "version": "3.3.54",
+      "date": "2026-11-23",
+      "title": "Öffentliche Karten ohne Admin-Abhängigkeit",
+      "summary": "Behebt den Frontend-Absturz von 3.3.53 bei Kartenbildern und SEO-Abfragen.",
+      "changes": [
+        "Öffentliche Bildfilter prüfen Karten unabhängig vom administrativen Controller. Das verhindert den Fatal Error bei public_map_signature_matches() und bei lokalen Kartenvorschauen.",
+        "Straßenmodi, lokale Ersatzvorschauen und die Korrektur gespeicherter Feuerwehrhaus-Warnungen werden über normale öffentliche HTTP-Aufrufe geprüft."
+      ]
+    },
+    {
+      "version": "3.3.53",
+      "date": "2026-11-23",
+      "title": "Zurückgezogen – Frontend-Absturz",
+      "summary": "3.3.53 kann öffentliche Berichte durch einen Zugriff auf den nicht geladenen Admin-Controller abbrechen. Der Fehler ist in 3.3.54 korrigiert.",
+      "changes": [
+        "Öffentliche Live-Karten und erzeugte Bilder erhalten die gewählte ganze Straße, den Straßenabschnitt oder den Radius. Die pauschale Umstellung auf einen 500-m-Kreis entfällt. Der genaue Einsatzmarker bleibt ausgeblendet.",
+        "Vorhandene Karten erhalten während der PNG-Erneuerung eine lokale SVG-Vorschau aus der gespeicherten Straßengeometrie. Veraltete Bilder werden gegen die aktuellen Einstellungen geprüft.",
+        "Ein als Feuerwehrname gespeicherter Text der früheren PHP-Warnung wird aus einem gültigen Einstellungsverlauf oder dem Website-Namen ersetzt.",
+        "Karten-Einstellungen: Eigener Regressionstest für fehlende und leere Feuerwehrhaus-Felder, ungültige Logo-Referenzen und den vollständigen Einstellungsbildschirm.",
+        "Kalender: Tage mit Einsätzen lassen sich per Tastatur öffnen. Die Berichtsliste bleibt im sichtbaren Bereich, Escape schließt sie und gibt den Fokus zurück.",
+        "Aktivitätskarte: Zeitraum, Zahl der kartierten Einsätze und Zahl der Berichte ohne gültige Koordinaten stehen am Kartenkopf.",
+        "Vorlagen: Gespeicherte Auswahl, tatsächlicher Dateipfad und Herkunft werden für jeden Bereich angezeigt.",
+        "Datenverwaltung: Eine sichtbare Zusammenfassung nennt die Website, ausgewählte Daten und den Umfang vor der Bestätigung.",
+        "Berichtsformular: Fehlermeldungen sind mit ihren Feldern verbunden. Links in der Fehlersammlung setzen den Fokus auf die betroffene Eingabe."
+      ]
+    },
+    {
+      "version": "3.3.52",
+      "date": "2026-11-23",
+      "title": "Breiter Verwaltungsbereich mit klarer Navigation",
+      "summary": "Die Admin-Seiten nutzen die verfügbare WordPress-Arbeitsfläche. Formulare und Tabellen erhalten mehr Platz, Aktionen liegen in eigenen Zeilen.",
+      "changes": [
+        "Einstellungen, Berichte, Mannschaft, Statistiken, Archive, Logs und Migration verwenden die verfügbare Arbeitsbreite.",
+        "Einstellungen haben links eine ruhige Gruppennavigation und eine breite Arbeitsfläche. Auf kleinen Bildschirmen sind die Gruppen in einem aufklappbaren Menü erreichbar.",
+        "Speichern und Veröffentlichen stehen am Anfang der Formulare. Der Plugin-Status und die Mannschaftsaktionen werden im Seitenfluss geöffnet.",
+        "Einheitliche Kanten, Typografie, flexible Aktionszeilen und sichtbare Tastaturfokusse geben Arbeitsdaten Vorrang.",
+        "Shortcode-Beispiele und Attributtabellen passen sich schmalen Bildschirmen an."
+      ]
+    },
+    {
+      "version": "3.3.51",
+      "date": "2026-11-23",
+      "title": "Übersichtlichere Verwaltung und verlässliche Statusanzeigen",
+      "summary": "Berichte, Einstellungen und Archivaufträge lassen sich schneller finden. Die Verwaltung erhält kompaktere Formulare und verständliche Zustände bei leeren Listen oder fehlenden Daten.",
+      "changes": [
+        "Berichte: Einheitliche Datumsabfrage für Filter und Jahre, kompakte Suche und eindeutige Leerzustände. Beim Bearbeiten bleiben Speicherstatus und das vorhandene Einsatzstichwort sichtbar.",
+        "Schnelleingabe: Häufige Stichworte, Suche, kompakte Adresszeile sowie erreichbare Speicher- und Veröffentlichungsaktionen.",
+        "Einstellungen: Gruppierte Navigation, Abschnittslinks, sichtbare Share-Vorschau und durchsuchbarer Shortcode-Katalog. Die Ersteinrichtung öffnet sich erst nach Auswahl.",
+        "Übersicht, Archive und Protokolle: Fehler erhalten Priorität. Archivaufträge zeigen Status und Zeitpunkt, das Protokoll kann Aufrufe ausblenden und nach Datum filtern. Leere Statistiken nennen keinen Spitzenmonat.",
+        "Datenschutz: Öffentliche Medienantworten geben keine Dateiverweise zu veralteten Einsatzkarten aus."
+      ]
+    },
+    {
+      "version": "3.3.50",
+      "date": "2026-11-23",
+      "title": "Datenschutz für öffentliche Einsatzkarten",
+      "summary": "Öffentliche Einsatzkarten und automatisch erzeugte Kartenbilder zeigen einen ungefähren Einsatzbereich. Genaue Einsatzkoordinaten bleiben in der Bearbeitung verfügbar.",
+      "changes": [
+        "Öffentliche Einsatzkarten verwenden einen gerundeten Bereich mit mindestens 500 m Radius. Ältere Einstellungen für genaue Punkte oder 100 m werden auf den größeren Bereich umgestellt.",
+        "Veraltete Kartenbilder werden in Berichten, Vorschaubildern und Share-Karten nicht mehr als aktuelle Karte eingebunden. Für bereits veröffentlichte direkte Bild-URLs sind die Webserver- und CDN-Caches separat zu prüfen.",
+        "Die Einstellung zum Ausblenden der öffentlichen Karte und die genauen Daten für berechtigte Bearbeiter bleiben erhalten."
+      ]
+    },
+    {
+      "version": "3.3.49",
+      "date": "2026-11-23",
+      "title": "Geprüfte Wiederherstellung und Website-Umzug",
+      "summary": "Archive werden zuerst geprüft und vorbereitet. Die Vorschau zeigt Quelle, Ziel und Umfang des Austauschs. Ein Sicherungsarchiv ermöglicht die Rückkehr zum vorherigen Stand.",
+      "changes": [
+        "Archive: Vorbereitung mit Prüfsummen, Fortschritt, Wiederaufnahme und separater Bestätigung für den Datenaustausch.",
+        "Archive: Neues ZIP-Format mit kleinen Metadaten und separaten Datensatzströmen. Ältere Archive werden weiterhin gelesen.",
+        "Archive: WP-CLI-Export, Import und einseitiger Abgleich zwischen WordPress-Installationen. Umzug und Testkopie passen interne Links an das Ziel an.",
+        "Archive: Beim Anwenden werden bisherige Mediendateien erhalten und ein geschützter Rückkehrpunkt angelegt."
+      ]
+    },
+    {
+      "version": "3.3.48",
+      "date": "2026-11-23",
+      "title": "Archivwiederherstellung und Einsatzdetails",
+      "summary": "Archivaufträge laufen über einen unabhängigen WP-CLI-Worker. Karteneinstellungen, Kategorie-Links und das Adressformular wurden korrigiert.",
+      "changes": [
+        "Archive: FTP-ZIPs mit großem Manifest werden für die Wiederherstellung erkannt. Der Server-Worker prüft das Manifest anhand des verfügbaren PHP-Speichers.",
+        "Archive: WP-CLI bietet list, status, work und einen explizit bestätigten Restore. Die Archivseite zeigt Warteschlange, Phase und Ergebnis.",
+        "Archive: Eine prozessgebundene Sperre verhindert parallele Restores. Slug-Konflikte werden durch passende Zuordnung oder einen freien Slug aufgelöst.",
+        "Einsatzberichte: Kategorien und Einsatzstichworte verlinken auf die zugehörigen Archive. Straße, Hausnummer und PLZ stehen in einer Zeile, Stadtteil steht vor Stadt.",
+        "Karten: Die Einstellungen werden auch bei fehlenden Angaben zum Feuerwehrhaus und unvollständigem Karten-Kontext gerendert."
+      ]
+    },
+    {
+      "version": "3.3.47",
+      "date": "2026-11-21",
+      "title": "Manuelle Wiederherstellung per WP-CLI",
+      "summary": "Archive können ohne Browser über WP-CLI wiederhergestellt werden. Die Archivseite zeigt zusätzlich die aktuelle Restore-Phase an.",
+      "changes": [
+        "Archive: WP-CLI-Befehle listen Archive, zeigen den Wiederherstellungsstatus und starten einen bestätigten Restore direkt auf dem Server.",
+        "Archive: Der Restore-Status nennt Prüfung, Entpacken, Sicherheitskopie, Datenersetzung und Wiederherstellung von Datensätzen.",
+        "Archive: WP-CLI und Admin-Seite verwenden dieselbe Sperre gegen parallele Wiederherstellungen."
+      ]
+    },
+    {
+      "version": "3.3.46",
+      "date": "2026-11-21",
+      "title": "Wiederherstellung ohne Browser-Timeout",
+      "summary": "Die Wiederherstellung startet im Hintergrund weiter, nachdem der Browser zurück zur Archivseite geleitet wurde. Der Abschlussstatus wird dort abgefragt.",
+      "changes": [
+        "Archive: Die Antwort zur Wiederherstellung wird vor dem langen Restore-Prozess abgeschlossen, damit der Browser nicht auf einen 504-Timeout wartet.",
+        "Archive: Die Archivseite zeigt laufende, erfolgreiche und fehlgeschlagene Wiederherstellungen an.",
+        "Archive: Gleichzeitige Restore-Aufträge werden durch eine globale Sperre verhindert.",
+        "Archive: Zeit- und Speicherlimits werden vor der Wiederherstellung für den Admin-Prozess erhöht."
+      ]
+    },
+    {
+      "version": "3.3.45",
+      "date": "2026-11-21",
+      "title": "Slug-Konflikte bei der Wiederherstellung gelöst",
+      "summary": "Einsatzstichwörter mit kollidierenden Slugs brechen die Wiederherstellung nicht mehr ab. Die Archivstruktur und Kategoriezuordnung bleiben erhalten.",
+      "changes": [
+        "Archive: Bei abweichender Elternkategorie wird ein passender Begriff wiederverwendet oder ein eindeutiger Wiederherstellungs-Slug angelegt.",
+        "Archive: Vorhandene Stichwörter mit anderer Verknüpfung zu WordPress-Kategorien werden nicht überschrieben.",
+        "Archive: Der Fehler Einsatzstichwort-Slug-Konflikt führt nicht mehr zum Abbruch des gesamten Restore-Vorgangs."
+      ]
+    },
+    {
+      "version": "3.3.44",
+      "date": "2026-11-21",
+      "title": "Große Einsatzarchive wiederherstellbar",
+      "summary": "Der feste 5-MB-Manifestdeckel ist durch eine speicherabhängige Prüfung ersetzt. Eigene Archive werden kompakter geschrieben und können mit wachsendem Datenbestand größer werden.",
+      "changes": [
+        "Archive: manifest.json kann bis zu 64 MB groß sein; das tatsächliche Limit richtet sich zusätzlich nach dem verfügbaren PHP-Speicher.",
+        "Archive: JSON wird ohne unnötige Formatierungszeichen geschrieben, damit der Manifestumfang kleiner bleibt.",
+        "Archive: FTP-Import und Wiederherstellung akzeptieren große Manifeste innerhalb des sicheren Speicherbudgets.",
+        "Archive: FTP-Import verwendet das bereits geprüfte Manifest erneut, statt es doppelt im Speicher zu dekodieren."
+      ]
+    },
+    {
+      "version": "3.3.43",
+      "date": "2026-11-21",
+      "title": "FTP-Archivimport repariert",
+      "summary": "FTP-Archive werden unabhängig vom PHP-Upload-Limit erkannt. Fehler und erkannte Dateien werden auf der Archivseite angezeigt.",
+      "changes": [
+        "Archive: FTP-Import verwendet ein eigenes Limit von 2 GB statt des Limits für Browser-Uploads.",
+        "Archive: Fehler bei Ordnerrechten, ungültigen ZIP-Dateien, Dateigröße und Registrierung werden auf der Archivseite angezeigt.",
+        "Archive: Der tatsächlich verwendete FTP-Importpfad wird angezeigt.",
+        "Archive: Importierte ältere Sicherungen werden als neu hinzugefügt und nicht direkt durch die Aufbewahrungsregel entfernt."
+      ]
+    },
+    {
+      "version": "3.3.42",
+      "date": "2026-11-21",
+      "title": "Aktualisierung der angeforderten Funktionen",
+      "summary": "Die angeforderten Karten-, Archiv-, Kategorien- und Formularfunktionen werden in einer eindeutig neuen Plugin-Version gebündelt. Karten-Einstellungsfelder erhalten zusätzliche sichere Fallbacks.",
+      "changes": [
+        "Karten: Feuerwehrhausfelder werden auch direkt an jeder Ausgabe mit sicheren Standardwerten geschützt.",
+        "Archive: FTP-Import, automatische Erkennung und Wiederherstellung gültiger ZIP-Dateien sind enthalten.",
+        "Einsatzberichte: Kategorieverknüpfungen, manuelle Kartenpunkte und Einsatzort-Beschriftung sind enthalten.",
+        "Formular: Straße, Hausnummer und PLZ bleiben kompakt in einer Zeile; Stadtteil steht vor Stadt.",
+        "Verwaltung: Einheitliche Oberflächen für Erstellung, Statistik, Einstellungen, Archive und Mannschaft sind gebündelt."
+      ]
+    },
+    {
+      "version": "3.3.41",
+      "date": "2026-11-21",
+      "title": "Adressfelder korrekt angeordnet",
+      "summary": "Die späte Admin-Workspace-Regel verwendet jetzt drei Spalten für Straße, Hausnummer und PLZ. Dadurch PLZ und Hausnummer behalten ihre kompakte Breite.",
+      "changes": [
+        "Einsatzort: Die aktive Admin-Workspace-Regel verwendet drei Spalten für Straße, Hausnummer und PLZ; PLZ wird nicht mehr in eine breite Folgezeile gedrückt.",
+        "Karten: Der Fallback für Feuerwehrhausfelder in tab-karten.php bleibt enthalten, damit fehlende Render-Kontexte keine PHP-Warnung erzeugen.",
+        "Versionierung: Plugin-Header, Laufzeitkonstante und Update-Manifest zeigen einheitlich Version 3.3.41."
+      ]
+    },
+    {
+      "version": "3.3.40",
+      "date": "2026-11-21",
+      "title": "Kartenwarnung und Adressfelder behoben",
+      "summary": "Die Feuerwehrhausfelder sind auch ohne vollständigen Einstellungs-Kontext definiert. PLZ bleibt kompakt; Versionsangaben sind vereinheitlicht.",
+      "changes": [
+        "Karten: Fehlende Werte für Feuerwehrhausname, Adresse und Logo erhalten sichere Standardwerte; die PHP-Warnung aus tab-karten.php wird verhindert.",
+        "Einsatzort: PLZ-Eingabefeld ist in der Erstellungs- und Bearbeitungsansicht auf 230 Pixel begrenzt; Straße, Hausnummer und PLZ bleiben gemeinsam angeordnet.",
+        "Versionierung: Plugin-Header, Laufzeitkonstante und Update-Manifest zeigen einheitlich Version 3.3.40."
+      ]
+    },
+    {
+      "version": "3.3.39",
+      "date": "2026-11-21",
+      "title": "Karten, Einsatzorte und Verwaltung verbessert",
+      "summary": "Kategorien im Einsatzbericht sind anklickbar, Archive lassen sich per FTP bereitstellen und die Eingabe des Einsatzortes ist kompakter und klarer angeordnet.",
+      "changes": [
+        "Medienbibliothek: Automatisch erzeugte Kartenbilder werden aus der Medienübersicht und der Medienauswahl ausgefiltert; die Karten bleiben in den Einsatzberichten verfügbar.",
+        "Einsatzberichte: Wiederkehrende Titel blockieren die Veröffentlichung nicht mehr; WordPress vergibt bei Bedarf automatisch einen eindeutigen URL-Zusatz.",
+        "Datenschutz: Das endgültige Löschen ausgewählter Daten wird nicht mehr durch die Formularvalidierung anderer Einstellungen blockiert.",
+        "Verwaltung: Hilfetexte für Funktionen, Schaltflächen und Links ergänzt.",
+        "Kategorien: Die Trennung von Einsatzstichworten und normalen WordPress-Kategorien wurde weiter stabilisiert.",
+        "Wartbarkeit: Große Admin- und Template-Hilfsklassen in klar abgegrenzte Komponenten aufgeteilt.",
+        "Einsatzbericht: Die Einsatzkategorie im Einzelbeitrag führt direkt zum zugehörigen Kategoriearchiv.",
+        "Archive: ZIP-Dateien können per FTP nach wp-content/uploads/feuer-einsatzberichte-import/ übertragen werden und werden nach Prüfung automatisch in der Wiederherstellung angezeigt.",
+        "Einsatzort: Straße, Hausnummer und PLZ stehen in einer Zeile; Stadtteil steht vor Stadt. Hausnummer und PLZ nutzen kompaktere Eingabefelder.",
+        "Verwaltung: Gemeinsame Karten-, Tabellen- und Aktionsstile für Dashboard, Statistik, Einstellungen, Archive und Mannschaft vereinheitlicht.",
+        "Karten: Einsatzort-Markierung und Beschriftung auf Live-Karte und Kartenbild vereinheitlicht; exakte Einsatzpunkte können beim Erstellen direkt auf der Karte gewählt werden."
+      ]
+    },
+    {
+      "version": "3.3.38",
+      "date": "2026-11-17",
+      "title": "Einsatzberichte von Blog-Kategorien getrennt",
+      "summary": "Nach der Umstellung auf Einsatzstichworte bleiben Einsatzberichte nicht mehr mit den Standard-Kategorien des Blogs verknüpft.",
+      "changes": [
+        "Einsatzberichte: Bestehende Verknüpfungen mit der gesamten WordPress-Kategoriegruppe ‚Einsätze‘ werden einmalig und reversibel entfernt.",
+        "Einsatzberichte: Neue Stichwort-Zuweisungen verknüpfen keine Standard-Blog-Kategorien mehr.",
+        "Backups: Wiederhergestellte Berichte erhalten bei aktiver Stichwortstruktur keine alten Blog-Kategorie-Verknüpfungen.",
+        "Kategorien: Der Admin-Filter, der beim Öffnen und Speichern der Kategorieverwaltung Speicherfehler auslöste, bleibt entfernt."
+      ]
+    },
+    {
+      "version": "3.3.37",
+      "date": "2026-11-17",
+      "title": "Seitenleiste in der Einsatzübersicht ergänzt",
+      "summary": "Die Einsatzübersicht zeigt auch bei Verwendung des Listen-Shortcodes die aktivierten Filter und Statistiken als Seitenleiste.",
+      "changes": [
+        "Einsatzübersicht: Der Listen-Shortcode rendert die Seitenleiste für Jahresfilter und Einsatzstatistik, sofern diese Bereiche aktiviert sind.",
+        "Mobil: Die Seitenleiste folgt unter Karten und Seitennavigation in einer einspaltigen Anordnung."
+      ]
+    },
+    {
+      "version": "3.3.36",
+      "date": "2026-11-17",
+      "title": "Einsatzübersicht an aktualisiertes Seitentemplate angepasst",
+      "summary": "Die Einsatzkarten behalten ihr Plugin-Layout auch dann, wenn die WordPress-Seite den Shortcode in Code-Blöcke einbettet.",
+      "changes": [
+        "Einsatzübersicht: Der Listen-Shortcode erhält wieder den Layout-Container mit responsivem Kartenraster.",
+        "Darstellung: Editor-Code- und Absatzhüllen werden neutralisiert; Theme-Monospace-Schrift und übergroße Kartenbilder greifen nicht mehr."
+      ]
+    },
+    {
+      "version": "3.3.35",
+      "date": "2026-11-10",
+      "title": "Keine doppelten Kalenderinhalte in der Präsentation",
+      "summary": "Die Vollbildpräsentation zeigt Wochentage und stärkste Einsatztage nur noch auf der Kalenderseite.",
+      "changes": [
+        "Statistik: Die Übersichtsfolie zeigt keine doppelte Wochentagsverteilung oder Spitzen-Tage mehr.",
+        "Statistik: Wochentage und stärkste Einsatztage werden ausschließlich auf der Kalenderfolie angezeigt."
+      ]
+    },
+    {
+      "version": "3.3.34",
+      "date": "2026-11-10",
+      "title": "Social-Media-Berichte nach Zeitraum",
+      "summary": "Erstellen Sie aus Wochen-, Monats-, Quartals-, Halbjahres-, Jahres- oder individuellen Statistiken ein Social-Media-Bild mit Zeitraum, Gesamtzahl und allen Einsatzstichworten.",
+      "changes": [
+        "Statistik: Social-Media-Berichte können für die aktuelle Kalenderwoche, den aktuellen Monat, das Quartal, das Halbjahr oder Kalenderjahr erstellt werden.",
+        "Statistik: Ein frei wählbarer Zeitraum mit Start- und Enddatum ist verfügbar. Die Zeitspanne wird im Bericht klar angezeigt.",
+        "Social Media: Die Anzahl der Einsätze wird je primärem Einsatzstichwort ohne doppelte Zählung ausgewiesen.",
+        "Social Media: Der Bericht kann als 1080 × 1920 Pixel großes PNG mit Feuerwehr-Logo gespeichert werden."
+      ]
+    },
+    {
+      "version": "3.3.33",
+      "date": "2026-11-08",
+      "title": "Einzelbericht mobil mit klaren Flächen",
+      "summary": "Weiße Seitenflächen im mobilen Einzelbericht sind abgesichert; weitere Einsatzberichte heben sich mit klaren Kartenflächen vom Hintergrund ab.",
+      "changes": [
+        "Mobil: Die gesamte Fläche eines Einsatzberichts bleibt unabhängig von den umgebenden Theme-Containern weiß.",
+        "Mobil: Weitere Einsatzberichte stehen auf einer dezent abgesetzten Fläche und sind durch weiße Karten mit deutlicher Kontur und Schatten klar erkennbar."
+      ]
+    },
+    {
+      "version": "3.3.32",
+      "date": "2026-11-08",
+      "title": "Klarer Einsatzort und Jahresfilter",
+      "summary": "Einsatzorte sind direkt an der Kartenmarkierung erkennbar; die Übersicht benennt den aktiven Jahresfilter, und die mobile Ansicht nutzt den verfügbaren Platz besser.",
+      "changes": [
+        "Karte: Markierte Straßen und Radien sind in der Karten-Vorschau und in der interaktiven Karte direkt mit „Einsatzort“ beschriftet.",
+        "Übersicht: Die Überschrift wird durch „Alle Einsätze“ oder „Einsätze aus dem Jahr 2025“ passend zum gewählten Filter ergänzt.",
+        "Mobil: Die weißen Hintergründe der Übersicht und der Einzelberichte bleiben erhalten; Einsatzkarten nutzen die verfügbare Breite ohne übermäßige Seitenränder.",
+        "Mobil: Das Bild der hervorgehobenen Karte passt in die Kartenbreite, und ihr Titel verwendet dieselbe Schriftgröße wie die übrigen Einsätze."
+      ]
+    },
+    {
+      "version": "3.3.31",
+      "date": "2026-11-07",
+      "title": "Karten mit sauberer Typografie und korrekter Attribution",
+      "summary": "Die Kartenbeschriftung ist besser lesbar und die OpenStreetMap-Urheberangabe wird ohne Kodierungsfehler dargestellt.",
+      "changes": [
+        "Karten: Systemschriften DejaVu Sans und Liberation Sans werden auf Linux-Servern für die PNG-Erzeugung erkannt.",
+        "Karten: Informationsfeld ist kompakter; Überschrift, Adresse, Schriftgrößen und Abstände sind klarer abgestimmt.",
+        "Karten: Die Copyright-Angabe zeigt © korrekt; bei fehlendem TTF-Schriftzugriff verhindert ein ASCII-Fallback fehlerhafte Zeichen.",
+        "Karten: Bereits fehlerhaft gespeicherte Â©-Texte werden beim Rendern korrigiert."
+      ]
+    },
+    {
+      "version": "3.3.30",
+      "date": "2026-11-07",
+      "title": "Lesbare Einsatzstatistik in der Seitenleiste",
+      "summary": "Die Seitenleiste verwendet wieder helle Oberflächen; Einsatzarten sind klar lesbar und Kategorien erscheinen als sichtbare rote Markierungen.",
+      "changes": [
+        "Seitenleiste: Dunkle Flächen wurden durch weiße Karten mit dezenter Kontur und weichem Schatten ersetzt.",
+        "Statistik: Namen der Einsatzarten und Werte verwenden kontrastreiche dunkle Schrift; Fortschrittsbalken behalten den roten Akzent der Website.",
+        "Karten: Kategoriekennzeichen sind auch mobil als klar erkennbare hellrote Badges sichtbar."
+      ]
+    },
+    {
+      "version": "3.3.29",
+      "date": "2026-11-07",
+      "title": "Einheitliche mobile Beitragskarten",
+      "summary": "Die mobile Einsätze-Übersicht orientiert sich bei Seitenbreite, Überschrift, Karten, Bildern und Textabständen an der Neuigkeiten-Seite.",
+      "changes": [
+        "Mobil: Seitenbreite und vertikale Abstände folgen dem Neuigkeiten-Archiv der Website.",
+        "Mobil: Überschrift und Beschreibung verwenden dieselbe Größen- und Zeilenlängen-Hierarchie.",
+        "Mobil: Hervorgehobener und reguläre Einsatzberichte folgen denselben Kartenrändern, Rundungen, Bildhöhen und Textabständen wie Neuigkeiten.",
+        "Mobil: Einsatzart und Datum stehen vor der Überschrift; Schriftgrößen und Beschreibungstext orientieren sich an den Beitragskarten.",
+        "Desktop: Die bestehende hervorgehobene Darstellung des letzten Einsatzes bleibt erhalten."
+      ]
+    },
+    {
+      "version": "3.3.28",
+      "date": "2026-11-07",
+      "title": "Einheitliches Seitenmenü wie im FAQ",
+      "summary": "Die Einsatzseitenleiste übernimmt die klare dunkle Kartenoptik der FAQ-Seite mit roten Akzenten und gut lesbarer Statistik.",
+      "changes": [
+        "Seitenleiste: Jahresfilter und Statistik sind in eine gemeinsame dunkle Fläche mit klarer Typografie und Akzentlabels gruppiert.",
+        "Seitenleiste: Auswahl, Schaltfläche, Statistikbalken und aufklappbare Einsatzarten verwenden kontrastreiche Farben im FAQ-Stil.",
+        "Mobil: Die Seitenleiste behält kompakte Innenabstände und wird nicht sticky dargestellt."
+      ]
+    },
+    {
+      "version": "3.3.27",
+      "date": "2026-11-07",
+      "title": "Kompakter Letzter Einsatz auf Mobilgeräten",
+      "summary": "Die hervorgehobene Einsatzkarte passt sich auf kleinen Displays in Schrift, Bildhöhe und Abständen an die übrigen Karten an.",
+      "changes": [
+        "Mobil: Überschrift und Metadaten von „Letzter Einsatz“ sind kompakt und gegen überschreibende Theme-Schriftgrößen abgesichert.",
+        "Mobil: Bildformat, Innenabstände und Handlungslink der hervorgehobenen Karte folgen der kompakteren Kartenhierarchie.",
+        "Desktop: Die hervorgehobene Darstellung des neuesten Einsatzes bleibt erhalten.",
+        "Einzelbericht: Kategorie und Datum sind mit einem klaren Abstand getrennt; Datum und Uhrzeit erhalten einen gut lesbaren Punkt mit gleichmäßigen Abständen. Die Uhrzeit bleibt in normaler Schreibweise."
+      ]
+    },
+    {
+      "version": "3.3.26",
+      "date": "2026-11-07",
+      "title": "Freie Einsatzübersicht ohne Sammelkarte",
+      "summary": "Die Übersichtsseite erhält keine gemeinsame weiße Hintergrundkarte mehr; einzelne Einsatz- und Seitenleistenkarten bleiben klar abgegrenzt.",
+      "changes": [
+        "Übersicht: Der gemeinsame Hintergrund, Rahmen, Schatten und die Rundung des äußeren Inhaltscontainers wurden entfernt.",
+        "Übersicht: Einsatzkarten und Seitenleistenmodule bleiben eigenständige weiße Flächen mit 6-Pixel-Rundung.",
+        "Einzelbericht: Der weiße Berichtsbereich und die Karte behalten den gewünschten 6-Pixel-Radius."
+      ]
+    },
+    {
+      "version": "3.3.25",
+      "date": "2026-11-07",
+      "title": "Bereinigte Einsatzübersicht",
+      "summary": "Übersichts- und Detailseiten erhalten klar abgegrenzte weiße Sektionen mit einheitlichem 6-Pixel-Radius; die Seitenleiste wird kompakter.",
+      "changes": [
+        "Übersicht: Der weiße Bereich ist jetzt als eigenständige, zurückhaltend umrandete Sektion mit 6-Pixel-Rundung gestaltet.",
+        "Einzelbericht: Der äußere weiße Berichtsbereich und die Karte verwenden den gewünschten 6-Pixel-Radius.",
+        "Seitenleiste: Doppelte Jahreslinks entfallen; die Jahresauswahl bleibt im Dropdown mit einer einzigen klaren Aktion.",
+        "Seitenleiste: Die Statistik zeigt zunächst fünf Einsatzarten; weitere Einträge lassen sich bei Bedarf aufklappen.",
+        "Mobil: Die weiße Sektion behält ausreichende Innenabstände und bleibt vollständig innerhalb des Displays."
+      ]
+    },
+    {
+      "version": "3.3.24",
+      "date": "2026-11-07",
+      "title": "Sichtbarer Datenschutzhinweis",
+      "summary": "Der Hinweis zur Kartenmarkierung wird jetzt als klar gestaltete Informationskarte angezeigt.",
+      "changes": [
+        "Einzelbericht: Hinweis ist als gut lesbare Karte mit hellem Hintergrund, deutlicher Akzentkante und konsistenten Abständen gestaltet.",
+        "Darstellung: CSS-Regeln des Themes können Hintergrund, Rahmen, Rundung und Textformatierung des Hinweises nicht mehr unbemerkt entfernen."
+      ]
+    },
+    {
+      "version": "3.3.23",
+      "date": "2026-11-07",
+      "title": "Mobile Galerie und konsistente Einsatzkarten",
+      "summary": "Der Foto-Viewer unterstützt Touch-Navigation, und Einsatzkarten behalten auf schmalen Bildschirmen einheitliche Abstände und Überschriften.",
+      "changes": [
+        "Fotos: Im Vollbildmodus kann mit sichtbaren Vor-/Zurück-Schaltflächen, horizontalem Wisch oder Pfeiltasten gewechselt werden; eine Positionsanzeige zeigt das aktuelle Foto.",
+        "Mobil: Galerie-Viewer, Schaltflächen, Wasserzeichen und Kartenhöhe passen sich an kleine Displays an.",
+        "Übersicht: Fehlende Vorschaubilder, Kategorien und Kurztexte reservieren gleich große Bereiche, damit Titelkarten auf gleicher Höhe beginnen.",
+        "Übersicht: Lange Titel werden einheitlich auf zwei Zeilen begrenzt; Karten bleiben in jeder Zeile gleich hoch.",
+        "Einzelbericht: Der Abstand zur Navigation entspricht jetzt stärker der Referenzseite; die weiße Sektion bleibt flach ohne abweichende Rundung.",
+        "Einzelbericht: Die Schriftgröße der Überschrift folgt der angegebenen Skala bis maximal 2,95 rem."
+      ]
+    },
+    {
+      "version": "3.3.22",
+      "date": "2026-11-07",
+      "title": "Feinschliff für Einsatzberichte",
+      "summary": "Einzelberichte orientieren sich jetzt enger an den Referenzbeiträgen mit klaren Einsatzdaten, einer Hinweisbox und textbasierten Empfehlungen.",
+      "changes": [
+        "Einzelbericht: Kartenrahmen und Überschrift verwenden die 920-Pixel-Breite der Referenzseite; das Theme kann keine Rahmen um Überschrift oder Einsatzdaten legen.",
+        "Layout: Der weiße Artikelbereich sitzt als eigene Sektion mit kurzem Abstand zur Navigation auf dem neutralen Seitenhintergrund.",
+        "Einsatzdaten: Die Orts- und Einsatzwerte stehen unter einer eigenen Überschrift in einer kompakten, rahmenlosen Anordnung.",
+        "Hinweis: Der Datenschutzhinweis zur Straßenmarkierung steht jetzt nach der Fotogalerie im Abschnitt „Hinweis“.",
+        "Beschreibung: Der erste gespeicherte Absatz wird wie der Lead-Absatz der Referenz hervorgehoben.",
+        "Weitere Einsatzberichte: Die Karten sind kompakter und enthalten keine Bilder.",
+        "Metadaten: Kategorie, Datum und Uhrzeit sind mit größeren Abständen und klaren Trennern gesetzt."
+      ]
+    },
+    {
+      "version": "3.3.21",
+      "date": "2026-11-07",
+      "title": "Kompaktes Einsatzlayout und Pagination",
+      "summary": "Die Einsatzübersicht und Einzelberichte erhalten ein aufgeräumtes Layout mit gut bedienbarer Pagination und flexibler Darstellung der Kräfte vor Ort.",
+      "changes": [
+        "Übersicht: Die Seitennavigation wird als horizontale Reihe kompakter Schaltflächen dargestellt.",
+        "Einzelbericht: Der weiße Artikelbereich hat kleinere Rundungen und einen geringeren Abstand zur Navigation.",
+        "Einzelbericht: Überschrift und Karte nutzen eine breitere Fläche als Beschreibung, Einsatzdaten und Fotogalerie.",
+        "Einsatzdaten: Beschriftungen und Werte werden in einer stabilen zweispaltigen Anordnung dargestellt.",
+        "Kräfte vor Ort: In den Einstellungen kann zwischen farbigen Markierungen und einer einfachen Liste mit Kommas gewählt werden.",
+        "Übersicht: Die Kennzeichnung des hervorgehobenen Eintrags lautet jetzt „Letzter Einsatz“.",
+        "Qualität: Regressionstests decken Pagination, Breitenverhältnis, Datenlayout und die neue Organisationsdarstellung ab."
+      ]
+    },
+    {
+      "version": "3.3.20",
+      "date": "2026-11-07",
+      "title": "Berichtsseite im Stil des Website-Artikels",
+      "summary": "Die einzelne Einsatzseite verwendet jetzt einen durchgehenden, breiten Artikelrahmen mit derselben 920-Pixel-Lesespalte wie reguläre Website-Beiträge.",
+      "changes": [
+        "Einzelbericht: Titel, Einsatzart, Datum, Uhrzeit, Karte, Beschreibung, Standortdaten und Fotos stehen jetzt in einem zusammenhängenden Artikelbereich.",
+        "Layout: Der weiße Artikelrahmen füllt die verfügbare Seitenbreite; Überschrift, Karte und Text teilen sich eine mittig ausgerichtete Lesespalte von 920 Pixeln.",
+        "Abgleich mit Website-Beiträgen: Zusätzliche Breadcrumb-Zeile und getrennte Überschriften-Karte entfallen. Der Titel steht einmalig über Einsatzart und Datum, die Karte folgt direkt darunter.",
+        "Responsive: Die zentrale Lesespalte und der Artikelrahmen passen sich Tablet- und Mobilansichten an.",
+        "Qualität: Regressionstests prüfen Artikelrahmen, gemeinsame Inhaltsbreite, Kartenposition und die vollständige Reihenfolge der Berichtsinhalte."
+      ]
+    },
+    {
+      "version": "3.3.19",
+      "date": "2026-11-07",
+      "title": "Korrektur der öffentlichen Einsatzdarstellung",
+      "summary": "Die neue Einsatzübersicht wird jetzt auch mit dem Seitentemplate des Feuer-Themes korrekt gestaltet. Doppelte Zeitangaben, doppelte Seitentitel und leere Fotobereiche wurden bereinigt.",
+      "changes": [
+        "Stylesheet: Die Theme-Seite „Einsätze“ lädt die eigenständige Einsatzdarstellung jetzt auch dann, wenn das Theme die Berichtsübersicht direkt aus einem eigenen Seitentemplate ausgibt.",
+        "Übersicht: Raster, hervorgehobener Bericht und Seitenleiste erhalten die vorgesehenen Layoutregeln auch bei nachgeladenen Theme-Styles.",
+        "Zeitangaben: Karten zeigen die gespeicherte Uhrzeit inklusive „Uhr“ nur einmal an.",
+        "Berichtsseite: Der doppelte Hero-Titel der Theme-Seite entfällt; die plugin-eigene Berichtsüberschrift bleibt erhalten und passt zur Referenzdarstellung.",
+        "Abstände: Leere Beschreibungs-, Galerie- und Teilen-Bereiche erzeugen keine leeren Blöcke mehr.",
+        "Qualität: Regressionstests sichern die Erkennung des Theme-Templates, die Bild- und Zeitdarstellung sowie das Einzelberichtslayout."
+      ]
+    },
+    {
       "version": "3.3.18",
       "date": "2026-11-07",
       "title": "Neue Einsatzübersicht und Berichtsdarstellung",

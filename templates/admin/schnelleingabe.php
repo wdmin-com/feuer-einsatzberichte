@@ -22,12 +22,17 @@ $participant_functions = isset($form_values['participant_functions']) && is_arra
     : [];
 $default_function = FEU_Einsatz_Installer::get_default_participant_function();
 $street_suggestions = FEU_Einsatz_Template_Helpers::get_street_suggestions();
+$frequent_categories = $categories;
+usort($frequent_categories, static function ($left, $right) {
+    return (int) $right->count <=> (int) $left->count;
+});
+$frequent_category_ids = array_map('intval', wp_list_pluck(array_slice($frequent_categories, 0, 8), 'term_id'));
 ?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php esc_html_e('Schnelleingabe', 'feuer-einsatzberichte'); ?> - <?php bloginfo('name'); ?></title>
     <link rel="stylesheet" href="<?php echo esc_url(FEU_EINSATZ_PLUGIN_URL . 'assets/admin/css/schnelleingabe.css'); ?>?v=<?php echo esc_attr(FEU_EINSATZ_VERSION); ?>">
 </head>
@@ -95,6 +100,31 @@ $street_suggestions = FEU_Einsatz_Template_Helpers::get_street_suggestions();
             </ul>
         </div>
 
+        <div class="feu-se-submit-area">
+            <button
+                type="submit"
+                name="feu_einsatz_report_status"
+                value="<?php echo $can_publish ? 'publish' : 'draft'; ?>"
+                class="feu-se-btn feu-se-btn--primary feu-se-btn--full feu-se-btn--submit"
+            >
+                <span class="feu-se-btn-text" data-feu-submit-text>
+                    <?php echo esc_html($can_publish ? __('Einsatz veröffentlichen', 'feuer-einsatzberichte') : __('Einsatz speichern', 'feuer-einsatzberichte')); ?>
+                </span>
+                <span class="feu-se-btn-spinner" data-feu-submit-spinner hidden></span>
+            </button>
+
+            <?php if ($can_publish) : ?>
+                <button
+                    type="submit"
+                    name="feu_einsatz_report_status"
+                    value="draft"
+                    class="feu-se-btn feu-se-btn--ghost feu-se-btn--full"
+                >
+                    <?php esc_html_e('Als Entwurf speichern', 'feuer-einsatzberichte'); ?>
+                </button>
+            <?php endif; ?>
+        </div>
+
         <section class="feu-se-block">
             <h2 class="feu-se-block-title"><?php esc_html_e('Wann', 'feuer-einsatzberichte'); ?></h2>
             <div class="feu-se-row feu-se-row--2col">
@@ -140,9 +170,18 @@ $street_suggestions = FEU_Einsatz_Template_Helpers::get_street_suggestions();
             <?php if (empty($categories)) : ?>
                 <p class="feu-se-hint"><?php esc_html_e('Es sind noch keine Einsatzstichworte konfiguriert.', 'feuer-einsatzberichte'); ?></p>
             <?php else : ?>
-                <div class="feu-se-chip-group" role="group" aria-label="<?php esc_attr_e('Einsatzarten auswählen', 'feuer-einsatzberichte'); ?>">
+                <?php if (count($categories) > 8) : ?>
+                    <div class="feu-se-category-tools" hidden data-feu-category-tools>
+                        <label class="feu-se-field">
+                            <span class="feu-se-label"><?php esc_html_e('Einsatzstichwort suchen', 'feuer-einsatzberichte'); ?></span>
+                            <input type="search" class="feu-se-input" data-feu-category-search autocomplete="off">
+                        </label>
+                        <button type="button" class="feu-se-btn feu-se-btn--ghost" aria-expanded="false" aria-controls="feu-se-categories" data-feu-category-toggle data-collapsed-label="<?php esc_attr_e('Alle anzeigen', 'feuer-einsatzberichte'); ?>" data-expanded-label="<?php esc_attr_e('Häufige anzeigen', 'feuer-einsatzberichte'); ?>"><?php esc_html_e('Alle anzeigen', 'feuer-einsatzberichte'); ?></button>
+                    </div>
+                <?php endif; ?>
+                <div id="feu-se-categories" class="feu-se-chip-group" role="group" aria-label="<?php esc_attr_e('Einsatzarten auswählen', 'feuer-einsatzberichte'); ?>">
                     <?php foreach ($categories as $category) : ?>
-                        <label class="feu-se-chip">
+                        <label class="feu-se-chip" data-feu-category<?php if (in_array((int) $category->term_id, $frequent_category_ids, true)) : ?> data-feu-frequent-category<?php endif; ?>>
                             <input
                                 type="checkbox"
                                 class="feu-se-chip-input"
@@ -154,11 +193,13 @@ $street_suggestions = FEU_Einsatz_Template_Helpers::get_street_suggestions();
                         </label>
                     <?php endforeach; ?>
                 </div>
+                <p class="feu-se-hint" hidden data-feu-category-empty role="status"><?php esc_html_e('Keine passenden Einsatzstichworte.', 'feuer-einsatzberichte'); ?></p>
             <?php endif; ?>
         </section>
 
         <section class="feu-se-block">
             <h2 class="feu-se-block-title"><?php esc_html_e('Wo', 'feuer-einsatzberichte'); ?></h2>
+            <div class="feu-se-row feu-se-address-row">
             <div class="feu-se-field">
                 <label class="feu-se-label" for="feu-se-street">
                     <?php esc_html_e('Straße', 'feuer-einsatzberichte'); ?>
@@ -183,11 +224,9 @@ $street_suggestions = FEU_Einsatz_Template_Helpers::get_street_suggestions();
                         </datalist>
                     <?php endif; ?>
                 </div>
-                <div class="feu-se-row feu-se-row--3col">
                 <div class="feu-se-field">
                     <label class="feu-se-label" for="feu-se-house-number">
                         <?php esc_html_e('Hausnr.', 'feuer-einsatzberichte'); ?>
-                        <span class="feu-se-optional-badge"><?php esc_html_e('optional', 'feuer-einsatzberichte'); ?></span>
                     </label>
                     <input
                         type="text"
@@ -217,6 +256,13 @@ $street_suggestions = FEU_Einsatz_Template_Helpers::get_street_suggestions();
                         autocomplete="postal-code"
                         required
                     >
+                </div>
+            </div>
+            <div class="feu-se-row feu-se-row--2col">
+                <div class="feu-se-field">
+                    <label class="feu-se-label" for="feu-se-district"><?php esc_html_e('Stadtteil', 'feuer-einsatzberichte'); ?></label>
+                    <input type="text" id="feu-se-district" name="feu_einsatz_stadtteil" class="feu-se-input"
+                           value="<?php echo esc_attr($form_values['district'] ?? ''); ?>" autocomplete="address-level3">
                 </div>
                 <div class="feu-se-field">
                     <label class="feu-se-label" for="feu-se-city">
@@ -365,30 +411,6 @@ $street_suggestions = FEU_Einsatz_Template_Helpers::get_street_suggestions();
             >
         </section>
 
-        <div class="feu-se-submit-area">
-            <button
-                type="submit"
-                name="feu_einsatz_report_status"
-                value="<?php echo $can_publish ? 'publish' : 'draft'; ?>"
-                class="feu-se-btn feu-se-btn--primary feu-se-btn--full feu-se-btn--submit"
-            >
-                <span class="feu-se-btn-text" data-feu-submit-text>
-                    <?php echo esc_html($can_publish ? __('Einsatz veröffentlichen', 'feuer-einsatzberichte') : __('Einsatz speichern', 'feuer-einsatzberichte')); ?>
-                </span>
-                <span class="feu-se-btn-spinner" data-feu-submit-spinner hidden></span>
-            </button>
-
-            <?php if ($can_publish) : ?>
-                <button
-                    type="submit"
-                    name="feu_einsatz_report_status"
-                    value="draft"
-                    class="feu-se-btn feu-se-btn--ghost feu-se-btn--full"
-                >
-                    <?php esc_html_e('Als Entwurf speichern', 'feuer-einsatzberichte'); ?>
-                </button>
-            <?php endif; ?>
-        </div>
     </form>
 </div>
 

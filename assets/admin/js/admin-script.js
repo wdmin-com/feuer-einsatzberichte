@@ -1866,7 +1866,7 @@
             }
 
             var heading = $.trim($('#feu_einsatz_map_preview_heading_text').val() || '') || 'Einsatzort';
-            var prefix = $.trim($('#feu_einsatz_map_preview_street_label_prefix').val() || '') || 'Einsatz Straße';
+            var prefix = $.trim($('#feu_einsatz_map_preview_street_label_prefix').val() || '') || 'Einsatzort';
             var showPanel = $('#feu_einsatz_map_preview_show_panel').is(':checked');
             var showPanelHeading = $('#feu_einsatz_map_preview_show_panel_heading').is(':checked');
             var showPanelAddress = $('#feu_einsatz_map_preview_show_panel_address').is(':checked');
@@ -2171,7 +2171,9 @@
 
                 $locationPanels.each(function () {
                     var $panel = $(this);
-                    $panel.prop('hidden', String($panel.attr('data-feu-location-panel')) !== locationMode);
+                    var panelMode = String($panel.attr('data-feu-location-panel'));
+                    var keepAddressVisible = panelMode === 'address' && locationMode === 'coordinates';
+                    $panel.prop('hidden', panelMode !== locationMode && !keepAddressVisible);
                 });
                 $lengthField.prop('hidden', highlightMode !== 'length');
                 $radiusField.prop('hidden', highlightMode !== 'radius');
@@ -2218,11 +2220,11 @@
                     && Number.isFinite(numericLatitude) && Number.isFinite(numericLongitude)
                     && numericLatitude >= -90 && numericLatitude <= 90 && numericLongitude >= -180 && numericLongitude <= 180;
                 var addressReady = !!street && /^\d{5}$/.test(postcode) && !!city;
-                var locationReady = locationMode === 'coordinates' ? validCoordinates : addressReady;
+                var locationReady = locationMode === 'coordinates' ? (validCoordinates || addressReady) : addressReady;
                 var extraStreets = String($('#feu_einsatz_map_extra_streets').val() || '');
                 var areaGeojson = String($areaInput.val() || '');
                 var missing = locationMode === 'coordinates'
-                    ? [!normalizedLatitude && 'Breitengrad', !normalizedLongitude && 'Längengrad', normalizedLatitude && !validCoordinates && 'gültige Koordinaten'].filter(Boolean)
+                    ? (validCoordinates || addressReady ? [] : [!street && 'Straße', !/^\d{5}$/.test(postcode) && 'fünfstellige PLZ', !city && 'Stadt'].filter(Boolean))
                     : [!street && 'Straße', !/^\d{5}$/.test(postcode) && 'fünfstellige PLZ', !city && 'Stadt'].filter(Boolean);
 
                 return {
@@ -2237,7 +2239,7 @@
                     highlightLength: highlightLength,
                     highlightRadius: highlightRadius,
                     ready: locationReady,
-                    touched: locationMode === 'coordinates' ? !!(normalizedLatitude || normalizedLongitude) : !!(street || houseNumber || postcode),
+                    touched: !!(normalizedLatitude || normalizedLongitude || street || houseNumber || postcode),
                     missing: missing,
                     extraStreets: extraStreets,
                     areaGeojson: areaGeojson,

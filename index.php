@@ -39,7 +39,7 @@ if (is_readable($release_notes_path)) {
 }
 
 $plugin_version = $plugin_version !== '' ? $plugin_version : 'Aktuell';
-$canonical_url = 'https://wdmin.com/plugins/feuer-einsatzberichte/';
+$canonical_url = 'https://wdmin.com/projekt/plugins/feuer-einsatzberichte/';
 $social_image_url = $canonical_url . 'assets/images/plugin-social-preview.png';
 $description = 'Feuer-Einsatzberichte ist das professionelle WordPress-Plugin für Einsatzberichte, Kartenbilder, Mannschaftsverwaltung, Statistiken und sichere Feuerwehr-Kommunikation.';
 

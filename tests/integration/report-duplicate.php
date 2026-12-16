@@ -134,8 +134,10 @@ try {
     }
     $review_url = new ReflectionMethod($admin, 'get_report_url_review_payload');
     $source_review = $review_url->invoke($admin, get_the_title($source_id), '', [(int) $primary->term_id], (int) $primary->term_id, 0);
-    if ('conflict' !== $source_review['status']) {
-        throw new RuntimeException('Prepublication review missed an existing report URL.');
+    // A repeated title is legitimate: the review previews the unique URL that
+    // WordPress will assign instead of reporting a conflict.
+    if ('available' !== $source_review['status'] || '' === $source_review['url'] || get_permalink($source_id) === $source_review['url']) {
+        throw new RuntimeException('Prepublication review did not preview a unique URL for a repeated title.');
     }
     $ambiguous_review = $review_url->invoke($admin, 'Two keywords', '', [(int) $primary->term_id, $alternate_id], 0, 0);
     if ('missing_category' !== $ambiguous_review['status']) {

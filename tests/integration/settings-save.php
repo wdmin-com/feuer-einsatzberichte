@@ -44,7 +44,30 @@ $_POST = [
 // this automatically; an eval-file integration test has to mirror it explicitly.
 $_REQUEST = array_merge($_REQUEST, $_POST);
 
-$admin->render_settings();
+// WP-CLI 3 blocks every redirect with its own wp_redirect filter (it returns
+// false), so the renderer would fall back to rendering the page. Capture the
+// redirect target before that filter runs and stop the request like exit would.
+add_filter('wp_redirect', static function ($location) {
+    throw new RuntimeException('feu-settings-redirect:' . (string) $location);
+}, PHP_INT_MIN);
+
+ob_start();
+try {
+    $admin->render_settings();
+} catch (RuntimeException $redirect) {
+    ob_end_clean();
+    $message = $redirect->getMessage();
+    if (0 !== strpos($message, 'feu-settings-redirect:')) {
+        throw $redirect;
+    }
+    $location = substr($message, strlen('feu-settings-redirect:'));
+    if (false === strpos($location, 'settings-updated=true')) {
+        fwrite(STDERR, "::error title=Settings form integration test::Unexpected redirect target: {$location}\n");
+        exit(1);
+    }
+    exit(0);
+}
+ob_end_clean();
 
 fwrite(STDERR, "::error title=Settings form integration test::Settings renderer returned without completing the POST redirect.\n");
 exit(1);

@@ -173,7 +173,7 @@ $street_highlight_mode_label = 'full' === $street_highlight_mode
                 <label class="feu-einsatz-location-mode-tab">
                     <input type="radio" name="feu_einsatz_map_location_mode" value="coordinates" <?php checked($map_location_mode, 'coordinates'); ?> />
                     <span class="dashicons dashicons-location" aria-hidden="true"></span>
-                    <span><strong><?php esc_html_e('Genaue Koordinaten', 'feuer-einsatzberichte'); ?></strong><small><?php esc_html_e('Für Wald-, Flächen- und Sonderlagen', 'feuer-einsatzberichte'); ?></small></span>
+                    <span><strong><?php esc_html_e('Punkt auf Karte wählen', 'feuer-einsatzberichte'); ?></strong><small><?php esc_html_e('Adresse behalten und den tatsächlichen Einsatzort anklicken', 'feuer-einsatzberichte'); ?></small></span>
                 </label>
             </div>
         </div>
@@ -209,20 +209,10 @@ $street_highlight_mode_label = 'full' === $street_highlight_mode
                     name="feu_einsatz_hausnummer"
                     value="<?php echo esc_attr($hausnummer); ?>"
                     class="widefat"
-                    placeholder="z.B. 12a"
+                    placeholder="12a"
+                    aria-describedby="feu-einsatz-house-number-hint"
                 />
-                <div class="feu-einsatz-house-number-suggestions" data-feu-house-number-suggestions hidden>
-                    <strong><?php esc_html_e('Gefundene Hausnummern dieser Straße', 'feuer-einsatzberichte'); ?></strong>
-                    <div class="feu-einsatz-house-number-suggestion-list" data-feu-house-number-suggestion-list></div>
-                    <p><?php esc_html_e('Quelle: OpenStreetMap. Die Liste kann unvollständig sein; bitte den Einsatzort weiterhin prüfen.', 'feuer-einsatzberichte'); ?></p>
-                </div>
-                <p class="description feu-einsatz-field-hint">
-                    <?php esc_html_e('Optional. Die Hausnummer wird intern verwendet, aber nicht öffentlich auf Kartenbildern gezeigt.', 'feuer-einsatzberichte'); ?>
-                </p>
             </div>
-        </div>
-
-        <div class="feu-einsatz-form-row feu-einsatz-form-grid feu-einsatz-form-grid--postcode" data-feu-location-panel="address">
             <div class="feu-einsatz-field feu-einsatz-field--compact">
                 <label class="feu-einsatz-field-label" for="feu_einsatz_plz">
                     <?php esc_html_e('PLZ', 'feuer-einsatzberichte'); ?>
@@ -233,7 +223,7 @@ $street_highlight_mode_label = 'full' === $street_highlight_mode
                     name="feu_einsatz_plz"
                     value="<?php echo esc_attr($plz); ?>"
                     class="widefat"
-                    placeholder="z.B. 22547"
+                    placeholder="22547"
                     maxlength="5"
                     inputmode="numeric"
                     pattern="\d{5}"
@@ -241,6 +231,16 @@ $street_highlight_mode_label = 'full' === $street_highlight_mode
                 />
             </div>
 
+            <div class="feu-einsatz-address-house-details">
+                <p id="feu-einsatz-house-number-hint" class="description feu-einsatz-field-hint">
+                    <?php esc_html_e('Optional. Die Hausnummer wird intern verwendet, aber nicht öffentlich auf Kartenbildern gezeigt.', 'feuer-einsatzberichte'); ?>
+                </p>
+                <div class="feu-einsatz-house-number-suggestions" data-feu-house-number-suggestions hidden>
+                    <strong><?php esc_html_e('Gefundene Hausnummern dieser Straße', 'feuer-einsatzberichte'); ?></strong>
+                    <div class="feu-einsatz-house-number-suggestion-list" data-feu-house-number-suggestion-list></div>
+                    <p><?php esc_html_e('Quelle: OpenStreetMap. Die Liste kann unvollständig sein; bitte den Einsatzort weiterhin prüfen.', 'feuer-einsatzberichte'); ?></p>
+                </div>
+            </div>
         </div>
 
         <div class="feu-einsatz-form-row feu-einsatz-map-profile-fields" data-feu-location-panel="coordinates" hidden>
@@ -248,7 +248,7 @@ $street_highlight_mode_label = 'full' === $street_highlight_mode
                 <span class="dashicons dashicons-location" aria-hidden="true"></span>
                 <div>
                     <h4><?php esc_html_e('Genaue Einsatzkoordinaten', 'feuer-einsatzberichte'); ?></h4>
-                    <p class="description"><?php esc_html_e('Die Koordinaten werden nicht durch die Adresssuche ersetzt. Für Flächenlagen eignet sich zusätzlich der Kartenmodus „Radius“.', 'feuer-einsatzberichte'); ?></p>
+                    <p class="description"><?php esc_html_e('Straße, Hausnummer und PLZ bleiben als Ortsangabe erhalten. Klicke die genaue Einsatzstelle in der Live-Karte an oder verschiebe den Marker. Die Koordinaten haben Vorrang vor der automatisch gefundenen Hausnummer.', 'feuer-einsatzberichte'); ?></p>
                 </div>
             </div>
             <div class="feu-einsatz-form-grid feu-einsatz-form-grid--coordinates">
@@ -267,14 +267,14 @@ $street_highlight_mode_label = 'full' === $street_highlight_mode
         </div>
 
         <div class="feu-einsatz-form-row feu-einsatz-form-grid feu-einsatz-form-grid--municipality-timing">
-            <div class="feu-einsatz-field feu-einsatz-field--city">
-                <label class="feu-einsatz-field-label" for="feu_einsatz_stadt"><?php esc_html_e('Stadt', 'feuer-einsatzberichte'); ?></label>
-                <input type="text" id="feu_einsatz_stadt" name="feu_einsatz_stadt" value="<?php echo esc_attr($stadt); ?>" class="widefat" placeholder="Hamburg" <?php echo 'address' === $map_location_mode ? 'required' : ''; ?> />
-            </div>
             <div class="feu-einsatz-field feu-einsatz-field--district">
                 <label class="feu-einsatz-field-label" for="feu_einsatz_stadtteil"><?php esc_html_e('Stadtteil', 'feuer-einsatzberichte'); ?></label>
                 <input type="text" id="feu_einsatz_stadtteil" name="feu_einsatz_stadtteil" value="<?php echo esc_attr($stadtteil); ?>" class="widefat" placeholder="z.B. Lurup" autocomplete="address-level3" title="<?php echo esc_attr($stadtteil); ?>" />
                 <p class="description feu-einsatz-field-hint"><?php esc_html_e('Optional. Für Ortsangaben im Bericht; beeinflusst die Geokodierung nicht.', 'feuer-einsatzberichte'); ?></p>
+            </div>
+            <div class="feu-einsatz-field feu-einsatz-field--city">
+                <label class="feu-einsatz-field-label" for="feu_einsatz_stadt"><?php esc_html_e('Stadt', 'feuer-einsatzberichte'); ?></label>
+                <input type="text" id="feu_einsatz_stadt" name="feu_einsatz_stadt" value="<?php echo esc_attr($stadt); ?>" class="widefat" placeholder="Hamburg" <?php echo 'address' === $map_location_mode ? 'required' : ''; ?> />
             </div>
             <div class="feu-einsatz-field feu-einsatz-field--date">
                 <label class="feu-einsatz-field-label" for="feu_einsatz_datum">

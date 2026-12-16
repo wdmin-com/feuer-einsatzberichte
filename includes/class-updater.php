@@ -9,9 +9,9 @@ class FEU_Einsatz_Updater {
     const MANIFEST_TTL = 21600;
     const PACKAGE_HASH_ALGORITHM = 'sha256';
     const PLUGIN_SLUG = 'feuer-einsatzberichte';
-    const DEFAULT_PROJECT_URL = 'https://wdmin.com/plugins/feuer-einsatzberichte/';
-    const DEFAULT_RELEASE_BASE_URL = 'https://github.com/wdmin-com/feuer-einsatzberichte/releases/';
-    const LEGACY_DEFAULT_MANIFEST_URL = 'https://wdmin.com/plugins/feuer-einsatzberichte/release/latest/update-manifest.json';
+    const DEFAULT_PROJECT_URL = 'https://wdmin.com/projekt/plugins/feuer-einsatzberichte/';
+    const DEFAULT_RELEASE_BASE_URL = 'https://wdmin.com/projekt/plugins/feuer-einsatzberichte/';
+    const PACKAGE_FILE_NAME = 'feuer-einsatzberichte.zip';
 
     public function __construct() {
         $this->maybe_initialize_manifest_url();
@@ -22,6 +22,31 @@ class FEU_Einsatz_Updater {
         add_filter('upgrader_source_selection', [$this, 'fix_extracted_source_dir'], 1, 3);
         add_action('upgrader_process_complete', [$this, 'handle_upgrader_process_complete'], 10, 2);
         add_action('admin_notices', [$this, 'render_update_notice']);
+        add_filter('http_request_args', [$this, 'anonymize_update_request'], 10, 2);
+    }
+
+    /**
+     * Anfragen an den Update-Server tragen keine Adresse dieser Website, keinen
+     * Plugin-Pfad und keine Cookies, nur "Feuer-Einsatzberichte/<Version>".
+     */
+    public function anonymize_update_request($args, $url) {
+        if (!is_array($args) || 0 !== strpos((string) $url, self::get_release_base_url())) {
+            return $args;
+        }
+
+        $args['user-agent'] = $this->get_user_agent();
+        $headers = isset($args['headers']) && is_array($args['headers']) ? $args['headers'] : [];
+
+        foreach (array_keys($headers) as $name) {
+            if (in_array(strtolower((string) $name), ['referer', 'user-agent', 'cookie', 'authorization'], true)) {
+                unset($headers[$name]);
+            }
+        }
+
+        $args['headers'] = $headers;
+        $args['cookies'] = [];
+
+        return $args;
     }
 
     public static function get_default_manifest_url() {
@@ -47,17 +72,9 @@ class FEU_Einsatz_Updater {
         return rawurlencode($segment);
     }
 
-    public static function build_release_directory_url($segment) {
-        $segment = rawurldecode(self::sanitize_release_segment($segment));
-        $base_url = trailingslashit(self::get_release_base_url());
-
-        if ('latest' === strtolower($segment)) {
-            return $base_url . 'latest/download/';
-        }
-
-        $tag = 0 === strpos($segment, 'v') ? $segment : 'v' . $segment;
-
-        return $base_url . 'download/' . rawurlencode($tag) . '/';
+    public static function build_release_directory_url($segment = 'latest') {
+        // Ab 3.3.61 liegen Manifest und Paket direkt unter der Projektadresse, ohne Unterordner.
+        return trailingslashit(self::get_release_base_url());
     }
 
     public static function build_release_manifest_url($channel = 'latest') {
@@ -65,23 +82,11 @@ class FEU_Einsatz_Updater {
     }
 
     public static function build_package_url($version = null) {
-        $version = trim((string) ($version ?: FEU_EINSATZ_VERSION));
-
-        if ('' === $version) {
-            $version = 'latest';
-        }
-
-        return self::build_release_directory_url($version) . 'feuer-einsatzberichte-' . rawurlencode($version) . '.zip';
+        return self::build_release_directory_url() . self::PACKAGE_FILE_NAME;
     }
 
     public static function build_latest_package_url($version = null) {
-        $version = trim((string) ($version ?: FEU_EINSATZ_VERSION));
-
-        if ('' === $version) {
-            $version = 'latest';
-        }
-
-        return self::build_release_directory_url('latest') . 'feuer-einsatzberichte-' . rawurlencode($version) . '.zip';
+        return self::build_package_url($version);
     }
 
     public static function get_plugin_basename() {
@@ -137,7 +142,6 @@ class FEU_Einsatz_Updater {
 
     private static function get_allowed_hosts() {
         return [
-            'github.com',
             'wdmin.com',
             'www.wdmin.com',
         ];
@@ -148,21 +152,23 @@ class FEU_Einsatz_Updater {
     }
 
     private function maybe_initialize_manifest_url() {
-        $current = (string) get_option('feu_einsatz_update_manifest_url', '');
+        $stored = (string) get_option('feu_einsatz_update_manifest_url', '');
+        $current = $stored;
 
-        if ('' === trim($current) || self::LEGACY_DEFAULT_MANIFEST_URL === untrailingslashit(trim($current))) {
+        // Alte Standardadressen (GitHub-Releases, wdmin.com/plugins/...) werden auf die neue Adresse umgestellt.
+        if ('' === trim($current) || 0 !== strpos(trim($current), self::get_release_base_url())) {
             $current = self::get_default_manifest_url();
         }
 
         $sanitized = self::sanitize_manifest_url($current);
 
-        if ($current !== $sanitized) {
+        if ($stored !== $sanitized) {
             update_option('feu_einsatz_update_manifest_url', $sanitized);
         }
     }
 
     private function get_user_agent() {
-        return 'Feuer-Einsatzberichte/' . FEU_EINSATZ_VERSION . '; ' . home_url('/');
+        return 'Feuer-Einsatzberichte/' . FEU_EINSATZ_VERSION;
     }
 
     public function get_manifest_payload($force = false) {
@@ -420,7 +426,10 @@ class FEU_Einsatz_Updater {
         $downloaded_file = download_url($package, 300);
 
         if (is_wp_error($downloaded_file)) {
-            return $downloaded_file;
+            return new WP_Error(
+                'feu_einsatz_update_download',
+                __('Update-Server nicht erreichbar. Bitte später erneut versuchen.', 'feuer-einsatzberichte')
+            );
         }
 
         $actual_hash = hash_file('sha256', $downloaded_file);

@@ -12,6 +12,7 @@
     var finish = wizard.querySelector('[data-feu-setup-finish]');
     var checks = Array.prototype.slice.call(wizard.querySelectorAll('.feu-einsatz-setup-wizard-categories input[type="checkbox"]'));
     var count = wizard.querySelector('[data-feu-setup-category-count]');
+    var savedStep = wizard.querySelector('[data-feu-setup-current-step]');
     var step = 0;
 
     function updateCount() {
@@ -20,6 +21,7 @@
 
     function showStep(index) {
         step = Math.max(0, Math.min(steps.length - 1, index));
+        if (savedStep) savedStep.value = String(step);
         steps.forEach(function (section, position) { section.classList.toggle('is-active', position === step); });
         progress.forEach(function (item, position) {
             item.classList.toggle('is-active', position === step);
@@ -80,7 +82,7 @@
 
     wizard.dataset.enhanced = '1';
     form.noValidate = true;
-    showStep(0);
+    showStep(savedStep ? Number.parseInt(savedStep.value, 10) || 0 : 0);
     updateCount();
     prev.addEventListener('click', function () { showStep(step - 1); });
     next.addEventListener('click', function () { if (validateStep(step)) showStep(step + 1); });

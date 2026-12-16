@@ -3,6 +3,31 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// render() gives this partial its own scope. Station fields must be passed
+// explicitly by settings.php and have defaults for older or partial callers.
+$area_station_name = sanitize_text_field($area_station_name ?? get_option('feu_einsatz_area_station_name', ''));
+$area_station_street = sanitize_text_field($area_station_street ?? get_option('feu_einsatz_area_station_street', ''));
+$area_station_postcode = preg_replace('/\D+/', '', sanitize_text_field($area_station_postcode ?? get_option('feu_einsatz_area_station_postcode', '')));
+$area_station_city = sanitize_text_field($area_station_city ?? get_option('feu_einsatz_area_station_city', 'Hamburg'));
+$area_station_logo_id = $area_station_logo_id ?? get_option('feu_einsatz_area_station_logo_id', 0);
+$area_station_logo_id = is_numeric($area_station_logo_id) ? absint($area_station_logo_id) : 0;
+$area_station_logo_url = $area_station_logo_url ?? ($area_station_logo_id ? wp_get_attachment_image_url($area_station_logo_id, 'medium') : '');
+$area_station_logo_url = is_string($area_station_logo_url) ? $area_station_logo_url : '';
+$area_station_logo_size = $area_station_logo_size ?? get_option('feu_einsatz_area_station_logo_size', 40);
+$area_station_logo_size = is_numeric($area_station_logo_size) ? max(20, min(96, absint($area_station_logo_size))) : 40;
+$photo_watermark_text = sanitize_text_field($photo_watermark_text ?? get_option('feu_einsatz_photo_watermark_text', get_bloginfo('name')));
+$area_entries = FEU_Einsatz_Template_Helpers::sanitize_area_entry_list($area_entries ?? get_option('feu_einsatz_area_postcodes', []));
+$map_zoom = (int) ($map_zoom ?? get_option('feu_einsatz_map_zoom', 16));
+$map_height = (int) ($map_height ?? get_option('feu_einsatz_map_height', 400));
+$auto_map_image = (int) ($auto_map_image ?? get_option('feu_einsatz_auto_map_image', 1));
+$area_page_enabled = (int) ($area_page_enabled ?? get_option('feu_einsatz_area_page_enabled', 0));
+$area_show_calls = (int) ($area_show_calls ?? get_option('feu_einsatz_area_show_calls', 1));
+$street_cache_entries = (int) ($street_cache_entries ?? 0);
+$map_preview_font_options = is_array($map_preview_font_options ?? null) ? $map_preview_font_options : [];
+$map_preview_font_family = is_string($map_preview_font_family ?? null) ? $map_preview_font_family : 'auto';
+$map_quick_profiles = is_array($map_quick_profiles ?? null) ? $map_quick_profiles : FEU_Einsatz_Map_Quick_Profiles::get();
+$map_profile_categories = is_array($map_profile_categories ?? null) ? $map_profile_categories : [];
+
 $tab_karten_classes = 'feu-einsatz-tab-content';
 
 if (!isset($active_tab) || 'karten' !== (string) $active_tab) {
@@ -23,7 +48,7 @@ $live_preview_heading = isset($map_preview_heading_text) && '' !== trim((string)
     : 'Einsatzort';
 $live_preview_prefix = isset($map_preview_street_label_prefix) && '' !== trim((string) $map_preview_street_label_prefix)
     ? (string) $map_preview_street_label_prefix
-    : 'Einsatz Straße';
+    : 'Einsatzort';
 $map_preview_show_panel = isset($map_preview_show_panel) ? (int) $map_preview_show_panel : 1;
 $map_preview_show_panel_heading = isset($map_preview_show_panel_heading) ? (int) $map_preview_show_panel_heading : 1;
 $map_preview_show_panel_address = isset($map_preview_show_panel_address) ? (int) $map_preview_show_panel_address : 1;
@@ -352,11 +377,11 @@ $generated_map_rebuild_to = isset($generated_map_rebuild_to) ? (string) $generat
                             type="text"
                             id="feu_einsatz_map_preview_street_label_prefix"
                             name="feu_einsatz_map_preview_street_label_prefix"
-                            value="<?php echo esc_attr(isset($map_preview_street_label_prefix) ? (string) $map_preview_street_label_prefix : 'Einsatz Straße'); ?>"
+                            value="<?php echo esc_attr(isset($map_preview_street_label_prefix) ? (string) $map_preview_street_label_prefix : 'Einsatzort'); ?>"
                             class="regular-text"
-                            placeholder="<?php esc_attr_e('Einsatz Straße', 'feuer-einsatzberichte'); ?>"
+                            placeholder="<?php esc_attr_e('Einsatzort', 'feuer-einsatzberichte'); ?>"
                         />
-                        <small><?php esc_html_e('Beispiel: Einsatz Straße: Beispielstraße', 'feuer-einsatzberichte'); ?></small>
+                        <small><?php esc_html_e('Beispiel: Einsatzort: Beispielstraße', 'feuer-einsatzberichte'); ?></small>
                     </label>
 
                     <div class="feu-admin-settings-check-grid">
@@ -592,7 +617,7 @@ $generated_map_rebuild_to = isset($generated_map_rebuild_to) ? (string) $generat
                             name="feu_einsatz_area_postcodes"
                             rows="6"
                             class="large-text code feu-admin-settings-textarea-code"
-                        ><?php echo esc_textarea(implode("\n", isset($area_entries) && is_array($area_entries) ? $area_entries : [])); ?></textarea>
+                        ><?php echo esc_textarea(implode("\n", $area_entries)); ?></textarea>
                         <small><?php esc_html_e('Eine Zeile pro Bereich. Trage hier die PLZ oder Stadtteile ein, in denen die Feuerwehr arbeitet. Beispiele: 22547, 22549, Lurup, Osdorf.', 'feuer-einsatzberichte'); ?></small>
                     </label>
                 </div>
@@ -652,19 +677,19 @@ $generated_map_rebuild_to = isset($generated_map_rebuild_to) ? (string) $generat
                             type="hidden"
                             id="feu_einsatz_area_station_logo_id"
                             name="feu_einsatz_area_station_logo_id"
-                            value="<?php echo esc_attr($area_station_logo_id); ?>"
+                            value="<?php echo esc_attr(absint($area_station_logo_id ?? get_option('feu_einsatz_area_station_logo_id', 0))); ?>"
                         />
                         <div class="feu-einsatz-watermark-image-panel feu-einsatz-social-share-image-panel">
                             <div id="feu-einsatz-area-station-logo-preview" class="feu-einsatz-watermark-image-preview feu-einsatz-settings-station-logo-preview">
-                                <?php if (!empty($area_station_logo_url)) : ?>
-                                    <img src="<?php echo esc_url($area_station_logo_url); ?>" alt="" class="feu-einsatz-watermark-preview-image" />
+                                <?php if (!empty($area_station_logo_url ?? '')) : ?>
+                                    <img src="<?php echo esc_url((string) ($area_station_logo_url ?? '')); ?>" alt="" class="feu-einsatz-watermark-preview-image" />
                                 <?php else : ?>
                                     <div class="feu-einsatz-watermark-placeholder"><?php esc_html_e('Noch kein Feuerwehr-Logo ausgewählt.', 'feuer-einsatzberichte'); ?></div>
                                 <?php endif; ?>
                             </div>
                             <div class="feu-einsatz-watermark-actions">
                                 <button type="button" class="button" id="feu-einsatz-area-station-logo-select"><?php esc_html_e('Logo auswählen', 'feuer-einsatzberichte'); ?></button>
-                                <button type="button" class="button" id="feu-einsatz-area-station-logo-remove" <?php echo $area_station_logo_id ? '' : 'hidden'; ?>><?php esc_html_e('Logo entfernen', 'feuer-einsatzberichte'); ?></button>
+                                <button type="button" class="button" id="feu-einsatz-area-station-logo-remove" <?php echo !empty($area_station_logo_id) ? '' : 'hidden'; ?>><?php esc_html_e('Logo entfernen', 'feuer-einsatzberichte'); ?></button>
                             </div>
                         </div>
                     </div>
@@ -679,9 +704,9 @@ $generated_map_rebuild_to = isset($generated_map_rebuild_to) ? (string) $generat
                                 min="20"
                                 max="96"
                                 step="2"
-                                value="<?php echo esc_attr($area_station_logo_size); ?>"
+                                value="<?php echo esc_attr(absint($area_station_logo_size ?? get_option('feu_einsatz_area_station_logo_size', 40))); ?>"
                             />
-                            <strong><span data-feu-station-logo-size-value><?php echo esc_html((string) $area_station_logo_size); ?></span> px</strong>
+                            <strong><span data-feu-station-logo-size-value><?php echo esc_html((string) absint($area_station_logo_size ?? get_option('feu_einsatz_area_station_logo_size', 40))); ?></span> px</strong>
                         </label>
                     </div>
                 </div>

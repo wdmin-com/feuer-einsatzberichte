@@ -108,7 +108,6 @@ class FEU_Einsatz_Street_Cache {
         // structures, so retain and stamp a valid older payload lazily.
         if ($version !== self::CACHE_VERSION) {
             update_post_meta($post_id, self::POST_META_VERSION, self::CACHE_VERSION);
-            update_post_meta($post_id, self::POST_META_REVISION, sprintf('%.6F', microtime(true)));
         }
 
         return $payload;
@@ -119,10 +118,14 @@ class FEU_Einsatz_Street_Cache {
             return false;
         }
 
+        $geometry_changed = get_post_meta($post_id, '_feu_einsatz_street_geometry_final', true) !== $data['geometry']
+            || get_post_meta($post_id, '_feu_einsatz_street_center_final', true) !== $data['center'];
         update_post_meta($post_id, '_feu_einsatz_street_geometry_final', $data['geometry']);
         update_post_meta($post_id, '_feu_einsatz_street_center_final', $data['center']);
         update_post_meta($post_id, self::POST_META_VERSION, self::CACHE_VERSION);
-        update_post_meta($post_id, self::POST_META_REVISION, sprintf('%.6F', microtime(true)));
+        if ($geometry_changed) {
+            update_post_meta($post_id, self::POST_META_REVISION, sprintf('%.6F', microtime(true)));
+        }
 
         return true;
     }

@@ -277,6 +277,11 @@ final class FEU_Einsatz_Keyword_Migration {
                 $failure_id = 0;
                 update_option(FEU_Einsatz_Report_Taxonomy::SELECTED_OPTION, array_values(array_unique($new_selected)), false);
                 update_option(FEU_Einsatz_Report_Taxonomy::ENABLED_OPTION, 1, false);
+                FEU_Einsatz_Report_Taxonomy::cleanup_legacy_category_relationships();
+                $legacy_cleanup = get_option(FEU_Einsatz_Report_Taxonomy::LEGACY_CATEGORY_CLEANUP_OPTION, []);
+                if (!is_array($legacy_cleanup) || 'complete' !== ($legacy_cleanup['status'] ?? '')) {
+                    throw new RuntimeException(__('Alte Kategorie-Verknüpfungen konnten nicht sicher entfernt werden.', 'feuer-einsatzberichte'));
+                }
                 $run['cutover_terms'] = [];
                 foreach ($ids as $post_id) {
                     $current_terms = wp_get_object_terms($post_id, FEU_Einsatz_Report_Taxonomy::TAXONOMY, ['fields' => 'ids']);
@@ -347,6 +352,7 @@ final class FEU_Einsatz_Keyword_Migration {
                 update_post_meta((int) $post_id, FEU_Einsatz_Report_Taxonomy::PRIMARY_META, $record['primary']);
             }
         }
+        FEU_Einsatz_Report_Taxonomy::restore_legacy_category_relationships();
         if (null === ($run['new_selected_before'] ?? null)) {
             delete_option(FEU_Einsatz_Report_Taxonomy::SELECTED_OPTION);
         } else {
@@ -377,6 +383,10 @@ final class FEU_Einsatz_Keyword_Migration {
     }
 
     private static function rollback_locked(array $run): array|WP_Error {
+        $legacy_cleanup = get_option(FEU_Einsatz_Report_Taxonomy::LEGACY_CATEGORY_CLEANUP_OPTION, []);
+        if (!is_array($legacy_cleanup)) {
+            $legacy_cleanup = [];
+        }
         $current_ids = self::report_ids();
         $original_ids = array_map('intval', array_keys((array) ($run['reports'] ?? [])));
         sort($current_ids);
@@ -402,7 +412,11 @@ final class FEU_Einsatz_Keyword_Migration {
                 return new WP_Error('keywords_changed', __('Seit der Übertragung wurden Einsatzstichworte geändert. Automatischer Rückweg ist nicht mehr sicher.', 'feuer-einsatzberichte'));
             }
             $legacy_now = array_map('intval', wp_get_post_categories((int) $post_id));
-            $legacy_before = array_map('intval', (array) ($record['legacy_terms'] ?? []));
+            $legacy_before = array_map('intval', (array) (
+                $legacy_cleanup['posts'][(int) $post_id]['after']
+                    ?? $record['legacy_terms']
+                    ?? []
+            ));
             sort($legacy_now);
             sort($legacy_before);
             if ($legacy_now !== $legacy_before) {

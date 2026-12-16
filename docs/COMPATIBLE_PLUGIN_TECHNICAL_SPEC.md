@@ -571,6 +571,7 @@ Restore проверяет ZIP/manifest до записи, импортируе�
 | FEU_Einsatz_Ajax_Handler | AJAX endpoints |
 | FEU_Einsatz_Street_Cache | cache v13 и geometry normalisation |
 | FEU_Einsatz_Template_Helpers | report detection/render/defaults |
+| FEU_Einsatz_Social_Share_Settings | social share options, normalization, and signed image URLs |
 | FEU_Einsatz_Backup_Manager | archives |
 | FEU_Einsatz_Report_Share | signed share cards |
 | FEU_Einsatz_Image_Protection | watermark |

@@ -34,12 +34,12 @@ $social_share_badge_radius = isset($social_share_badge_radius) ? max(0, min(120,
 $social_share_link_radius = isset($social_share_link_radius) ? max(0, min(80, (int) $social_share_link_radius)) : 14;
 $social_share_text_align_options = isset($social_share_text_align_options) && is_array($social_share_text_align_options)
     ? $social_share_text_align_options
-    : FEU_Einsatz_Template_Helpers::get_social_share_text_align_options();
-$social_share_text_align = FEU_Einsatz_Template_Helpers::normalize_social_share_text_align($social_share_text_align ?? 'auto');
+    : FEU_Einsatz_Social_Share_Settings::get_social_share_text_align_options();
+$social_share_text_align = FEU_Einsatz_Social_Share_Settings::normalize_social_share_text_align($social_share_text_align ?? 'auto');
 $social_share_logo_position_options = isset($social_share_logo_position_options) && is_array($social_share_logo_position_options)
     ? $social_share_logo_position_options
-    : FEU_Einsatz_Template_Helpers::get_social_share_logo_position_options();
-$social_share_logo_position = FEU_Einsatz_Template_Helpers::normalize_social_share_logo_position($social_share_logo_position ?? 'bottom-right');
+    : FEU_Einsatz_Social_Share_Settings::get_social_share_logo_position_options();
+$social_share_logo_position = FEU_Einsatz_Social_Share_Settings::normalize_social_share_logo_position($social_share_logo_position ?? 'bottom-right');
 
 $social_share_preview_style = '--feu-share-preview-panel:' . $social_share_panel_color . ';'
     . '--feu-share-preview-accent:' . $social_share_accent_color . ';'
@@ -61,7 +61,8 @@ if ($social_share_background_url) {
 ?>
 
 <div id="tab-sozial" class="<?php echo esc_attr($tab_social_classes); ?>">
-    <div class="feu-admin-settings-stack">
+    <div class="feu-admin-settings-stack feu-social-settings-layout">
+        <div class="feu-social-settings-fields">
         <section class="feu-admin-settings-surface">
             <div class="feu-admin-settings-surface-head">
                 <div>
@@ -414,6 +415,7 @@ if ($social_share_background_url) {
             </div>
         </section>
 
+        </div>
         <section class="feu-admin-settings-surface" id="feu-einsatz-social-share-preview">
             <div class="feu-admin-settings-surface-head">
                 <div>

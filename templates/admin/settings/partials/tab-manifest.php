@@ -33,7 +33,7 @@ if ('' !== $remote_version) {
 
 $manifest_reference_items = [
     __('Pluginbeschreibung', 'feuer-einsatzberichte') => [
-        'value' => FEU_Einsatz_Updater::get_project_url(),
+        'value' => 'wdmin.com',
         'description' => __('Öffentliche Informationsseite des Plugins ohne direkte Download-Schaltfläche.', 'feuer-einsatzberichte'),
     ],
     __('Autorenseite', 'feuer-einsatzberichte') => [
@@ -41,11 +41,11 @@ $manifest_reference_items = [
         'description' => __('Oeffentliche Seite des Autors und Anbieters.', 'feuer-einsatzberichte'),
     ],
     __('Update-Manifest', 'feuer-einsatzberichte') => [
-        'value' => $remote_manifest_url,
+        'value' => 'wdmin.com',
         'description' => __('Remote-Quelle für die technische WordPress-Update-Prüfung.', 'feuer-einsatzberichte'),
     ],
     __('Release-Liste lokal', 'feuer-einsatzberichte') => [
-        'value' => $release_notes_path,
+        'value' => 'release-notes.json',
         'description' => __('Liefert die menschenlesbare Liste der zuletzt veroeffentlichten Versionen.', 'feuer-einsatzberichte'),
     ],
 ];

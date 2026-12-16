@@ -10,9 +10,6 @@ $form_action_name = $is_edit_mode ? 'feu_einsatz_update_report' : 'feu_einsatz_c
 $form_nonce_action = $is_edit_mode ? 'feu_einsatz_update_report' : 'feu_einsatz_create_report';
 $form_nonce_name = $is_edit_mode ? 'feu_einsatz_update_report_nonce' : 'feu_einsatz_create_report_nonce';
 $page_title = $is_edit_mode ? __('Einsatzbericht bearbeiten', 'feuer-einsatzberichte') : __('Neuen Einsatzbericht erstellen', 'feuer-einsatzberichte');
-$page_description = $is_edit_mode
-    ? __('Diese Seite bearbeitet den Einsatzbericht komplett innerhalb des Plugins. Der normale WordPress-Editor bleibt nur noch ein Fallback.', 'feuer-einsatzberichte')
-    : __('Diese Seite ist nur für Einsatzberichte gedacht. Normale News-Beiträge bleiben dadurch im regulären WordPress-Editor ohne einsatzspezifische Felder.', 'feuer-einsatzberichte');
 $submit_secondary_label = $is_edit_mode ? __('Änderungen als Entwurf speichern', 'feuer-einsatzberichte') : __('Als Entwurf speichern', 'feuer-einsatzberichte');
 $submit_primary_label = $is_edit_mode ? __('Änderungen veröffentlichen', 'feuer-einsatzberichte') : __('Bericht veröffentlichen', 'feuer-einsatzberichte');
 $can_publish_report = current_user_can('publish_posts');
@@ -20,6 +17,7 @@ if (!$can_publish_report) {
     $submit_primary_label = __('Zur Prüfung einreichen', 'feuer-einsatzberichte');
 }
 $post_title_value = isset($post->post_title) ? (string) $post->post_title : '';
+$saved_at = $is_edit_mode ? get_post_modified_time(get_option('date_format') . ' · ' . get_option('time_format'), false, $post, true) : '';
 $post_content_value = isset($post->post_content) ? (string) $post->post_content : '';
 $comments_feature_enabled = 1 === (int) get_option('feu_einsatz_default_comments_enabled', 0);
 $selected_category_ids = $is_edit_mode && !empty($post->ID) ? FEU_Einsatz_Report_Taxonomy::get_report_term_ids((int) $post->ID) : [];
@@ -92,13 +90,8 @@ if ('publish' === $current_post_status) {
 <div class="wrap feu-einsatz-report-create-page">
     <div class="feu-einsatz-admin-hero">
         <div class="feu-einsatz-admin-hero-copy">
-            <span class="feu-einsatz-admin-hero-kicker"><?php echo esc_html($is_edit_mode ? __('Bearbeiten im Plugin', 'feuer-einsatzberichte') : __('Neuer Einsatzbericht', 'feuer-einsatzberichte')); ?></span>
-            <h1 class="wp-heading-inline"><?php echo esc_html($page_title); ?></h1>
-            <p class="description"><?php echo esc_html($page_description); ?></p>
-        </div>
-        <div class="feu-einsatz-admin-hero-meta">
-            <span class="feu-einsatz-admin-hero-badge"><?php echo esc_html($is_edit_mode ? __('Bearbeitungsmodus', 'feuer-einsatzberichte') : __('Erstellungsmodus', 'feuer-einsatzberichte')); ?></span>
-            <span class="feu-einsatz-admin-hero-path"><?php echo esc_html($is_edit_mode ? __('Änderungen sind erst nach dem Speichern sichtbar.', 'feuer-einsatzberichte') : __('Alle Angaben können vor dem Speichern kontrolliert werden.', 'feuer-einsatzberichte')); ?></span>
+            <a class="feu-report-back" href="<?php echo esc_url(admin_url('admin.php?page=feu-einsatz-berichte')); ?>"><?php esc_html_e('‹ Alle Berichte', 'feuer-einsatzberichte'); ?></a>
+            <h1 class="wp-heading-inline"><?php echo esc_html($is_edit_mode && '' !== $post_title_value ? $post_title_value : $page_title); ?></h1>
         </div>
     </div>
 
@@ -132,12 +125,15 @@ if ('publish' === $current_post_status) {
         <?php if (isset($_GET['duplicated_from']) && absint(wp_unslash($_GET['duplicated_from'])) > 0) : ?>
             <div class="notice notice-success"><p><?php esc_html_e('Kopie als neuer Entwurf erstellt. Bitte Einsatzdaten und Veröffentlichungszeitpunkt vor dem Speichern prüfen.', 'feuer-einsatzberichte'); ?></p></div>
         <?php endif; ?>
+        <details class="feu-report-other-actions">
+        <summary><?php esc_html_e('Weitere Aktionen', 'feuer-einsatzberichte'); ?></summary>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="feu-einsatz-report-duplicate-form">
             <input type="hidden" name="action" value="feu_einsatz_duplicate_report" />
             <input type="hidden" name="source_id" value="<?php echo esc_attr((int) $post->ID); ?>" />
             <?php wp_nonce_field('feu_einsatz_duplicate_report_' . (int) $post->ID, 'feu_einsatz_duplicate_report_nonce'); ?>
             <button type="submit" class="button button-secondary"><?php esc_html_e('Gespeicherten Bericht als neuen Entwurf kopieren', 'feuer-einsatzberichte'); ?></button>
         </form>
+        </details>
     <?php endif; ?>
 
     <nav class="feu-einsatz-report-section-nav" aria-label="<?php echo esc_attr__('Abschnitte im Formular', 'feuer-einsatzberichte'); ?>">
@@ -177,6 +173,31 @@ if ('publish' === $current_post_status) {
         <?php if ($is_edit_mode) : ?>
             <input type="hidden" name="post_id" value="<?php echo esc_attr($post->ID); ?>" />
         <?php endif; ?>
+
+        <div class="feu-report-publish-bar">
+            <div class="feu-einsatz-save-indicator <?php echo $is_edit_mode ? 'is-saved' : 'is-idle'; ?>"
+                 data-feu-save-indicator
+                 data-label-idle="<?php echo esc_attr__('Noch nicht gespeichert', 'feuer-einsatzberichte'); ?>"
+                 data-label-saved="<?php echo esc_attr__('Gespeichert', 'feuer-einsatzberichte'); ?>"
+                 data-label-dirty="<?php echo esc_attr__('Nicht gespeicherte Änderungen', 'feuer-einsatzberichte'); ?>"
+                 data-label-autosaved="<?php echo esc_attr__('Automatisch gesichert (im Browser)', 'feuer-einsatzberichte'); ?>"
+                 data-label-error="<?php echo esc_attr__('Speichern fehlgeschlagen', 'feuer-einsatzberichte'); ?>"
+                 role="status" aria-live="polite">
+                <span class="feu-einsatz-save-indicator-dot" aria-hidden="true"></span>
+                <span data-feu-save-indicator-text><?php echo $is_edit_mode ? esc_html__('Gespeichert', 'feuer-einsatzberichte') . ' · ' . esc_html($saved_at) : esc_html__('Noch nicht gespeichert', 'feuer-einsatzberichte'); ?></span>
+            </div>
+            <p class="feu-einsatz-report-status-actions">
+                <button type="submit" name="feu_einsatz_report_status" value="draft" class="button button-secondary">
+                    <?php echo esc_html($submit_secondary_label); ?>
+                </button>
+                <?php if ($can_publish_report && !in_array($current_post_status, ['publish', 'future'], true)) : ?>
+                    <button type="button" class="button button-secondary" data-feu-review-open data-feu-review-status="pending"><?php esc_html_e('Zur Prüfung einreichen', 'feuer-einsatzberichte'); ?></button>
+                <?php endif; ?>
+                <button type="button" value="publish" class="button button-primary" data-feu-review-open data-feu-review-status="<?php echo $can_publish_report ? 'publish' : 'pending'; ?>">
+                    <?php echo esc_html($submit_primary_label); ?>
+                </button>
+            </p>
+        </div>
 
         <div class="feu-einsatz-report-create-grid">
             <div class="feu-einsatz-report-create-main">
@@ -500,28 +521,6 @@ if ('publish' === $current_post_status) {
                             <?php if (!$has_fixed_public_url) : ?><p class="description"><?php esc_html_e('Die endgültige URL wird beim Speichern von WordPress festgelegt.', 'feuer-einsatzberichte'); ?></p><?php endif; ?>
                             <button type="submit" name="feu_einsatz_report_status" value="<?php echo $can_publish_report ? 'publish' : 'pending'; ?>" class="button button-primary" data-feu-review-confirm><?php echo esc_html($can_publish_report ? __('Veröffentlichung bestätigen', 'feuer-einsatzberichte') : __('Zur Prüfung einreichen', 'feuer-einsatzberichte')); ?></button>
                         </section>
-                        <div class="feu-einsatz-save-indicator <?php echo $is_edit_mode ? 'is-saved' : 'is-idle'; ?>"
-                             data-feu-save-indicator
-                             data-label-idle="<?php echo esc_attr__('Noch nicht gespeichert', 'feuer-einsatzberichte'); ?>"
-                             data-label-saved="<?php echo esc_attr__('Gespeichert', 'feuer-einsatzberichte'); ?>"
-                             data-label-dirty="<?php echo esc_attr__('Nicht gespeicherte Änderungen', 'feuer-einsatzberichte'); ?>"
-                             data-label-autosaved="<?php echo esc_attr__('Automatisch gesichert (im Browser)', 'feuer-einsatzberichte'); ?>"
-                             data-label-error="<?php echo esc_attr__('Speichern fehlgeschlagen', 'feuer-einsatzberichte'); ?>"
-                             role="status" aria-live="polite">
-                            <span class="feu-einsatz-save-indicator-dot" aria-hidden="true"></span>
-                            <span data-feu-save-indicator-text><?php echo $is_edit_mode ? esc_html__('Gespeichert', 'feuer-einsatzberichte') . ' · ' . esc_html(wp_date(get_option('time_format'))) : esc_html__('Noch nicht gespeichert', 'feuer-einsatzberichte'); ?></span>
-                        </div>
-                        <p class="feu-einsatz-report-status-actions">
-                            <button type="submit" name="feu_einsatz_report_status" value="draft" class="button button-secondary">
-                                <?php echo esc_html($submit_secondary_label); ?>
-                            </button>
-                            <?php if ($can_publish_report && !in_array($current_post_status, ['publish', 'future'], true)) : ?>
-                                <button type="button" class="button button-secondary" data-feu-review-open data-feu-review-status="pending"><?php esc_html_e('Zur Prüfung einreichen', 'feuer-einsatzberichte'); ?></button>
-                            <?php endif; ?>
-                            <button type="button" value="publish" class="button button-primary" data-feu-review-open data-feu-review-status="<?php echo $can_publish_report ? 'publish' : 'pending'; ?>">
-                                <?php echo esc_html($submit_primary_label); ?>
-                            </button>
-                        </p>
                     </div>
                 </div>
             </aside>

@@ -4,7 +4,10 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const database = fs.readFileSync(path.join(root, 'includes', 'class-database.php'), 'utf8');
-const admin = fs.readFileSync(path.join(root, 'includes', 'class-admin.php'), 'utf8');
+// Seit 3.3.4x sind Teile der Klassen in Traits ausgelagert (includes/class-<prefix>-*-trait.php).
+const withTraits = (dir, file, prefix) => [file, ...fs.readdirSync(dir).filter((name) => name.startsWith(prefix + '-') && name.endsWith('-trait.php')).sort()]
+    .map((name) => fs.readFileSync(path.join(dir, name), 'utf8')).join('\n');
+const admin = withTraits(path.join(root, 'includes'), 'class-admin.php', 'class-admin');
 const integration = fs.readFileSync(path.join(root, 'includes', 'class-mannschaft-integration.php'), 'utf8');
 const template = fs.readFileSync(path.join(root, 'templates', 'admin', 'participants.php'), 'utf8');
 const styles = fs.readFileSync(path.join(root, 'assets', 'admin', 'css', 'admin-style.css'), 'utf8');

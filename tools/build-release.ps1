@@ -265,17 +265,18 @@ Copy-Item -LiteralPath $demoBundlePath -Destination (Join-Path $snapshotDir $dem
 
 $packageHash = Get-FileHashHex -Path $versionZipPath
 $today = Get-Date -Format 'yyyy-MM-dd'
-$baseDownloadUrl = "https://github.com/wdmin-com/feuer-einsatzberichte/releases/download/v$version"
+# Ab 3.3.61 liegt das Paket direkt unter der Projektadresse (ohne Unterordner).
+$baseDownloadUrl = "https://wdmin.com/projekt/plugins/feuer-einsatzberichte"
 
 $manifest.last_updated = $today
 $manifest.package_hash = $packageHash
 $manifest.package_hash_algorithm = 'sha256'
-$manifest.download_url = "$baseDownloadUrl/$versionZipName"
+$manifest.download_url = "$baseDownloadUrl/feuer-einsatzberichte.zip"
 Write-JsonFile -Path $manifestPath -Data $manifest
 
 $versionManifest = Read-JsonFile -Path $manifestPath
 $latestManifest = Read-JsonFile -Path $manifestPath
-$latestManifest.download_url = "$baseDownloadUrl/$versionZipName"
+$latestManifest.download_url = "$baseDownloadUrl/feuer-einsatzberichte.zip"
 
 Write-JsonFile -Path (Join-Path $versionDir 'update-manifest.json') -Data $versionManifest
 Write-JsonFile -Path (Join-Path $latestDir 'update-manifest.json') -Data $latestManifest

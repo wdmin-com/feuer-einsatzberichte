@@ -94,7 +94,13 @@ $purge_sections = [
                            autocomplete="one-time-code"
                            placeholder="0000000" />
                 </label>
-                <button type="submit" name="feu_einsatz_factory_reset" value="1" class="button feu-admin-danger-button">
+                <section class="feu-admin-purge-summary" aria-labelledby="feu-purge-summary-title">
+                    <h3 id="feu-purge-summary-title"><?php esc_html_e('Auswirkung Ihrer Auswahl', 'feuer-einsatzberichte'); ?></h3>
+                    <p><?php echo esc_html(sprintf(__('Website %s', 'feuer-einsatzberichte'), home_url('/'))); ?></p>
+                    <p data-feu-purge-empty><?php esc_html_e('Noch kein Datenbereich ausgewählt.', 'feuer-einsatzberichte'); ?></p>
+                    <ul data-feu-purge-summary aria-live="polite"></ul>
+                </section>
+                <button type="submit" name="feu_einsatz_factory_reset" value="1" class="button feu-admin-danger-button" formnovalidate>
                     <?php esc_html_e('Ausgewählte Daten endgültig löschen', 'feuer-einsatzberichte'); ?>
                 </button>
             </div>

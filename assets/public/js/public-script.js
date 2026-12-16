@@ -11,7 +11,8 @@
             mapUnavailableHint: 'Für diesen Einsatz sind noch keine ausreichenden Kartendaten gespeichert.',
             pedestrianPartLabel: 'Fußgängerbereich',
             streetFallback: 'Straße',
-            radiusLabel: 'Feuerwehr-Einsatzbereich',
+            radiusLabel: 'Einsatzort',
+            incidentLocationLabel: 'Einsatzort',
             mapConsentTitle: 'Datenschutz-Hinweis',
             mapConsentText: 'Beim Laden der Live-Karte werden externe Kartendaten von OpenStreetMap nachgeladen.',
             mapConsentAllow: 'Live-Karte laden',
@@ -261,6 +262,48 @@
         }).filter(Boolean);
     }
 
+    // Work in screen pixels: a geographic offset cannot account for label width.
+    function chooseMapLabelPosition(lines, viewport, box, origin, obstacles) {
+        var margin = 12;
+        var candidates = [];
+        var halfWidth = box.width / 2;
+        var halfHeight = box.height / 2;
+        function add(x, y) {
+            candidates.push({x: Math.max(margin + halfWidth, Math.min(viewport.x - margin - halfWidth, x)), y: Math.max(margin + halfHeight, Math.min(viewport.y - margin - halfHeight, y))});
+        }
+        [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (d) {
+            add(origin.x + d[0] * (halfWidth + 24), origin.y + d[1] * (halfHeight + 24));
+        });
+        for (var y = margin + halfHeight; y <= viewport.y - margin - halfHeight; y += 32) {
+            for (var x = margin + halfWidth; x <= viewport.x - margin - halfWidth; x += 40) { add(x, y); }
+        }
+        function intersects(a, b, rect) {
+            var start = 0, end = 1;
+            for (var axis of ['x', 'y']) {
+                var delta = b[axis] - a[axis];
+                var lo = axis === 'x' ? rect.left : rect.top;
+                var hi = axis === 'x' ? rect.right : rect.bottom;
+                if (Math.abs(delta) < 0.00001) { if (a[axis] < lo || a[axis] > hi) { return false; } }
+                else {
+                    var t1 = (lo - a[axis]) / delta, t2 = (hi - a[axis]) / delta;
+                    start = Math.max(start, Math.min(t1, t2)); end = Math.min(end, Math.max(t1, t2));
+                    if (start > end) { return false; }
+                }
+            }
+            return true;
+        }
+        var best = {x: origin.x, y: origin.y, hits: Infinity, score: Infinity};
+        candidates.forEach(function (p) {
+            var r = {left: p.x - halfWidth - 10, right: p.x + halfWidth + 10, top: p.y - halfHeight - 10, bottom: p.y + halfHeight + 10};
+            var hits = 0;
+            lines.forEach(function (line) { for (var i = 1; i < line.length; i++) { if (intersects(line[i - 1], line[i], r)) { hits++; } } });
+            (obstacles || []).forEach(function (o) { if (r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top) { hits++; } });
+            var score = hits * 100000000 + Math.pow(p.x - origin.x, 2) + Math.pow(p.y - origin.y, 2);
+            if (score < best.score) { best = {x: p.x, y: p.y, hits: hits, score: score}; }
+        });
+        return best;
+    }
+
     function createStreetLayers(map, geometry, config) {
         var strings = getStrings();
         var streetLabel = getStreetLabel(config, strings);
@@ -293,13 +336,6 @@
                 fillOpacity: 0.18,
                 interactive: false
             }).addTo(map);
-            var radiusLabel = escapeHtml(strings.radiusLabel || 'Feuerwehr-Einsatzbereich');
-            circle.bindTooltip('<span class="feu-einsatz-map-label feu-einsatz-map-label--bubble" style="background:' + escapeHtml(highlightColor) + ';color:#ffffff">' + radiusLabel + '</span>', {
-                permanent: true,
-                direction: 'top',
-                opacity: 1,
-                className: 'feu-einsatz-map-label-tooltip'
-            }).openTooltip();
             bounds.extend(circle.getBounds());
         }
 
@@ -359,9 +395,7 @@
         var labelStyle = (config && config.label_style) || 'bubble';
         var labelTextColor = (config && config.label_text_color) || '#ffffff';
         orderedGeometry.forEach(function (segment) {
-            var labelText = segment.kind === 'pedestrian'
-                ? strings.pedestrianPartLabel + ': ' + streetLabel
-                : streetLabel;
+            var labelText = config.incident_label || strings.incidentLocationLabel || 'Einsatzort';
             var tooltipContent;
             if (labelStyle === 'plain') {
                 tooltipContent = '<span class="feu-einsatz-map-label feu-einsatz-map-label--plain">' + escapeHtml(labelText) + '</span>';
@@ -390,14 +424,12 @@
             line.addTo(map);
         });
 
-        // Permanent label at route midpoint
-        var allRoutePoints = [];
-        orderedGeometry.forEach(function (segment) {
-            segment.points.forEach(function (pt) { allRoutePoints.push(pt); });
-        });
-        if (allRoutePoints.length > 0) {
-            var midPoint = allRoutePoints[Math.floor(allRoutePoints.length / 2)];
-            var permanentLabelText = streetLabel;
+        if (bounds.isValid()) {
+            // A label belongs to the visible shape, independently of the private
+            // incident marker. This centre is derived before adding the station.
+            var showIncidentMarker = config.show_marker !== false && !isRadiusOnly && highlightLatitude !== null && highlightLongitude !== null;
+            var incidentPoint = showIncidentMarker ? [highlightLatitude, highlightLongitude] : bounds.getCenter();
+            var permanentLabelText = config.incident_label || strings.incidentLocationLabel || 'Einsatzort';
             var permanentLabelContent;
             if (labelStyle === 'plain') {
                 permanentLabelContent = '<span class="feu-einsatz-map-label feu-einsatz-map-label--plain">' + escapeHtml(permanentLabelText) + '</span>';
@@ -406,17 +438,70 @@
             } else {
                 permanentLabelContent = '<span class="feu-einsatz-map-label feu-einsatz-map-label--bubble" style="background:' + escapeHtml(highlightColor) + ';color:' + escapeHtml(labelTextColor) + '">' + escapeHtml(permanentLabelText) + '</span>';
             }
-            window.L.marker(midPoint, {
+            if (showIncidentMarker) {
+                window.L.circleMarker(incidentPoint, {
+                radius: 8,
+                color: '#ffffff',
+                weight: 3,
+                fillColor: highlightColor,
+                fillOpacity: 1,
+                interactive: false
+                }).addTo(map);
+            }
+            var areaLabelMarker = window.L.marker(incidentPoint, {
                 icon: window.L.divIcon({ className: '', html: '', iconSize: [0, 0], iconAnchor: [0, 0] }),
                 interactive: false,
                 keyboard: false
             }).bindTooltip(permanentLabelContent, {
                 permanent: true,
-                direction: 'top',
-                offset: [0, -4],
+                direction: 'center',
+                offset: [0, 0],
                 opacity: 1,
                 className: 'feu-einsatz-map-label-tooltip'
             }).addTo(map);
+            function placeAreaLabel() {
+                var tooltip = areaLabelMarker.getTooltip();
+                var element = tooltip && tooltip.getElement();
+                var label = element && element.querySelector('.feu-einsatz-map-label');
+                if (!label) { return; }
+                var size = map.getSize();
+                // Leaflet's absolutely positioned tooltip can shrink to the
+                // zero-sized marker. Measure natural text before wrapping.
+                label.style.width = 'max-content';
+                label.style.maxWidth = 'none';
+                label.style.whiteSpace = 'nowrap';
+                var naturalWidth = label.getBoundingClientRect().width;
+                label.style.width = Math.max(60, Math.min(naturalWidth, 320, size.x - 40)) + 'px';
+                label.style.whiteSpace = 'normal';
+                label.style.overflowWrap = 'anywhere';
+                label.style.boxSizing = 'border-box';
+                var lines = orderedGeometry.map(function (line) { return line.points.map(function (point) { return map.latLngToContainerPoint(point); }); });
+                if (areaGeometry.length) { lines.push(areaGeometry.concat([areaGeometry[0]]).map(function (point) { return map.latLngToContainerPoint(point); })); }
+                var obstacles = [];
+                var containerRect = map.getContainer().getBoundingClientRect();
+                map.getContainer().querySelectorAll('.leaflet-control').forEach(function (control) {
+                    var r = control.getBoundingClientRect();
+                    obstacles.push({left: r.left - containerRect.left, right: r.right - containerRect.left, top: r.top - containerRect.top, bottom: r.bottom - containerRect.top});
+                });
+                if (isRadiusOnly) {
+                    var ne = map.latLngToContainerPoint(bounds.getNorthEast()), sw = map.latLngToContainerPoint(bounds.getSouthWest());
+                    obstacles.push({left: sw.x, right: ne.x, top: ne.y, bottom: sw.y});
+                }
+                var origin = map.latLngToContainerPoint(incidentPoint);
+                var result = chooseMapLabelPosition(lines, size, label.getBoundingClientRect(), origin, obstacles);
+                if (result.hits > 0) {
+                    // On a narrow map a long horizontal caption cannot fit next
+                    // to a vertical street. Wrap it into a narrower rectangle.
+                    label.style.width = Math.max(60, size.x / 2 - 40) + 'px';
+                    result = chooseMapLabelPosition(lines, size, label.getBoundingClientRect(), origin, obstacles);
+                }
+                areaLabelMarker.setLatLng(map.containerPointToLatLng([result.x, result.y]));
+            }
+            if (typeof map.on === 'function' && typeof areaLabelMarker.getTooltip === 'function') {
+                map.on('moveend zoomend resize', placeAreaLabel);
+                placeAreaLabel();
+            }
+            bounds.extend(incidentPoint);
         }
 
         return bounds;

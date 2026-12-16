@@ -40,6 +40,9 @@ $related_display = isset($related['display']) ? FEU_Einsatz_Template_Helpers::no
                             <div class="row g-2 align-items-center">
                                 <div class="col-12 col-lg-6">
                                     <div class="fw-semibold text-dark"><?php echo esc_html($report['title']); ?></div>
+                                    <?php if ('' !== trim((string) ($report['excerpt'] ?? ''))) : ?>
+                                        <p class="feu-einsatz-compact-excerpt"><?php echo esc_html($report['excerpt']); ?></p>
+                                    <?php endif; ?>
                                 </div>
                                 <div class="col-12 col-sm-6 col-lg-3 text-muted small">
                                     <?php echo esc_html($report['event_date']); ?>

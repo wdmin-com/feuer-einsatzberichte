@@ -45,6 +45,14 @@ if (!isset($active_tab) || 'kategorien' !== (string) $active_tab) {
         </div>
     <?php endif; ?>
 
+    <?php if (!empty($all_categories)) : ?>
+        <div class="feu-settings-list-tools">
+            <label><?php esc_html_e('Einsatzstichwort suchen', 'feuer-einsatzberichte'); ?>
+                <input type="search" data-feu-settings-keyword-search />
+            </label>
+            <output data-feu-keyword-selection-count aria-live="polite"></output>
+        </div>
+    <?php endif; ?>
     <div class="feu-einsatz-categories-list">
         <?php if (empty($all_categories)): ?>
             <p><?php _e('Keine Einsatzstichworte vorhanden.', 'feuer-einsatzberichte'); ?></p>
@@ -62,10 +70,13 @@ if (!isset($active_tab) || 'kategorien' !== (string) $active_tab) {
         <?php endif; ?>
     </div>
 
-    <p>
+    <?php if (!empty($all_categories)) : ?>
+    <details class="feu-report-other-actions">
+        <summary><?php esc_html_e('Auswahl bearbeiten', 'feuer-einsatzberichte'); ?></summary>
         <button type="button" class="button feu-einsatz-select-all"><?php _e('Alle auswählen', 'feuer-einsatzberichte'); ?></button>
         <button type="button" class="button feu-einsatz-deselect-all"><?php _e('Alle abwählen', 'feuer-einsatzberichte'); ?></button>
-    </p>
+    </details>
+    <?php endif; ?>
     <?php if (FEU_Einsatz_Report_Taxonomy::enabled() && 'complete' === (string) ($keyword_migration_run['status'] ?? '') && current_user_can('manage_options')) : ?>
         <p class="description"><?php esc_html_e('Rückweg ist nur möglich, solange seit der Umstellung weder Berichte noch deren Einsatzstichworte oder die aktive Auswahl geändert wurden.', 'feuer-einsatzberichte'); ?></p>
         <button type="submit" form="feu-einsatz-keyword-rollback-form" class="button" onclick="return window.confirm('<?php echo esc_js(__('Einsatzstichwort-Umstellung wirklich zurücksetzen?', 'feuer-einsatzberichte')); ?>');"><?php esc_html_e('Umstellung zurücksetzen', 'feuer-einsatzberichte'); ?></button>

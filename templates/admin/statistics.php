@@ -17,10 +17,11 @@ if (empty($jahre)) {
 
 $default_jahr = in_array($aktuelles_jahr, $jahre, true) ? $aktuelles_jahr : (int) $jahre[0];
 
-$allowed_tabs = ['overview', 'categories', 'calendar', 'activity-map', 'participants', 'presentation-settings'];
+$allowed_tabs = ['overview', 'categories', 'calendar', 'activity-map', 'participants', 'presentation-settings', 'social-report'];
 $active_tab = 'overview';
-if (isset($_POST['feu_einsatz_stats_tab'])) {
-    $requested_tab = sanitize_key(wp_unslash($_POST['feu_einsatz_stats_tab']));
+if (isset($_REQUEST['feu_einsatz_stats_tab'])) {
+    $tab_request = wp_unslash($_REQUEST['feu_einsatz_stats_tab']);
+    $requested_tab = is_scalar($tab_request) ? sanitize_key((string) $tab_request) : '';
     if (in_array($requested_tab, $allowed_tabs, true)) {
         $active_tab = $requested_tab;
     }
@@ -28,6 +29,79 @@ if (isset($_POST['feu_einsatz_stats_tab'])) {
 
 $requested_year = isset($_REQUEST['jahr']) ? absint(wp_unslash($_REQUEST['jahr'])) : 0;
 $jahr = in_array($requested_year, $jahre, true) ? $requested_year : $default_jahr;
+$social_report_periods = [
+    'week' => __('Diese Woche', 'feuer-einsatzberichte'),
+    'month' => __('Dieser Monat', 'feuer-einsatzberichte'),
+    'quarter' => __('Dieses Quartal', 'feuer-einsatzberichte'),
+    'half_year' => __('Dieses Halbjahr', 'feuer-einsatzberichte'),
+    'year' => __('Dieses Kalenderjahr', 'feuer-einsatzberichte'),
+    'custom' => __('Individueller Zeitraum', 'feuer-einsatzberichte'),
+];
+$social_report_period_request = isset($_GET['feu_einsatz_report_period']) ? wp_unslash($_GET['feu_einsatz_report_period']) : '';
+$social_report_period = is_scalar($social_report_period_request)
+    ? sanitize_key((string) $social_report_period_request)
+    : 'month';
+if (!isset($social_report_periods[$social_report_period])) {
+    $social_report_period = 'month';
+}
+$social_report_today = current_datetime()->setTime(0, 0);
+$social_report_date_to = $social_report_today;
+$social_report_date_from = $social_report_today->modify('first day of this month');
+$social_report_parse_date = static function($value) {
+    if (!is_scalar($value)) {
+        return null;
+    }
+
+    $value = (string) $value;
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+        return null;
+    }
+
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, wp_timezone());
+    return $date && $date->format('Y-m-d') === $value ? $date : null;
+};
+
+switch ($social_report_period) {
+    case 'week':
+        $social_report_date_from = $social_report_today->modify('monday this week');
+        break;
+    case 'quarter':
+        $quarter_start_month = (int) (floor(((int) $social_report_today->format('n') - 1) / 3) * 3) + 1;
+        $social_report_date_from = $social_report_today->setDate((int) $social_report_today->format('Y'), $quarter_start_month, 1);
+        break;
+    case 'half_year':
+        $half_year_start_month = (int) $social_report_today->format('n') <= 6 ? 1 : 7;
+        $social_report_date_from = $social_report_today->setDate((int) $social_report_today->format('Y'), $half_year_start_month, 1);
+        break;
+    case 'year':
+        $social_report_date_from = $social_report_today->setDate((int) $social_report_today->format('Y'), 1, 1);
+        break;
+    case 'custom':
+        $custom_from = $social_report_parse_date($_GET['feu_einsatz_report_date_from'] ?? '');
+        $custom_to = $social_report_parse_date($_GET['feu_einsatz_report_date_to'] ?? '');
+        $social_report_date_from = $custom_from ?: $social_report_date_from;
+        $social_report_date_to = $custom_to ?: $social_report_today;
+        if ($social_report_date_from > $social_report_date_to) {
+            [$social_report_date_from, $social_report_date_to] = [$social_report_date_to, $social_report_date_from];
+        }
+        break;
+}
+$social_report_from_iso = $social_report_date_from->format('Y-m-d');
+$social_report_to_iso = $social_report_date_to->format('Y-m-d');
+$social_report_date_label = $social_report_date_from->format('d.m.Y') . ' – ' . $social_report_date_to->format('d.m.Y');
+$social_report_category_stats = $this->db->get_category_statistics_for_period($social_report_from_iso, $social_report_to_iso);
+$social_report_total = 0;
+$social_report_categories = [];
+$social_report_colors = ['#0f6cbd', '#e05a33', '#0f9f6e', '#8b5cf6', '#d97706', '#db2777', '#0891b2', '#65a30d', '#c2410c', '#475569'];
+foreach ((array) $social_report_category_stats as $category_index => $category_stat) {
+    $category_count = max(0, (int) ($category_stat->anzahl ?? 0));
+    $social_report_total += $category_count;
+    $social_report_categories[] = [
+        'name' => (string) ($category_stat->kategorie_name ?? __('Ohne Einsatzstichwort', 'feuer-einsatzberichte')),
+        'count' => $category_count,
+        'color' => $social_report_colors[$category_index % count($social_report_colors)],
+    ];
+}
 $selected_participant_id = isset($_GET['participant']) ? absint(wp_unslash($_GET['participant'])) : 0;
 $participant_stats_notice = null;
 $minimum_participation = max(0, min(100, (int) get_option('feu_einsatz_minimum_participation', 30)));
@@ -216,6 +290,8 @@ $presentation_participants = $participants;
 $daily_stats = $statistics_dashboard_data['daily_stats'];
 $daily_report_entries = $statistics_dashboard_data['daily_report_entries'];
 $activity_map_points = $statistics_dashboard_data['activity_map_points'];
+$mapped_report_count = count(array_unique(array_column($activity_map_points, 'id')));
+$unmapped_report_count = max(0, $total_calls - $mapped_report_count);
 $participant_distribution_chart_data = [];
 
 usort($participants, static function($a, $b) {
@@ -263,8 +339,8 @@ foreach ($daily_report_entries as $entry) {
         'time' => isset($entry->event_time) ? (string) $entry->event_time : '',
         'street' => FEU_Einsatz_Template_Helpers::strip_house_number_from_street((string) ($entry->street ?? '')),
         'edit_url' => (!empty($entry->post_id) && current_user_can('edit_post', (int) $entry->post_id))
-            ? admin_url('post.php?post=' . absint($entry->post_id) . '&action=edit&feu_einsatz_einsatzbericht=1')
-            : '',
+            ? admin_url('admin.php?page=feu-einsatz-bericht-bearbeiten&post=' . absint($entry->post_id))
+            : get_permalink((int) $entry->post_id),
     ];
 }
 
@@ -374,7 +450,7 @@ foreach ($count_by_date as $date_string => $count) {
 $active_day_count = count(array_filter($count_by_date, static function($count) {
     return (int) $count > 0;
 }));
-$busiest_month_index = 1;
+$busiest_month_index = 0;
 $busiest_month_total = 0;
 foreach ($monthly_totals as $month_index => $month_total) {
     if ((int) $month_total > $busiest_month_total) {
@@ -382,7 +458,7 @@ foreach ($monthly_totals as $month_index => $month_total) {
         $busiest_month_total = (int) $month_total;
     }
 }
-$busiest_month_label = $month_names[$busiest_month_index - 1] ?? '';
+$busiest_month_label = $busiest_month_total > 0 ? ($month_names[$busiest_month_index - 1] ?? '') : '';
 $top_category_label = __('Keine Daten', 'feuer-einsatzberichte');
 $top_category_total = 0;
 if (!empty($categories)) {
@@ -637,6 +713,9 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
         $max_month_total = !empty($monthly_totals) ? max(array_map('intval', $monthly_totals)) : 0;
         $top_months = [];
         foreach ($monthly_totals as $month_index => $month_total) {
+            if ((int) $month_total <= 0) {
+                continue;
+            }
             $top_months[] = [
                 'label' => (string) ($month_names[$month_index - 1] ?? ''),
                 'count' => (int) $month_total,
@@ -701,25 +780,14 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
                         <div><span><?php esc_html_e('Einsätze', 'feuer-einsatzberichte'); ?></span><strong><?php echo esc_html((string) $total_calls); ?></strong></div>
                         <div class="feu-einsatz-presentation-list-kpi">
                             <span><?php esc_html_e('Stärkster Monat', 'feuer-einsatzberichte'); ?></span>
+                            <?php if (!$top_months) : ?>
+                                <p><?php esc_html_e('Keine Einsätze im gewählten Jahr.', 'feuer-einsatzberichte'); ?></p>
+                            <?php endif; ?>
                             <?php foreach ($top_months as $top_month): ?>
                                 <p><strong><?php echo esc_html($top_month['label'] ?: '-'); ?></strong><em><?php echo esc_html(sprintf(_n('mit %d Einsatz', 'mit %d Einsätzen', (int) $top_month['count'], 'feuer-einsatzberichte'), (int) $top_month['count'])); ?></em></p>
                             <?php endforeach; ?>
                         </div>
                         <div><span><?php esc_html_e('Top-Einsatzstichwort', 'feuer-einsatzberichte'); ?></span><strong><?php echo esc_html($top_category_label); ?></strong></div>
-                    </div>
-                    <div class="feu-einsatz-presentation-overview-lists">
-                        <div>
-                            <h3><?php esc_html_e('Einsätze nach Wochentag', 'feuer-einsatzberichte'); ?></h3>
-                            <?php foreach (array_slice($top_weekdays, 0, 3) as $weekday): ?>
-                                <p><span><?php echo esc_html((string) ($weekday['label'] ?? '')); ?></span><strong><?php echo esc_html((string) ($weekday['count'] ?? 0)); ?></strong></p>
-                            <?php endforeach; ?>
-                        </div>
-                        <div>
-                            <h3><?php esc_html_e('Spitzen-Tage', 'feuer-einsatzberichte'); ?></h3>
-                            <?php foreach (array_slice($peak_days, 0, 3) as $peak_day): ?>
-                                <p><span><?php echo esc_html((string) ($peak_day['date'] ?? '')); ?></span><strong><?php echo esc_html((string) ($peak_day['count'] ?? 0)); ?></strong></p>
-                            <?php endforeach; ?>
-                        </div>
                     </div>
                 </section>
                 <?php endif; ?>
@@ -869,19 +937,13 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
 <div class="wrap feu-einsatz-statistics feu-admin-page">
     <div class="feu-admin-page-header">
         <div class="feu-admin-page-heading">
-            <span class="feu-admin-page-eyebrow"><?php esc_html_e('Analyse & Visualisierung', 'feuer-einsatzberichte'); ?></span>
             <h1><?php echo esc_html(sprintf(__('Statistiken %s', 'feuer-einsatzberichte'), $jahr)); ?></h1>
-            <p><?php esc_html_e('Umschaltbare Diagrammtypen, Kalenderansicht, Aktivitätskarte und Mannschaft-Ranking in einer modernen Admin-Struktur.', 'feuer-einsatzberichte'); ?></p>
         </div>
         <div class="feu-admin-page-actions">
             <button type="button" class="button button-secondary" id="feu-einsatz-statistics-presentation-toggle">
                 <span class="ti ti-presentation"></span>
                 <?php esc_html_e('Präsentation', 'feuer-einsatzberichte'); ?>
             </button>
-            <a href="<?php echo esc_url(admin_url('admin.php?page=feu-einsatz-einstellungen')); ?>" class="button button-secondary">
-                <span class="ti ti-adjustments-horizontal"></span>
-                <?php esc_html_e('Einstellungen', 'feuer-einsatzberichte'); ?>
-            </a>
             <button type="button" class="button button-primary" id="feu-einsatz-export-statistics-pdf">
                 <span class="ti ti-file-download"></span>
                 <?php esc_html_e('PDF herunterladen', 'feuer-einsatzberichte'); ?>
@@ -917,6 +979,10 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
     <div class="feu-einsatz-stats-tabs" role="tablist" aria-label="<?php esc_attr_e('Statistikbereiche', 'feuer-einsatzberichte'); ?>">
         <button type="button" class="button feu-einsatz-stats-tab <?php echo 'overview' === $active_tab ? 'is-active' : ''; ?>" data-target="overview" id="feu-einsatz-stats-tab-overview" role="tab" aria-controls="feu-einsatz-stats-panel-overview" aria-selected="<?php echo 'overview' === $active_tab ? 'true' : 'false'; ?>"><?php esc_html_e('Übersicht', 'feuer-einsatzberichte'); ?></button>
         <button type="button" class="button feu-einsatz-stats-tab <?php echo 'categories' === $active_tab ? 'is-active' : ''; ?>" data-target="categories" id="feu-einsatz-stats-tab-categories" role="tab" aria-controls="feu-einsatz-stats-panel-categories" aria-selected="<?php echo 'categories' === $active_tab ? 'true' : 'false'; ?>"><?php esc_html_e('Einsätze nach Einsatzstichwort', 'feuer-einsatzberichte'); ?></button>
+        <button type="button" class="button feu-einsatz-stats-tab <?php echo 'social-report' === $active_tab ? 'is-active' : ''; ?>" data-target="social-report" id="feu-einsatz-stats-tab-social-report" role="tab" aria-controls="feu-einsatz-stats-panel-social-report" aria-selected="<?php echo 'social-report' === $active_tab ? 'true' : 'false'; ?>">
+            <span class="ti ti-brand-instagram" aria-hidden="true"></span>
+            <?php esc_html_e('Social-Media-Bericht', 'feuer-einsatzberichte'); ?>
+        </button>
         <button type="button" class="button feu-einsatz-stats-tab <?php echo 'calendar' === $active_tab ? 'is-active' : ''; ?>" data-target="calendar" id="feu-einsatz-stats-tab-calendar" role="tab" aria-controls="feu-einsatz-stats-panel-calendar" aria-selected="<?php echo 'calendar' === $active_tab ? 'true' : 'false'; ?>"><?php esc_html_e('Kalender', 'feuer-einsatzberichte'); ?></button>
         <button type="button" class="button feu-einsatz-stats-tab <?php echo 'activity-map' === $active_tab ? 'is-active' : ''; ?>" data-target="activity-map" id="feu-einsatz-stats-tab-activity-map" role="tab" aria-controls="feu-einsatz-stats-panel-activity-map" aria-selected="<?php echo 'activity-map' === $active_tab ? 'true' : 'false'; ?>"><?php esc_html_e('Aktivitätskarte', 'feuer-einsatzberichte'); ?></button>
         <button type="button" class="button feu-einsatz-stats-tab <?php echo 'participants' === $active_tab ? 'is-active' : ''; ?>" data-target="participants" id="feu-einsatz-stats-tab-participants" role="tab" aria-controls="feu-einsatz-stats-panel-participants" aria-selected="<?php echo 'participants' === $active_tab ? 'true' : 'false'; ?>">
@@ -968,6 +1034,7 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
         </div>
     </div>
 
+    <?php if ($busiest_month_total > 0) : ?>
     <section class="feu-einsatz-command-visual" aria-label="<?php esc_attr_e('Operativer Statistiküberblick', 'feuer-einsatzberichte'); ?>">
         <div class="feu-einsatz-command-radar" aria-hidden="true">
             <span class="feu-einsatz-command-radar-ring"></span>
@@ -976,8 +1043,7 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
             <strong data-feu-count-up="<?php echo esc_attr((string) (int) ($total['total_einsaetze'] ?? 0)); ?>"><?php echo esc_html((int) ($total['total_einsaetze'] ?? 0)); ?></strong>
         </div>
         <div class="feu-einsatz-command-main">
-            <span class="feu-einsatz-command-eyebrow"><?php esc_html_e('Live-Visualisierung', 'feuer-einsatzberichte'); ?></span>
-            <h2><?php esc_html_e('Statistiklage im Admin-Dashboard', 'feuer-einsatzberichte'); ?></h2>
+            <h2><?php esc_html_e('Schwerpunkte im gewählten Jahr', 'feuer-einsatzberichte'); ?></h2>
             <div class="feu-einsatz-command-metrics">
                 <span><strong><?php echo esc_html($busiest_month_label ?: '-'); ?></strong><?php esc_html_e('stärkster Monat', 'feuer-einsatzberichte'); ?></span>
                 <span><strong><?php echo esc_html($top_category_label); ?></strong><?php esc_html_e('Top-Einsatzstichwort', 'feuer-einsatzberichte'); ?></span>
@@ -993,6 +1059,9 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
             <?php endforeach; ?>
         </div>
     </section>
+    <?php else : ?>
+        <p class="feu-admin-empty-state"><?php esc_html_e('Für das gewählte Jahr liegen keine Einsätze vor.', 'feuer-einsatzberichte'); ?></p>
+    <?php endif; ?>
 
     <section class="feu-einsatz-admindek-visuals" aria-label="<?php esc_attr_e('Grafische Statistikübersicht', 'feuer-einsatzberichte'); ?>">
         <div class="feu-einsatz-admindek-card feu-einsatz-admindek-card--wide feu-einsatz-admindek-card--monthly">
@@ -1270,7 +1339,7 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
                     </table>
                 </div>
             </div>
-            <div class="feu-einsatz-day-popover" id="feu-einsatz-day-popover" hidden>
+            <div class="feu-einsatz-day-popover" id="feu-einsatz-day-popover" role="dialog" aria-labelledby="feu-einsatz-day-popover-title" hidden>
                 <div class="feu-einsatz-day-popover-card">
                     <div class="feu-einsatz-day-popover-head">
                         <strong id="feu-einsatz-day-popover-title"><?php esc_html_e('Einsätze am Tag', 'feuer-einsatzberichte'); ?></strong>
@@ -1278,6 +1347,86 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
                     </div>
                     <div id="feu-einsatz-day-popover-content"></div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="feu-einsatz-stats-panel <?php echo 'social-report' === $active_tab ? 'is-active' : ''; ?>" data-panel="social-report" id="feu-einsatz-stats-panel-social-report" role="tabpanel" aria-labelledby="feu-einsatz-stats-tab-social-report">
+        <div class="feu-einsatz-panel-card feu-einsatz-social-report-builder">
+            <div class="feu-einsatz-panel-header">
+                <div>
+                    <h2><?php esc_html_e('Social-Media-Bericht erstellen', 'feuer-einsatzberichte'); ?></h2>
+                    <p class="description"><?php esc_html_e('Wählen Sie einen Zeitraum. Der Bericht zeigt die Einsatzanzahl nach Einsatzstichwort und lässt sich als PNG-Bild speichern.', 'feuer-einsatzberichte'); ?></p>
+                </div>
+            </div>
+
+            <form method="get" action="" class="feu-einsatz-social-report-filter" id="feu-einsatz-social-report-filter">
+                <?php $statistics_page_slug = isset($_GET['page']) && is_scalar($_GET['page']) ? sanitize_key((string) wp_unslash($_GET['page'])) : 'feu-einsatz-statistiken'; ?>
+                <input type="hidden" name="page" value="<?php echo esc_attr($statistics_page_slug); ?>">
+                <input type="hidden" name="jahr" value="<?php echo esc_attr((string) $jahr); ?>">
+                <input type="hidden" name="feu_einsatz_stats_tab" value="social-report">
+                <label>
+                    <span><?php esc_html_e('Zeitraum', 'feuer-einsatzberichte'); ?></span>
+                    <select name="feu_einsatz_report_period" id="feu-einsatz-report-period">
+                        <?php foreach ($social_report_periods as $period_key => $period_label): ?>
+                            <option value="<?php echo esc_attr($period_key); ?>" <?php selected($social_report_period, $period_key); ?>><?php echo esc_html($period_label); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <div class="feu-einsatz-social-report-custom-fields" data-feu-social-report-custom-fields <?php echo 'custom' === $social_report_period ? '' : 'hidden'; ?>>
+                    <label>
+                        <span><?php esc_html_e('Von', 'feuer-einsatzberichte'); ?></span>
+                        <input type="date" name="feu_einsatz_report_date_from" value="<?php echo esc_attr($social_report_from_iso); ?>">
+                    </label>
+                    <label>
+                        <span><?php esc_html_e('Bis', 'feuer-einsatzberichte'); ?></span>
+                        <input type="date" name="feu_einsatz_report_date_to" value="<?php echo esc_attr($social_report_to_iso); ?>">
+                    </label>
+                </div>
+                <button type="submit" class="button button-primary">
+                    <span class="ti ti-refresh" aria-hidden="true"></span>
+                    <?php esc_html_e('Bericht anzeigen', 'feuer-einsatzberichte'); ?>
+                </button>
+            </form>
+
+            <div class="feu-einsatz-social-report-preview" id="feu-einsatz-social-report-preview">
+                <div class="feu-einsatz-social-report-preview-head">
+                    <div>
+                        <span class="feu-einsatz-social-report-eyebrow"><?php echo esc_html($social_report_periods[$social_report_period]); ?></span>
+                        <h3><?php esc_html_e('Einsatzbericht', 'feuer-einsatzberichte'); ?></h3>
+                        <p><?php echo esc_html($social_report_date_label); ?></p>
+                    </div>
+                    <div class="feu-einsatz-social-report-total">
+                        <strong><?php echo esc_html(number_format_i18n($social_report_total)); ?></strong>
+                        <span><?php echo esc_html(_n('Einsatz', 'Einsätze', $social_report_total, 'feuer-einsatzberichte')); ?></span>
+                    </div>
+                </div>
+                <div class="feu-einsatz-social-report-preview-list">
+                    <?php if (empty($social_report_categories)): ?>
+                        <p class="description"><?php esc_html_e('In diesem Zeitraum liegen keine veröffentlichten Einsatzberichte vor.', 'feuer-einsatzberichte'); ?></p>
+                    <?php else: ?>
+                        <?php foreach ($social_report_categories as $social_category): ?>
+                            <?php $social_percent = $social_report_total > 0 ? (int) round(($social_category['count'] / $social_report_total) * 100) : 0; ?>
+                            <div class="feu-einsatz-social-report-row" style="--feu-social-report-color: <?php echo esc_attr($social_category['color']); ?>; --feu-social-report-share: <?php echo esc_attr((string) $social_percent); ?>%;">
+                                <span class="feu-einsatz-social-report-dot" aria-hidden="true"></span>
+                                <strong><?php echo esc_html($social_category['name']); ?></strong>
+                                <span class="feu-einsatz-social-report-bar" aria-hidden="true"><i></i></span>
+                                <b><?php echo esc_html(number_format_i18n($social_category['count'])); ?></b>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+                <div class="feu-einsatz-social-report-preview-footer">
+                    <span><?php echo esc_html($statistics_organization_name); ?></span>
+                    <span><?php esc_html_e('Bericht für den angegebenen Zeitraum', 'feuer-einsatzberichte'); ?></span>
+                </div>
+            </div>
+            <div class="feu-einsatz-social-report-actions">
+                <button type="button" class="button button-primary" id="feu-einsatz-social-report-download">
+                    <span class="ti ti-photo-down" aria-hidden="true"></span>
+                    <?php esc_html_e('Als PNG-Bild speichern', 'feuer-einsatzberichte'); ?>
+                </button>
+                    <span class="description"><?php esc_html_e('Hochformat (1080 × 1920 Pixel) mit Zeitraum, Gesamtzahl und allen Einsatzstichworten.', 'feuer-einsatzberichte'); ?></span>
             </div>
         </div>
     </section>
@@ -1389,15 +1538,20 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
                                         $day_classes .= ' is-intense';
                                     }
                                     ?>
-                                    <div class="feu-einsatz-month-day <?php echo esc_attr($day_classes); ?>" <?php echo $style; ?> title="<?php echo esc_attr(sprintf(_n('%1$s: %2$d Einsatz', '%1$s: %2$d Einsätze', $count, 'feuer-einsatzberichte'), $day . '.' . $month_number . '.' . $jahr, $count)); ?>">
+                                    <?php
+                                    $day_label = sprintf(_n('%1$s: %2$d Einsatz', '%1$s: %2$d Einsätze', $count, 'feuer-einsatzberichte'), $day . '.' . $month_number . '.' . $jahr, $count);
+                                    $day_tag = $count > 0 ? 'button' : 'div';
+                                    ?>
+                                    <<?php echo $day_tag; ?> class="feu-einsatz-month-day <?php echo esc_attr($day_classes); ?>" <?php echo $style; ?> data-date="<?php echo esc_attr($date_str); ?>" <?php if ($count > 0) : ?>type="button" aria-expanded="false" aria-controls="feu-einsatz-day-popover" aria-haspopup="dialog" aria-label="<?php echo esc_attr($day_label); ?>"<?php endif; ?> title="<?php echo esc_attr($day_label); ?>">
                                         <span class="feu-einsatz-month-day-number"><?php echo esc_html($day); ?></span>
                                         <span class="feu-einsatz-month-day-count"><?php echo $count > 0 ? esc_html($count) : ''; ?></span>
-                                    </div>
+                                    </<?php echo $day_tag; ?>>
                                 <?php endfor; ?>
                             </div>
                         </div>
                     <?php endfor; ?>
                 </div>
+                <p class="description feu-calendar-legend"><?php esc_html_e('Die Zahl im Feld zeigt die Einsätze an diesem Tag. Dunklere Felder markieren Tage mit mehr Einsätzen. Wählen Sie einen belegten Tag, um seine Berichte zu öffnen.', 'feuer-einsatzberichte'); ?></p>
             </div>
         </div>
     </section>
@@ -1408,6 +1562,7 @@ if (!function_exists('feu_einsatz_render_statistics_presentation')) {
                 <div>
                     <h2><?php esc_html_e('Aktivitätskarte', 'feuer-einsatzberichte'); ?></h2>
                     <p class="description"><?php esc_html_e('Nahe beieinander liegende Einsätze werden zu Aktivitätszonen zusammengefasst. Größere Kreise bedeuten mehr Einsätze in diesem Bereich.', 'feuer-einsatzberichte'); ?></p>
+                    <p class="description" data-feu-map-coverage><?php echo esc_html(sprintf(__('Jahr %1$d · %2$d von %3$d Einsätzen mit gültigen Koordinaten · %4$d ohne gültige Koordinaten', 'feuer-einsatzberichte'), $jahr, $mapped_report_count, $total_calls, $unmapped_report_count)); ?></p>
                 </div>
                 <?php if (!empty($activity_map_points)) : ?>
                     <button type="button" class="button button-secondary" id="feu-einsatz-activity-map-fullscreen">
@@ -1592,6 +1747,16 @@ document.addEventListener('DOMContentLoaded', function() {
     var monthNames = <?php echo wp_json_encode($month_names); ?>;
     var monthlyTotals = <?php echo wp_json_encode(array_values($monthly_totals)); ?>;
     var selectedYear = <?php echo wp_json_encode($jahr); ?>;
+    var socialReportData = <?php echo wp_json_encode([
+        'organization' => $statistics_organization_name,
+        'logoUrl' => $statistics_logo_url,
+        'period' => $social_report_periods[$social_report_period],
+        'dateRange' => $social_report_date_label,
+        'dateFrom' => $social_report_from_iso,
+        'dateTo' => $social_report_to_iso,
+        'total' => $social_report_total,
+        'categories' => $social_report_categories,
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
     var activityMapPoints = <?php echo wp_json_encode($activity_map_points); ?>;
     var presentationStationFeature = <?php echo wp_json_encode(is_array($statistics_station_feature) ? $statistics_station_feature : null); ?>;
     var totalStats = <?php echo wp_json_encode($total); ?>;
@@ -1634,6 +1799,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var dayPopoverTitle = document.getElementById('feu-einsatz-day-popover-title');
     var dayPopoverContent = document.getElementById('feu-einsatz-day-popover-content');
     var dayPopoverClose = document.getElementById('feu-einsatz-day-popover-close');
+    var dayPopoverTrigger = null;
 
     if (dayPopover && dayPopover.parentNode !== document.body) {
         document.body.appendChild(dayPopover);
@@ -1669,26 +1835,19 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function getIsoDateFromCalendarCell(cell) {
-        var monthCard = cell ? cell.closest('.feu-einsatz-month-card') : null;
-        var dayNumberElement = cell ? cell.querySelector('.feu-einsatz-month-day-number') : null;
-        var monthNameElement = monthCard ? monthCard.querySelector('h4') : null;
-        var dayNumber = dayNumberElement ? parseInt(dayNumberElement.textContent || '0', 10) : 0;
-        var monthIndex = monthNameElement ? monthNames.indexOf((monthNameElement.textContent || '').trim()) : -1;
-
-        if (!dayNumber || monthIndex < 0) {
-            return '';
-        }
-
-        return String(selectedYear)
-            + '-'
-            + String(monthIndex + 1).padStart(2, '0')
-            + '-'
-            + String(dayNumber).padStart(2, '0');
+        return cell ? cell.getAttribute('data-date') || '' : '';
     }
 
-    function hideDayPopover() {
+    function hideDayPopover(returnFocus) {
         if (dayPopover) {
             dayPopover.hidden = true;
+        }
+        if (dayPopoverTrigger) {
+            dayPopoverTrigger.setAttribute('aria-expanded', 'false');
+            if (returnFocus === true) {
+                dayPopoverTrigger.focus();
+            }
+            dayPopoverTrigger = null;
         }
     }
 
@@ -1732,11 +1891,18 @@ document.addEventListener('DOMContentLoaded', function() {
             html = '<p class="description">Keine einzelnen Einsatzberichte für diesen Tag gefunden.</p>';
         }
 
+        hideDayPopover();
+        dayPopoverTrigger = targetCell;
+        targetCell.setAttribute('aria-expanded', 'true');
         dayPopoverContent.innerHTML = html;
         dayPopover.hidden = false;
         rect = targetCell.getBoundingClientRect();
-        dayPopover.style.top = String(window.scrollY + rect.bottom + 10) + 'px';
-        dayPopover.style.left = String(window.scrollX + rect.left) + 'px';
+        var popoverRect = dayPopover.getBoundingClientRect();
+        var left = Math.max(12, Math.min(rect.left, window.innerWidth - popoverRect.width - 12));
+        var top = Math.max(58, Math.min(rect.bottom + 10, window.innerHeight - popoverRect.height - 12));
+        dayPopover.style.top = String(top) + 'px';
+        dayPopover.style.left = String(left) + 'px';
+        dayPopoverClose.focus({ preventScroll: true });
     }
 
     function syncTabInputs(tabName) {
@@ -1746,6 +1912,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function setActiveTab(target) {
+        hideDayPopover();
         activeTab = target;
         syncTabInputs(target);
 
@@ -1905,7 +2072,18 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (dayPopover && dayPopoverClose) {
-        dayPopoverClose.addEventListener('click', hideDayPopover);
+        dayPopoverClose.addEventListener('click', function() {
+            hideDayPopover(true);
+        });
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && !dayPopover.hidden) {
+                event.preventDefault();
+                hideDayPopover(true);
+            }
+        });
+        window.addEventListener('resize', function() {
+            hideDayPopover();
+        });
 
         document.addEventListener('click', function(event) {
             if (!dayPopover || dayPopover.hidden) {
@@ -1918,9 +2096,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         document.querySelectorAll('.feu-einsatz-month-day.is-active').forEach(function(dayCell) {
-            dayCell.addEventListener('mouseenter', function() {
-                showDayPopover(dayCell);
-            });
             dayCell.addEventListener('click', function() {
                 showDayPopover(dayCell);
             });
@@ -3724,6 +3899,210 @@ document.addEventListener('DOMContentLoaded', function() {
             openParticipantDetails(button.getAttribute('data-participant-id'), button.getAttribute('data-participant-name'));
         });
     });
+
+    var socialReportPeriodSelect = document.getElementById('feu-einsatz-report-period');
+    var socialReportCustomFields = document.querySelector('[data-feu-social-report-custom-fields]');
+    if (socialReportPeriodSelect && socialReportCustomFields) {
+        socialReportPeriodSelect.addEventListener('change', function() {
+            socialReportCustomFields.hidden = socialReportPeriodSelect.value !== 'custom';
+        });
+    }
+
+    function socialReportRoundRect(ctx, x, y, width, height, radius, fill, stroke) {
+        var r = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + width - r, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+        ctx.lineTo(x + width, y + height - r);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+        ctx.lineTo(x + r, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        if (fill) {
+            ctx.fill();
+        }
+        if (stroke) {
+            ctx.stroke();
+        }
+    }
+
+    function fitSocialReportText(ctx, text, maxWidth) {
+        var value = String(text || '');
+        if (ctx.measureText(value).width <= maxWidth) {
+            return value;
+        }
+        while (value.length > 1 && ctx.measureText(value + '…').width > maxWidth) {
+            value = value.slice(0, -1);
+        }
+        return value + '…';
+    }
+
+    function drawSocialReport(canvas, logoImage) {
+        var width = 1080;
+        var height = 1920;
+        var ctx = canvas.getContext('2d');
+        var categories = Array.isArray(socialReportData.categories) ? socialReportData.categories : [];
+        var rowStart = 690;
+        var footerHeight = 112;
+        var rowsSpace = height - rowStart - footerHeight - 40;
+        var rowHeight = categories.length ? Math.max(30, Math.min(58, rowsSpace / categories.length)) : 58;
+        var maxCount = categories.reduce(function(max, item) { return Math.max(max, Number(item.count) || 0); }, 1);
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.fillStyle = '#f3f6f9';
+        ctx.fillRect(0, 0, width, height);
+
+        var headerGradient = ctx.createLinearGradient(0, 0, width, 600);
+        headerGradient.addColorStop(0, '#0b2941');
+        headerGradient.addColorStop(1, '#14577f');
+        ctx.fillStyle = headerGradient;
+        ctx.fillRect(0, 0, width, 590);
+        ctx.fillStyle = '#e43c4c';
+        ctx.fillRect(64, 64, 148, 12);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '700 30px Arial, sans-serif';
+        ctx.fillText(fitSocialReportText(ctx, socialReportData.organization || 'Freiwillige Feuerwehr', 750), 64, 145);
+
+        if (logoImage && logoImage.complete && logoImage.naturalWidth > 0) {
+            var logoSize = 116;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(width - 122, 116, logoSize / 2, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(width - 180, 58, logoSize, logoSize);
+            var scale = Math.min(logoSize / logoImage.naturalWidth, logoSize / logoImage.naturalHeight);
+            var logoWidth = logoImage.naturalWidth * scale;
+            var logoHeight = logoImage.naturalHeight * scale;
+            ctx.drawImage(logoImage, width - 122 - logoWidth / 2, 116 - logoHeight / 2, logoWidth, logoHeight);
+            ctx.restore();
+        }
+
+        ctx.fillStyle = '#c9d9e6';
+        ctx.font = '700 24px Arial, sans-serif';
+        ctx.letterSpacing = '3px';
+        ctx.fillText('EINSATZBERICHT', 64, 255);
+        ctx.letterSpacing = '0px';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 70px Arial, sans-serif';
+        ctx.fillText('Einsätze', 64, 345);
+        ctx.fillStyle = '#e6eef4';
+        ctx.font = '400 32px Arial, sans-serif';
+        ctx.fillText(fitSocialReportText(ctx, socialReportData.period || 'Berichtszeitraum', 900), 64, 402);
+        ctx.font = '600 27px Arial, sans-serif';
+        ctx.fillText(socialReportData.dateRange || '', 64, 450);
+
+        ctx.fillStyle = '#ffffff';
+        socialReportRoundRect(ctx, 64, 500, 952, 150, 24, true, false);
+        ctx.fillStyle = '#e43c4c';
+        socialReportRoundRect(ctx, 64, 500, 14, 150, 7, true, false);
+        ctx.fillStyle = '#14577f';
+        ctx.font = '700 90px Arial, sans-serif';
+        ctx.fillText(new Intl.NumberFormat('de-DE').format(Number(socialReportData.total) || 0), 108, 610);
+        ctx.fillStyle = '#526779';
+        ctx.font = '700 28px Arial, sans-serif';
+        ctx.fillText((Number(socialReportData.total) || 0) === 1 ? 'EINSATZ IN DIESEM ZEITRAUM' : 'EINSÄTZE IN DIESEM ZEITRAUM', 450, 590);
+
+        ctx.fillStyle = '#142c40';
+        ctx.font = '700 34px Arial, sans-serif';
+        ctx.fillText('Einsätze nach Stichwort', 64, 730);
+        ctx.fillStyle = '#647789';
+        ctx.font = '400 23px Arial, sans-serif';
+        ctx.fillText('Anzahl je Einsatzstichwort', 64, 770);
+
+        if (!categories.length) {
+            ctx.fillStyle = '#647789';
+            ctx.font = '400 28px Arial, sans-serif';
+            ctx.fillText('Keine Einsätze in diesem Zeitraum.', 64, rowStart + 58);
+        } else {
+            categories.forEach(function(category, index) {
+                var y = rowStart + (index * rowHeight);
+                var count = Number(category.count) || 0;
+                var nameFontSize = rowHeight < 39 ? 19 : 24;
+                ctx.fillStyle = '#ffffff';
+                socialReportRoundRect(ctx, 64, y, 952, rowHeight - 7, 11, true, false);
+                ctx.fillStyle = category.color || '#14577f';
+                socialReportRoundRect(ctx, 80, y + 9, 8, Math.max(14, rowHeight - 25), 4, true, false);
+                ctx.fillStyle = '#203647';
+                ctx.font = '600 ' + nameFontSize + 'px Arial, sans-serif';
+                ctx.fillText(fitSocialReportText(ctx, category.name, 450), 108, y + Math.min(rowHeight - 14, 32));
+                ctx.fillStyle = '#e8edf1';
+                socialReportRoundRect(ctx, 590, y + Math.max(10, (rowHeight - 16) / 2), 300, 13, 7, true, false);
+                ctx.fillStyle = category.color || '#14577f';
+                socialReportRoundRect(ctx, 590, y + Math.max(10, (rowHeight - 16) / 2), Math.max(count > 0 ? 8 : 0, (count / maxCount) * 300), 13, 7, true, false);
+                ctx.fillStyle = '#142c40';
+                ctx.font = '700 25px Arial, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(new Intl.NumberFormat('de-DE').format(count), 982, y + Math.min(rowHeight - 13, 32));
+                ctx.textAlign = 'left';
+            });
+        }
+
+        ctx.fillStyle = '#e43c4c';
+        ctx.fillRect(64, height - footerHeight, width - 128, 2);
+        ctx.fillStyle = '#526779';
+        ctx.font = '600 23px Arial, sans-serif';
+        ctx.fillText(fitSocialReportText(ctx, socialReportData.organization || 'Freiwillige Feuerwehr', 760), 64, height - 58);
+        ctx.textAlign = 'right';
+        ctx.font = '400 19px Arial, sans-serif';
+        ctx.fillText('BERICHT ' + (socialReportData.dateRange || ''), width - 64, height - 58);
+        ctx.textAlign = 'left';
+    }
+
+    var socialReportDownloadButton = document.getElementById('feu-einsatz-social-report-download');
+    if (socialReportDownloadButton) {
+        socialReportDownloadButton.addEventListener('click', function() {
+            var originalText = socialReportDownloadButton.textContent;
+            socialReportDownloadButton.disabled = true;
+            socialReportDownloadButton.textContent = 'Bild wird erstellt…';
+
+            var saveCanvas = function(logoImage) {
+                try {
+                    var canvas = document.createElement('canvas');
+                    drawSocialReport(canvas, logoImage);
+                    canvas.toBlob(function(blob) {
+                        if (!blob) {
+                            socialReportDownloadButton.disabled = false;
+                            socialReportDownloadButton.textContent = originalText;
+                            window.alert('Das Bild konnte nicht erstellt werden.');
+                            return;
+                        }
+                        var link = document.createElement('a');
+                        var imageUrl = URL.createObjectURL(blob);
+                        link.href = imageUrl;
+                        link.download = 'einsatzbericht-' + socialReportData.dateFrom + '-' + socialReportData.dateTo + '.png';
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        window.setTimeout(function() { URL.revokeObjectURL(imageUrl); }, 1000);
+                        socialReportDownloadButton.disabled = false;
+                        socialReportDownloadButton.textContent = originalText;
+                    }, 'image/png');
+                } catch (error) {
+                    socialReportDownloadButton.disabled = false;
+                    socialReportDownloadButton.textContent = originalText;
+                    window.alert('Das Bild konnte nicht erstellt werden.');
+                }
+            };
+
+            if (!socialReportData.logoUrl) {
+                saveCanvas(null);
+                return;
+            }
+            var logoImage = new Image();
+            logoImage.crossOrigin = 'anonymous';
+            logoImage.onload = function() { saveCanvas(logoImage); };
+            logoImage.onerror = function() { saveCanvas(null); };
+            logoImage.src = socialReportData.logoUrl;
+        });
+    }
 
     var exportButton = document.getElementById('feu-einsatz-export-statistics-pdf');
     if (exportButton) {
