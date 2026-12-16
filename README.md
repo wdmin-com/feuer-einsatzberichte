@@ -1,52 +1,85 @@
-# Feuer-Einsatzberichte
+# Feuer Einsatzberichte 3.5
 
-## License and usage rights
+Обновления: перед каждым обновлением плагина через WordPress (из списка плагинов или загрузкой ZIP с заменой) автоматически создаётся проверенная копия данных и копия текущего кода. Если копию создать не удалось, обновление останавливается с сообщением о причине. На странице «Sicherung» можно вернуться к сохранённой версии вместе с данными. Ручная замена файлов по FTP эту защиту не запускает.
 
-This plugin is proprietary software.
+Новый WordPress-плагин для вызовов, карт, связи с отдельным плагином Feuer-Mannschaft и проверяемых архивов.
 
-The source code may be visible in this repository, but public repository access does not grant any right to install, copy, modify, distribute, sublicense, host, or use the plugin.
+Текущая версия: 3.5.0-rc.2, релиз-кандидат первого стабильного выпуска 3.5.0. Реализованы редактор вызовов, категории, участники, «Kräfte vor Ort», карта со статичным изображением, расширенная статистика с CSV, фоновые задачи, согласованные резервные копии с полным восстановлением и откатом, перенос данных из старого плагина, внешние копии (FTP/FTPS, OneDrive, Google Drive), календари (Google Calendar, Outlook) и необязательный ИИ-коннектор. Проверено на WordPress 7.1.5, PHP 8.3 и MariaDB 10.11; подключение к реальным аккаунтам Microsoft и Google не испытывалось. Ограничения перечислены в `RELEASE-NOTES.md`.
 
-Use is permitted only for persons or organizations that have personally agreed usage rights with the developer, Walter Faerber. See [LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md).
+Минимальная среда: PHP 8.3, WordPress 7.1.5. Папка плагина `feuer-einsatzberichte`, главный файл `feuer-einsatzberichte.php`, как у исходного плагина 3.3.x: новый ZIP заменяет старый плагин на месте. Данные старого плагина переносятся импортом его архива (страница «Archive»).
 
-WordPress plugin for fire department incident reports with:
+Автор: Walter Färber · [wdmin.com](https://wdmin.com/)
 
-- internal report creation and editing
-- participant and organization management
-- map preview generation
-- galleries and comments
-- statistics, activity map and archives
-- self-hosted plugin updates via `wdmin.com`
+## Резервные копии и восстановление
 
-## Repository purpose
+Страница «Einsatzberichte → Sicherung». Копия создаётся одной согласованной транзакцией (InnoDB, `START TRANSACTION WITH CONSISTENT SNAPSHOT`): изменения, сделанные во время её создания, в неё не попадают и не теряются. В ZIP входят все данные вызовов (записи, метаданные, категории, участники, организации, фото с оригиналами, номера, настройки плагина без паролей и токенов) и `manifest.json` с SHA-256 каждого файла. После записи копия полностью перечитывается и проверяется. Копии хранятся в закрытом каталоге `FEUER_EINSATZ_PRIVATE_DIR/backups`; автоматическое расписание и число хранимых копий задаются в настройках (вкладка «Sicherung»).
 
-This repository stores the plugin source code.
-Production updates are served from:
+Восстановление всегда идёт через экран плана: по каждой таблице видно, сколько записей будет добавлено, заменено и удалено, какие вызовы изменились или удалены после копии, есть ли конфликты (другая схема, чужие записи с теми же ID). Применить можно только после подтверждения. Перед применением автоматически создаётся копия текущего состояния. Данные заменяются в одной транзакции и проверяются до фиксации; файлы сначала готовятся и проверяются, потом подменяются. Восстановление можно отменить кнопкой «Rückgängig»: записи, изменённые уже после восстановления, при этом сохраняются (их можно заменить принудительно). Идентификаторы и адреса записей сохраняются, поэтому старые ссылки продолжают работать.
 
-- `https://github.com/wdmin-com/feuer-einsatzberichte/releases/latest/download/update-manifest.json`
-- `https://github.com/wdmin-com/feuer-einsatzberichte/releases/download/v<version>/feuer-einsatzberichte-<version>.zip`
+## Автоматизация: расписание копий, «Einrichtung», «Hinweise»
 
-## Important folders
+**Расписание копий** (вкладка «Sicherung»): «alle N Tage / Wochen / Monate» с временем, днём недели или днём месяца. Пропущенный запуск (WP-Cron не срабатывал) выполняется при следующем запуске Cron. «Nur bei Änderungen»: если данные не менялись с последней автоматической копии, новый ZIP не создаётся. Перед запуском проверяется свободное место (не меньше двух размеров прошлой копии, минимум 20 МБ). Хранение: фиксированное число копий каждого вида или «gestaffelt» (по одной за последние N дней, недель и месяцев). Копии «Jahresabschluss» не удаляются автоматически. Раз в 30 дней «Probe-Wiederherstellung» читает новейшую копию целиком и строит план восстановления без изменений; при ошибке приходит письмо. Внешняя копия (FTP, OneDrive, Google Drive) отправляется после каждой копии, как и раньше.
 
-- `includes/` PHP logic and classes
-- `templates/` admin and frontend templates
-- `assets/` CSS and JavaScript
-- `docs/` technical documentation
-- `tools/` release and snapshot helpers
-- `Version/` local full-version snapshots
+**Проверка WP-Cron**: каждый запуск задач плагина оставляет отметку времени. Если её нет дольше 45 минут, проверка «Zeitgesteuerte Abläufe» показывает ошибку.
 
-## Release flow
+**«Einrichtung»** (пункт меню): 9 шагов: System (в том числе тестовое письмо и свободное место), Feuerwehr, Karten, Teilnehmer, Kategorien und Kräfte vor Ort, Öffentliche Seite, Sicherung, Optional, Abschluss. При первой активации из админки страница открывается один раз сама. Её можно открыть снова в любой момент («Einrichtung prüfen» на вкладке «Allgemein»). Шаг можно пропустить. Адреса и шорткоды существующих страниц не меняются. `wp feuer-einsatz doctor --user=ID` выводит те же проверки; при ошибке код выхода 1. Итог проверок также виден в «Werkzeuge → Website-Zustand».
 
-1. Bump plugin version.
-2. Update `update-manifest.json` and `release-notes.json`.
-3. Build the release ZIP.
-4. Publish the generated plugin ZIP, `update-manifest.json` and `release-notes.json` as assets of the matching GitHub release. The updater follows the latest GitHub release and verifies the package SHA-256 before installation.
-5. Create GitHub tag/release for source tracking.
+**«Hinweise»** (вверху «Übersicht», число в верхней панели): раз в сутки и при открытии обзора (не чаще раза в 15 минут) плагин ищет проблемы системы, незавершённую настройку, сбои копий, внешних копий и пробного восстановления, нехватку места, неполные опубликованные вызовы, давно не менявшиеся черновики, возможные дубли (тот же день, улица и время в пределах часа), фото без альтернативного текста, а в январе предлагает «Jahresabschluss». У каждой подсказки есть кнопка действия, «In 7 Tagen erinnern» и «Ausblenden». Скрытая подсказка возвращается, когда меняется её содержание. «Wochenübersicht» по почте настраивается на вкладке «Allgemein».
 
-The release ZIP is built with normalized `/` archive paths and neutral ZIP attributes so WordPress updates on Linux hosts do not depend on Windows-style archive metadata.
+## Удаление данных по запросу
 
-For a manually installed test candidate, run `pwsh -File tools/build-test-release.ps1 -Version 3.2.93-rc1` with the desired candidate version. The ZIP is written under `release/test/<version>/`; this build does not change the stable plugin source version, update manifest, release notes, or `release/latest/` channel. Test candidates must use a version above the currently installed stable release so WordPress recognizes the upload as an update.
+Меню «Einsatzberichte → Datenlöschung» (только администратор): найти участника, проверить план (что удалится, какие вызовы затронуты, что останется в статистике), указать дату запроса и удалить. Затем скачать PDF-подтверждение; имя и адрес получателя вводятся только для PDF и не сохраняются. Перед первым письмом заполните внизу страницы сайт, раздел, ссылку и отправителя. Профиль в Feuer-Mannschaft удаляется отдельно, повторно он не копируется. Подробности: `docs/PRIVACY_ERASURE_RU.md`.
 
-Further details:
+## Перенос данных из старого плагина
 
-- `docs/PLUGIN_FUNCTIONS_AND_FILES.md`
-- `docs/UPDATE_HOSTING_AND_GITHUB.md`
+Внизу страницы «Sicherung»: загрузите архив старого плагина «Einsatzberichte» (формат 1 или 2). Сначала показывается обзор (сколько вызовов, участников, фото, что уже перенесено, что в корзине), перенос начинается только после подтверждения. Перед переносом создаётся полная копия «vor Datenübernahme», ею перенос отменяется целиком. Повторный запуск ничего не дублирует. Публичное место у перенесённых вызовов скрыто до проверки в редакторе. Большие архивы удобнее переносить командой `wp feuer-einsatz backup legacy-import <файл> --user=ID`.
+
+## Публичные адреса (как у старого плагина)
+
+- `/einsaetze/` это обычная страница WordPress с шорткодом `[feu_einsatz_liste]`: обзор, фильтр `?jahr=ГГГГ`, листание `?feu_page=N`. Если страницы нет, создайте её со slug `einsaetze`.
+- Отчёты: `/einsaetze/{slug}/` или `/einsaetze/{stichwort}/{slug}/` (вид берётся из архива старого плагина, поле `_feuer_einsatz_url_prefix`); ключевые слова: `/einsaetze/{stichwort}/`, `/einsaetze/{stichwort}/page/N/`; старые ID: `?p=ID` (поле `_feuer_einsatz_legacy_id`).
+- Проверка на копии сайта после импорта: `URLS=old-urls.txt wp eval-file tests/integration/url-compat.php` (файл со старыми адресами, по одному в строке; файл тестов в ZIP не входит).
+
+## REST API для внешних программ (Telegram, Nextcloud)
+
+Закрытый API `/wp-json/feuer-einsatz/v1/`: Einsätze (чтение, создание, изменение, статус, участники), Mannschaft, категории, организации, статистика и лента изменений для синхронизации. Вход — API-ключ из 16 знаков, который генерирует плагин («Einstellungen → API-Zugang», показывается один раз, хранится только хеш, отзыв и новая генерация там же), заголовок `X-Feuer-Einsatz-Key`; запасной вариант — пароль приложения WordPress. Ключ «Lesen» или «Lesen und schreiben»; публикует только человек. Все записи идут через те же сервисы, что и редактор. Документация (только на немецком): `docs/API_V1_DE.md`, та же в админке «Einstellungen → API-Zugang → Dokumentation» (копия `assets/api/API_V1_DE.md`, тест `tests/api-docs.php` следит, чтобы они совпадали). Все примеры проверяются скриптом `tests/integration/api-docs-examples.php`.
+
+## Внешние копии и календари
+
+Настройки → вкладка «Integration», раздел «Externe Kopien und Kalender».
+
+- FTP/FTPS: сервер, пользователь, пароль (хранится зашифрованно), каталог, явный TLS. Загрузка идёт во временный файл `.part`, после проверки размера переименовывается; прерванная загрузка продолжается.
+- OneDrive: подключение через Microsoft; файлы пишутся только в папку приложения (`Files.ReadWrite.AppFolder`). Большие файлы загружаются частями с продолжением после обрыва.
+- Google Drive: использует подключение Google Drive с той же вкладки (доступ `drive.file`, только свои файлы), папки `sicherungen` и `einsaetze` внутри «Feuer Einsatzberichte». Включается галочкой «Kopien nach Google Drive übertragen»; загрузка частями с продолжением после обрыва.
+- Копируются новые резервные копии (на внешнем месте хранится заданное число последних) и для каждого опубликованного вызова текстовый файл `<номер>-<месяц>-<год>.txt` и изображение карты. Файлы перезаписываются только при изменении вызова.
+- Google Calendar и Outlook: для каждого опубликованного вызова одна запись. Запись меняется только при изменении заголовка, времени, места или описания; при снятии с публикации или удалении вызова удаляется. Место — только публичное описание (по выбору: точный адрес или без места).
+
+Для подключений в `wp-config.php` нужны:
+
+```php
+define( 'FEUER_EINSATZ_CREDENTIAL_KEY', '...' );          // base64 из 32 случайных байт: openssl rand -base64 32
+define( 'FEUER_EINSATZ_MICROSOFT_CLIENT_ID', '...' );     // OneDrive и Outlook (регистрация приложения в Microsoft Entra)
+define( 'FEUER_EINSATZ_MICROSOFT_CLIENT_SECRET', '...' );
+define( 'FEUER_EINSATZ_GOOGLE_CLIENT_ID', '...' );        // Google Drive и Google Calendar
+define( 'FEUER_EINSATZ_GOOGLE_CLIENT_SECRET', '...' );
+```
+
+Адрес возврата для регистрации приложения показывается рядом с кнопкой подключения.
+
+## WP-CLI: резервные копии
+
+`wp feuer-einsatz backup create|list|verify|plan|restore|rollback|history|versions|version-rollback|legacy-import --user=ID`. Опасные команды требуют `--yes`; `legacy-import --dry-run` только показывает обзор.
+
+## Закрытое хранилище и FTP-архивы
+
+До активации создайте каталог за пределами WordPress, публичного корня сайта и `wp-content/uploads`, доступный PHP для чтения и записи. В `wp-config.php` задайте `define( 'FEUER_EINSATZ_PRIVATE_DIR', '/home/USER/feuer-einsatz-private' );`, подставив абсолютный путь вашего сервера. Плагин создаёт внутри него каталог `archives`. Загружайте ZIP по FTP именно туда; после открытия страницы «Einsatzberichte → Archive» завершённый файл появится в списке. Распознаются имена из латинских букв, цифр, точки, дефиса и подчёркивания с расширением `.zip`; имя не должно содержать `..`.
+
+Новый ZIP сначала получает статус «найден». Кнопка «Archiv prüfen» проверяет структуру архивов старого формата, содержимое секций и ZIP-элементов; для нового формата 3 она потоково сверяет SHA-256 частей и медиа. Результат включает SHA-256 всего ZIP или полную причину ошибки. Появление файла и проверка не запускают восстановление. На экране задач можно поставить в очередь экспорт формата 3. Записи и медиа подготавливаются порциями; завершение ZIP пока не ограничено одной порцией. Этот экспорт формата 3 служит для переноса и не является согласованной копией; для резервирования используйте страницу «Sicherung».
+
+## WP-CLI
+
+Из каталога WordPress доступны `wp feuer-einsatz archives --user=ID`, `wp feuer-einsatz jobs --user=ID`, `wp feuer-einsatz status UUID --user=ID` и `wp feuer-einsatz run --user=ID`. Укажите ID администратора с правом `manage_options`. Первая команда обновляет каталог и показывает последние 100 архивов, вторая показывает последние 50 задач, третья показывает состояние задачи по UUID, четвёртая выполняет одну доступную порцию общей очереди. При ошибке команда выводит её полный текст и завершает работу с ненулевым кодом. Восстановление выполняется командами `wp feuer-einsatz backup …` (см. выше).
+
+`wp feuer-einsatz export --user=ID` ставит экспорт в ту же очередь и выводит UUID для команды `status`. Обработка зависит от работающего Cron или повторного вызова `run`; ограничения на упаковку большого ZIP, указанные выше, применяются и здесь.
+
+`wp feuer-einsatz verify UUID --user=ID` проверяет зарегистрированный архив через общий сервис и сохраняет результат в каталоге. Проверка большого ZIP пока выполняется одним процессом.

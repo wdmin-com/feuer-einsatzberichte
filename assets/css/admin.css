@@ -1,0 +1,2100 @@
+/* Feuer Einsatzberichte · Walter Färber · https://wdmin.com/ */
+.feuer-einsatz-feature-toggle {
+	margin: 16px 0 24px;
+	padding: 16px 20px;
+	background: #fff;
+	border: 1px solid var(--fe-border, #dcdcde);
+	border-radius: var(--fe-radius, 8px);
+}
+
+.feuer-einsatz-photo-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 12px;
+	max-width: 1000px;
+}
+
+.feuer-einsatz-photo-grid img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+}
+
+.feuer-einsatz-org-choice {
+	display: inline-flex;
+	margin: 0 8px 8px 0;
+	cursor: pointer;
+}
+
+.feuer-einsatz-org-choice > input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	clip-path: inset(50%);
+	border: 0;
+}
+
+.feuer-einsatz-org-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 34px;
+	padding: 5px 12px;
+	color: #1d2327;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-left: 4px solid var(--feuer-einsatz-org-color, #0a4b78);
+	border-radius: 18px;
+	transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.feuer-einsatz-org-swatch {
+	width: 10px;
+	height: 10px;
+	background: var(--feuer-einsatz-org-color, #0a4b78);
+	border-radius: 50%;
+}
+
+.feuer-einsatz-org-choice > input:checked + .feuer-einsatz-org-chip {
+	background: #eef5fb;
+	border-color: var(--feuer-einsatz-org-color, #0a4b78);
+}
+
+.feuer-einsatz-org-choice > input:focus-visible + .feuer-einsatz-org-chip {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.feuer-einsatz-org-choice.is-archived {
+	cursor: default;
+	opacity: .7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.feuer-einsatz-org-chip {
+		transition: none;
+	}
+}
+
+.feuer-einsatz-inline-form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0 24px;
+}
+
+.feuer-einsatz-inline-action {
+	display: inline-block;
+	margin: 0 8px 4px 0;
+}
+
+.feuer-einsatz-actions .button-link {
+	margin-right: 8px;
+}
+
+.feuer-einsatz-small {
+	font-size: 11px;
+	word-break: break-all;
+}
+
+.feuer-einsatz-plan .num {
+	text-align: right;
+	width: 110px;
+}
+
+.feuer-einsatz-tab-panel {
+	margin-top: 16px;
+}
+
+.feuer-einsatz-embedded {
+	margin: 0 0 32px;
+	padding-top: 8px;
+	border-top: 1px solid #dcdcde;
+}
+
+.feuer-einsatz-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 1px 10px 1px 8px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 20px;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+
+.feuer-einsatz-status::before {
+	content: "";
+	flex: none;
+	width: 6px;
+	height: 6px;
+	background: currentColor;
+	border-radius: 50%;
+}
+
+.feuer-einsatz-status.is-ok {
+	color: #00450c;
+	background: #edfaef;
+}
+
+.feuer-einsatz-status.is-warning {
+	color: #614200;
+	background: #fcf9e8;
+}
+
+.feuer-einsatz-status.is-error {
+	color: #8a2424;
+	background: #fcf0f1;
+}
+
+.feuer-einsatz-status.is-off {
+	color: #50575e;
+	background: #f0f0f1;
+}
+
+.feuer-einsatz-status.is-off::before {
+	background: #a7aaad;
+}
+
+.feuer-einsatz-muted {
+	color: #646970;
+}
+
+/* Layout shared by Übersicht and Statistik */
+.feuer-einsatz-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+	gap: 16px 24px;
+	align-items: start;
+	margin-top: 16px;
+}
+
+.feuer-einsatz-section {
+	margin: 24px 0 0;
+	padding: 20px 24px 24px;
+	background: #fff;
+	border: 1px solid var(--fe-border, #dcdcde);
+	border-radius: var(--fe-radius, 8px);
+}
+
+.feuer-einsatz-grid > .feuer-einsatz-section {
+	margin-top: 0;
+}
+
+.feuer-einsatz-section > h2 {
+	margin: 0 0 16px;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.feuer-einsatz-section .description {
+	margin-top: 12px;
+}
+
+.feuer-einsatz-period {
+	margin: 4px 0 0;
+	font-size: 14px;
+	color: #50575e;
+}
+
+.feuer-einsatz-empty {
+	margin-top: 16px;
+	padding: 32px 24px;
+	background: #fff;
+	border: 1px dashed #c3c4c7;
+	border-radius: var(--fe-radius, 8px);
+	text-align: center;
+}
+
+/* Key figures */
+.feuer-einsatz-kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 16px;
+	margin-top: 16px;
+}
+
+.feuer-einsatz-kpis.is-compact {
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	margin: 0 0 16px;
+}
+
+.feuer-einsatz-kpi {
+	padding: 16px 20px;
+	background: #fff;
+	border: 1px solid var(--fe-border, #dcdcde);
+	border-radius: var(--fe-radius, 8px);
+}
+
+.feuer-einsatz-kpis.is-compact .feuer-einsatz-kpi {
+	padding: 0;
+	border: 0;
+}
+
+.feuer-einsatz-kpi p {
+	margin: 0;
+}
+
+.feuer-einsatz-kpi-label {
+	color: #50575e;
+}
+
+.feuer-einsatz-kpi-value {
+	font-size: 28px;
+	line-height: 1.3;
+	font-weight: 600;
+	color: #1d2327;
+	font-variant-numeric: tabular-nums;
+}
+
+.feuer-einsatz-kpi-compare {
+	font-variant-numeric: tabular-nums;
+}
+
+.feuer-einsatz-kpi-compare span,
+.feuer-einsatz-kpi-note {
+	color: #646970;
+}
+
+.feuer-einsatz-kpi-note {
+	margin-top: 4px !important;
+	font-size: 12px;
+}
+
+/* Column chart */
+.feuer-einsatz-chart {
+	margin: 0;
+}
+
+.feuer-einsatz-legend {
+	display: flex;
+	gap: 16px;
+	margin-bottom: 8px;
+	color: #50575e;
+}
+
+.feuer-einsatz-swatch {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-right: 6px;
+	border-radius: 2px;
+	background: #2271b1;
+	vertical-align: -1px;
+}
+
+.feuer-einsatz-swatch.is-previous {
+	background: #72aee6;
+}
+
+.feuer-einsatz-columns {
+	display: grid;
+	grid-template-columns: repeat(var(--fe-columns), minmax(0, 1fr));
+	gap: 4px;
+	align-items: end;
+	border-bottom: 1px solid #c3c4c7;
+}
+
+.feuer-einsatz-column {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	min-width: 0;
+}
+
+.feuer-einsatz-column-value {
+	min-height: 18px;
+	font-size: 12px;
+	text-align: center;
+	color: #1d2327;
+	font-variant-numeric: tabular-nums;
+}
+
+.feuer-einsatz-column-plot {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	gap: 2px;
+	height: 140px;
+}
+
+.feuer-einsatz-column-bar {
+	flex: 0 1 18px;
+	min-width: 4px;
+	background: #2271b1;
+	border-radius: 4px 4px 0 0;
+}
+
+.feuer-einsatz-column-bar.is-previous {
+	background: #72aee6;
+}
+
+.feuer-einsatz-column:hover .feuer-einsatz-column-bar {
+	filter: brightness(.88);
+}
+
+.feuer-einsatz-column-label {
+	position: relative;
+	top: 4px;
+	padding-bottom: 4px;
+	overflow: hidden;
+	font-size: 12px;
+	text-align: center;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: #50575e;
+}
+
+.feuer-einsatz-chart-table,
+.feuer-einsatz-more {
+	margin-top: 12px;
+}
+
+.feuer-einsatz-chart-table summary,
+.feuer-einsatz-more summary,
+.feuer-einsatz-help summary,
+.feuer-einsatz-advanced summary,
+.feuer-einsatz-custom-range summary {
+	cursor: pointer;
+	color: #2271b1;
+}
+
+.feuer-einsatz-chart-table table,
+.feuer-einsatz-more table {
+	margin-top: 8px;
+}
+
+/* Bar list */
+.feuer-einsatz-bars {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.feuer-einsatz-bars th,
+.feuer-einsatz-bars td {
+	padding: 4px 0;
+	vertical-align: middle;
+	font-weight: 400;
+	text-align: left;
+}
+
+.feuer-einsatz-bars th {
+	width: 34%;
+	padding-right: 12px;
+	overflow-wrap: anywhere;
+}
+
+.feuer-einsatz-bar-cell {
+	width: 46%;
+}
+
+.feuer-einsatz-bar {
+	display: block;
+	height: 12px;
+	background: #2271b1;
+	border-radius: 0 4px 4px 0;
+}
+
+.feuer-einsatz-bars .num,
+.feuer-einsatz-people .num,
+.feuer-einsatz-chart-table .num {
+	padding-left: 12px;
+	text-align: right;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Filters */
+.feuer-einsatz-filterbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 16px 0 8px;
+}
+
+.feuer-einsatz-filterbar label {
+	margin-left: 8px;
+}
+
+.feuer-einsatz-filterbar label:first-of-type {
+	margin-left: 0;
+}
+
+.feuer-einsatz-custom-range .feuer-einsatz-filterbar {
+	margin-top: 8px;
+}
+
+/* Lists of checks and counters */
+.feuer-einsatz-checklist {
+	margin: 0;
+}
+
+.feuer-einsatz-checklist li {
+	margin-bottom: 8px;
+}
+
+.feuer-einsatz-problems {
+	border-left: 4px solid #d63638;
+}
+
+.feuer-einsatz-counters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	margin: 0 0 12px;
+}
+
+.feuer-einsatz-counters strong {
+	font-size: 20px;
+	font-variant-numeric: tabular-nums;
+}
+
+.feuer-einsatz-system-ok {
+	margin-top: 24px;
+}
+
+.feuer-einsatz-footnote {
+	max-width: 960px;
+	margin-top: 24px;
+}
+
+/* Settings */
+.feuer-einsatz-status-table {
+	max-width: 960px;
+}
+
+.feuer-einsatz-status-table th {
+	width: 260px;
+	font-weight: 600;
+}
+
+.feuer-einsatz-help,
+.feuer-einsatz-advanced {
+	margin: 8px 0 16px;
+}
+
+.feuer-einsatz-help > p,
+.feuer-einsatz-help > ol,
+.feuer-einsatz-help > ul {
+	max-width: 720px;
+}
+
+.feuer-einsatz-actions-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 16px 0 8px;
+}
+
+.feuer-einsatz-copy {
+	user-select: all;
+	overflow-wrap: anywhere;
+}
+
+.feuer-einsatz-answer {
+	white-space: pre-wrap;
+}
+
+@media screen and (max-width: 782px) {
+	.feuer-einsatz-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.feuer-einsatz-column-plot {
+		height: 100px;
+	}
+
+	.feuer-einsatz-column-value {
+		font-size: 10px;
+	}
+
+	.feuer-einsatz-status-table th {
+		width: auto;
+	}
+
+	.feuer-einsatz-hide-narrow {
+		display: none;
+	}
+}
+
+/* Einrichtung: progress and step list */
+.fe-progress {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	margin: 0 0 16px;
+}
+
+.fe-progress__label {
+	margin: 0;
+}
+
+.fe-progress__track {
+	flex: 0 1 320px;
+	height: 6px;
+	overflow: hidden;
+	background: #dcdcde;
+	border-radius: 999px;
+}
+
+.fe-progress__bar {
+	display: block;
+	height: 100%;
+	background: #00a32a;
+	border-radius: inherit;
+}
+
+.feuer-einsatz-steps {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.feuer-einsatz-steps li {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 0;
+	padding: 12px 14px;
+	background: #fff;
+	border: 1px solid var(--fe-border, #dcdcde);
+	border-radius: var(--fe-radius, 8px);
+	transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.feuer-einsatz-steps li:hover {
+	border-color: #a7aaad;
+}
+
+.feuer-einsatz-steps li.is-current {
+	border-color: var(--fe-accent, #2271b1);
+	box-shadow: 0 0 0 1px var(--fe-accent, #2271b1);
+}
+
+.feuer-einsatz-steps a {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: #1e1e1e;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+/* The whole card is the link target. */
+.feuer-einsatz-steps a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.feuer-einsatz-steps a:focus {
+	box-shadow: none;
+	outline: none;
+}
+
+.feuer-einsatz-steps a:focus-visible::after {
+	outline: 2px solid var(--fe-accent, #2271b1);
+	outline-offset: 2px;
+}
+
+.feuer-einsatz-steps li.is-current a {
+	font-weight: 600;
+}
+
+.feuer-einsatz-steps .feuer-einsatz-status {
+	margin-left: 34px;
+}
+
+.feuer-einsatz-step-number {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #50575e;
+	background: #f0f0f1;
+	border-radius: 50%;
+	font-variant-numeric: tabular-nums;
+}
+
+.feuer-einsatz-steps li.is-state-ok .feuer-einsatz-step-number {
+	color: #fff;
+	background: #00a32a;
+}
+
+.feuer-einsatz-steps li.is-state-warning .feuer-einsatz-step-number {
+	color: #614200;
+	background: #f0c33c;
+}
+
+.feuer-einsatz-steps li.is-state-error .feuer-einsatz-step-number {
+	color: #fff;
+	background: #d63638;
+}
+
+.feuer-einsatz-steps li.is-current .feuer-einsatz-step-number {
+	color: #fff;
+	background: var(--fe-accent, #2271b1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.feuer-einsatz-steps li {
+		transition: none;
+	}
+}
+
+/* Hinweise on the overview */
+.feuer-einsatz-hint-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+}
+
+.feuer-einsatz-hint {
+	margin: 0;
+	padding: 12px 16px 12px 18px;
+	background: #fff;
+	border: 1px solid var(--fe-border, #dcdcde);
+	border-left: 4px solid #a7aaad;
+	border-radius: 6px;
+}
+
+.feuer-einsatz-hint-error {
+	border-left-color: #d63638;
+}
+
+.feuer-einsatz-hint-warning {
+	border-left-color: #dba617;
+}
+
+.feuer-einsatz-hint-info {
+	border-left-color: #72aee6;
+}
+
+.feuer-einsatz-hint p {
+	margin: 4px 0;
+}
+
+.feuer-einsatz-hint p:first-child strong {
+	margin-right: 6px;
+	font-size: 14px;
+}
+
+.feuer-einsatz-hint-details {
+	margin: 6px 0 6px 18px;
+	list-style: disc;
+}
+
+.feuer-einsatz-hint {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 12px;
+}
+
+.feuer-einsatz-hint > * {
+	flex: 1 0 100%;
+}
+
+.feuer-einsatz-hint > .feuer-einsatz-hint-actions,
+.feuer-einsatz-hint > .feuer-einsatz-inline-action {
+	flex: none;
+}
+
+.feuer-einsatz-hint-actions:empty {
+	display: none;
+}
+
+.feuer-einsatz-hint-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	margin-top: 10px !important;
+}
+
+.feuer-einsatz-hint-actions .feuer-einsatz-inline-action {
+	margin: 0;
+}
+
+.feuer-einsatz-hint-actions .button-link {
+	margin-left: 0;
+	color: #50575e;
+}
+
+/* ==========================================================================
+   Frame of all plugin screens (body.feuer-einsatz-admin, see Admin_Ui)
+   Follows the WordPress 7 screens: white page header with underline tabs,
+   8px cards, colour from the admin colour scheme.
+   ========================================================================== */
+.feuer-einsatz-admin {
+	--fe-accent: var(--wp-admin-theme-color, #2271b1);
+	--fe-border: #dcdcde;
+	--fe-divider: #f0f0f1;
+	--fe-radius: 8px;
+	--fe-muted: #646970;
+	--fe-flame: #d63638;
+}
+
+/* Page header ------------------------------------------------------------ */
+.fe-page-header {
+	margin: -10px -20px 24px -22px;
+	padding: 20px 20px 20px 22px;
+	background: #fff;
+	border-bottom: 1px solid var(--fe-border);
+}
+
+.fe-page-header.has-tabs {
+	padding-bottom: 0;
+}
+
+.fe-page-header__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px 24px;
+}
+
+.fe-page-header__titles {
+	min-width: 0;
+}
+
+.fe-page-header__brand {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 4px;
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: .02em;
+	color: var(--fe-muted);
+}
+
+.fe-page-header__brand svg {
+	flex: none;
+	color: var(--fe-flame);
+}
+
+.wrap .fe-page-header h1 {
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: #1e1e1e;
+}
+
+.fe-page-header__lead {
+	max-width: 760px;
+	margin: 6px 0 0;
+	font-size: 14px;
+	color: var(--fe-muted);
+}
+
+.fe-page-header__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* Section tabs inside the header */
+.fe-tabs {
+	display: flex;
+	gap: 4px;
+	margin: 16px 0 0 -12px;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+.fe-tab {
+	flex: none;
+	padding: 12px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	color: #3c434a;
+	text-decoration: none;
+	border-radius: 4px 4px 0 0;
+	box-shadow: inset 0 -3px 0 transparent;
+	transition: color 120ms ease, box-shadow 120ms ease;
+}
+
+.fe-tab:hover {
+	color: var(--fe-accent);
+}
+
+.fe-tab:focus {
+	box-shadow: inset 0 -3px 0 transparent;
+	outline: none;
+}
+
+.fe-tab:focus-visible {
+	outline: 2px solid var(--fe-accent);
+	outline-offset: -2px;
+}
+
+.fe-tab.is-active {
+	font-weight: 600;
+	color: #1e1e1e;
+	box-shadow: inset 0 -3px 0 var(--fe-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fe-tab {
+		transition: none;
+	}
+}
+
+.feuer-einsatz-tab-panel {
+	margin-top: 0;
+}
+
+/* No double gap between the header and the first block. */
+.wp-header-end + .feuer-einsatz-section,
+.wp-header-end + .feuer-einsatz-grid,
+.feuer-einsatz-tab-panel > .feuer-einsatz-section:first-child,
+.feuer-einsatz-tab-panel > :first-child > .feuer-einsatz-section:first-child {
+	margin-top: 0;
+}
+
+.feuer-einsatz-section > :last-child {
+	margin-bottom: 0;
+}
+
+/* Headings and text between cards --------------------------------------- */
+.feuer-einsatz-admin .wrap h2:where(:not(.feuer-einsatz-section > h2, .hndle)) {
+	margin: 32px 0 8px;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: #1e1e1e;
+}
+
+.feuer-einsatz-admin .wrap .fe-page-header + h2,
+.feuer-einsatz-admin .wrap .wp-header-end + h2,
+.feuer-einsatz-admin .feuer-einsatz-tab-panel > h2:first-child,
+.feuer-einsatz-admin .feuer-einsatz-tab-panel > form:first-child > h2:first-of-type {
+	margin-top: 0;
+}
+
+.feuer-einsatz-admin .wrap h3 {
+	margin: 24px 0 8px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* Settings tables become cards ------------------------------------------- */
+.feuer-einsatz-admin .wrap .form-table {
+	margin: 8px 0 24px;
+	background: #fff;
+	border: 1px solid var(--fe-border);
+	border-radius: var(--fe-radius);
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.feuer-einsatz-admin .wrap .form-table th {
+	width: 220px;
+	padding: 20px 16px 20px 24px;
+	font-weight: 600;
+}
+
+.feuer-einsatz-admin .wrap .form-table td {
+	padding: 16px 24px 16px 8px;
+}
+
+.feuer-einsatz-admin .wrap .form-table tr + tr > th,
+.feuer-einsatz-admin .wrap .form-table tr + tr > td {
+	border-top: 1px solid var(--fe-divider);
+}
+
+.feuer-einsatz-admin .wrap .form-table td p.description {
+	margin-top: 6px;
+}
+
+/* Inside a card the table is plain rows. */
+.feuer-einsatz-admin .feuer-einsatz-section .form-table {
+	margin: 0;
+	background: none;
+	border: 0;
+	border-radius: 0;
+}
+
+.feuer-einsatz-admin .feuer-einsatz-section .form-table th {
+	padding-left: 0;
+}
+
+.feuer-einsatz-admin .feuer-einsatz-section .form-table td {
+	padding-right: 0;
+}
+
+.feuer-einsatz-admin .wrap p.submit {
+	margin-top: 8px;
+	padding-top: 0;
+}
+
+/* List tables ------------------------------------------------------------ */
+.feuer-einsatz-admin .wrap .widefat {
+	overflow: hidden;
+	border: 1px solid var(--fe-border);
+	border-radius: var(--fe-radius);
+	border-collapse: separate;
+	border-spacing: 0;
+	box-shadow: none;
+}
+
+.feuer-einsatz-admin .wrap .widefat thead th,
+.feuer-einsatz-admin .wrap .widefat thead td {
+	padding: 10px 12px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #50575e;
+	background: #f6f7f7;
+	border-bottom: 1px solid var(--fe-border);
+}
+
+.feuer-einsatz-admin .wrap .widefat tbody th,
+.feuer-einsatz-admin .wrap .widefat tbody td {
+	padding: 12px;
+	vertical-align: middle;
+}
+
+.feuer-einsatz-admin .wrap .widefat tbody tr + tr > * {
+	border-top: 1px solid var(--fe-divider);
+}
+
+.feuer-einsatz-admin .wrap .striped > tbody > :nth-child(odd) {
+	background: #fff;
+}
+
+.feuer-einsatz-admin .wrap .widefat tbody tr:hover {
+	background: #f9f9f9;
+}
+
+.feuer-einsatz-admin .wrap .widefat .button {
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 13px;
+	line-height: 30px;
+}
+
+.feuer-einsatz-section .widefat {
+	margin-top: 4px;
+}
+
+/* Inputs WordPress leaves unstyled (no type attribute) and file pickers ----- */
+.feuer-einsatz-admin input:not([type]) {
+	min-height: 40px;
+	padding: 0 12px;
+	font-size: 14px;
+	color: #1e1e1e;
+	background-color: #fff;
+	border: 1px solid #949494;
+	border-radius: 2px;
+	box-shadow: 0 0 0 transparent;
+}
+
+.feuer-einsatz-admin input:not([type]):focus {
+	border-color: var(--fe-accent);
+	box-shadow: 0 0 0 1px var(--fe-accent);
+	outline: 2px solid transparent;
+}
+
+.feuer-einsatz-admin input[type="file"] {
+	font-size: 13px;
+	color: var(--fe-muted);
+}
+
+.feuer-einsatz-admin input[type="file"]::file-selector-button {
+	min-height: 32px;
+	margin-right: 10px;
+	padding: 0 12px;
+	font: inherit;
+	font-weight: 500;
+	color: var(--fe-accent);
+	background: #fff;
+	border: 1px solid var(--fe-accent);
+	border-radius: 2px;
+	cursor: pointer;
+}
+
+/* Small actions inside hints and cards */
+.feuer-einsatz-hint .button,
+.feuer-einsatz-section .feuer-einsatz-inline-action .button {
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 13px;
+	line-height: 30px;
+}
+
+/* Numbers on the overview */
+.feuer-einsatz-counters a {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	text-decoration: none;
+}
+
+.feuer-einsatz-counters strong {
+	font-size: 24px;
+	font-weight: 600;
+}
+
+/* Narrow screens: header follows the smaller admin gutters */
+@media screen and (max-width: 782px) {
+	.fe-page-header {
+		margin: -10px -12px 16px -10px;
+		padding: 16px 12px 16px 10px;
+	}
+
+	.fe-tabs {
+		margin-left: -6px;
+	}
+
+	.fe-tab {
+		padding: 12px 8px;
+	}
+
+	.feuer-einsatz-admin .wrap .form-table th {
+		width: auto;
+		padding: 16px 16px 0;
+	}
+
+	.feuer-einsatz-admin .wrap .form-table td {
+		padding: 8px 16px 16px;
+	}
+
+	.feuer-einsatz-admin .wrap .form-table tr + tr > td {
+		border-top: 0;
+	}
+
+	.feuer-einsatz-section {
+		padding: 16px;
+	}
+
+	/* Status rows stack instead of being cut off. */
+	.feuer-einsatz-admin .wrap .feuer-einsatz-status-table,
+	.feuer-einsatz-admin .wrap .feuer-einsatz-status-table tbody,
+	.feuer-einsatz-admin .wrap .feuer-einsatz-status-table tr,
+	.feuer-einsatz-admin .wrap .feuer-einsatz-status-table th,
+	.feuer-einsatz-admin .wrap .feuer-einsatz-status-table td {
+		display: block;
+		width: auto;
+	}
+
+	.feuer-einsatz-admin .wrap .feuer-einsatz-status-table tbody tr {
+		padding: 12px;
+	}
+
+	.feuer-einsatz-admin .wrap .feuer-einsatz-status-table tbody tr + tr {
+		border-top: 1px solid var(--fe-divider);
+	}
+
+	.feuer-einsatz-admin .wrap .widefat.feuer-einsatz-status-table tbody tr > * {
+		padding: 2px 0;
+		border-top: 0;
+	}
+
+	.feuer-einsatz-steps {
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	}
+}
+
+/* Breadcrumb in the header of screens reached through Einstellungen › Verwaltung */
+.fe-page-header__brand span {
+	color: #a7aaad;
+}
+
+.fe-page-header__brand a {
+	color: var(--fe-muted);
+}
+
+.fe-page-header__brand a:hover {
+	color: var(--fe-accent);
+}
+
+/* Einstellungen › Verwaltung: one card per administration screen */
+.fe-manage-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.fe-manage-card {
+	position: relative;
+	margin: 0;
+	padding: 20px 24px;
+	background: #fff;
+	border: 1px solid var(--fe-border);
+	border-radius: var(--fe-radius);
+	transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.fe-manage-card:hover {
+	border-color: var(--fe-accent);
+	box-shadow: 0 0 0 1px var(--fe-accent);
+}
+
+.feuer-einsatz-admin .wrap .fe-manage-card h2 {
+	margin: 0 0 6px;
+	font-size: 15px;
+}
+
+.fe-manage-card h2 a {
+	color: #1e1e1e;
+	text-decoration: none;
+}
+
+/* The whole card is the link target. */
+.fe-manage-card h2 a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.fe-manage-card h2 a:focus {
+	box-shadow: none;
+	outline: none;
+}
+
+.fe-manage-card h2 a:focus-visible::after {
+	outline: 2px solid var(--fe-accent);
+	outline-offset: 2px;
+}
+
+.fe-manage-card p {
+	margin: 0;
+	color: var(--fe-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fe-manage-card {
+		transition: none;
+	}
+}
+
+/* API-Zugang → Dokumentation */
+.feuer-einsatz-api-subnav { float: none; margin: 0 0 12px; }
+.feuer-einsatz-api-docs { max-width: 960px; line-height: 1.6; }
+.feuer-einsatz-api-docs h2 { margin-top: 32px; padding-top: 16px; border-top: 1px solid #dcdcde; scroll-margin-top: 40px; }
+.feuer-einsatz-api-docs h2:first-of-type { margin-top: 8px; padding-top: 0; border-top: 0; }
+.feuer-einsatz-api-docs h3 { margin-top: 24px; scroll-margin-top: 40px; }
+.feuer-einsatz-api-docs p, .feuer-einsatz-api-docs li { font-size: 14px; }
+.feuer-einsatz-api-docs__toc { background: #f6f7f7; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; }
+.feuer-einsatz-api-docs__toc ol { columns: 2; margin: 8px 0 0 20px; }
+.feuer-einsatz-api-docs__code { background: #1d2327; color: #f0f0f1; padding: 12px 14px; border-radius: 6px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
+.feuer-einsatz-api-docs__code code { background: none; color: inherit; padding: 0; font-size: inherit; white-space: pre; }
+.feuer-einsatz-api-docs__table { margin: 8px 0 16px; }
+.feuer-einsatz-api-docs__table td, .feuer-einsatz-api-docs__table th { font-size: 13px; vertical-align: top; }
+@media (max-width: 782px) { .feuer-einsatz-api-docs__toc ol { columns: 1; } }
+.feuer-einsatz-api-docs__scroll { overflow-x: auto; max-width: 100%; }
+
+/* ==========================================================================
+   Einsatz editor (3.5.1): two columns, cards, sticky action bar.
+   Modelled on the 3.3.x editor: section jump links, address in rows,
+   categories in the sidebar, participants as tiles.
+   ========================================================================== */
+.fe-backlink {
+	margin: 12px 0 -4px;
+}
+
+.fe-backlink a {
+	text-decoration: none;
+}
+
+.fe-editor-bar {
+	position: sticky;
+	top: 32px;
+	z-index: 20;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 16px 0 0;
+	padding: 12px 16px;
+	background: rgba(255, 255, 255, .96);
+	border: 1px solid var(--fe-border);
+	border-radius: var(--fe-radius);
+	transition: box-shadow 200ms ease;
+}
+
+.fe-editor-bar.is-stuck {
+	box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+}
+
+.fe-editor-bar__status,
+.fe-editor-bar__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.fe-editor-bar__saved {
+	color: var(--fe-muted);
+}
+
+.fe-editor-bar__dirty {
+	color: #996800;
+	font-weight: 500;
+}
+
+.fe-status-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	font-weight: 600;
+	color: #1e4620;
+	background: #edfaef;
+	border-radius: 999px;
+}
+
+.fe-status-pill.is-draft,
+.fe-status-pill.is-new {
+	color: #614200;
+	background: #fcf9e8;
+}
+
+.fe-status-pill.is-pending {
+	color: #0a4b78;
+	background: #f0f6fc;
+}
+
+.fe-status-dot {
+	width: 8px;
+	height: 8px;
+	background: currentColor;
+	border-radius: 50%;
+}
+
+.fe-editor {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 320px;
+	gap: 24px;
+	align-items: start;
+	max-width: 1320px;
+}
+
+.fe-editor__main > .feuer-einsatz-section:first-child,
+.fe-editor__side > .feuer-einsatz-section:first-child {
+	margin-top: 24px;
+}
+
+.fe-editor__side {
+	position: sticky;
+	top: 112px;
+}
+
+.fe-editor .fe-card--compact {
+	margin-top: 16px;
+	padding: 16px 18px 18px;
+}
+
+.fe-card--muted {
+	background: #f6f7f7;
+	border-style: dashed;
+}
+
+.fe-count {
+	display: inline-grid;
+	place-items: center;
+	min-width: 22px;
+	height: 22px;
+	margin-left: 6px;
+	padding: 0 6px;
+	font-size: 12px;
+	color: #fff;
+	background: var(--fe-accent);
+	border-radius: 999px;
+	vertical-align: 1px;
+	box-sizing: border-box;
+}
+
+.fe-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	margin: 0 0 16px;
+}
+
+.fe-field--tight {
+	margin-bottom: 12px;
+}
+
+.fe-label {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: #3c434a;
+}
+
+.fe-editor .fe-input {
+	width: 100%;
+	max-width: none;
+	min-height: 40px;
+	padding: 8px 12px;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	box-shadow: none;
+	transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.fe-editor .fe-input:focus {
+	border-color: var(--fe-accent);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--fe-accent) 20%, transparent);
+	outline: none;
+}
+
+.fe-editor .fe-input--title {
+	min-height: 48px;
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.fe-editor .fe-input--search {
+	min-height: 34px;
+	padding: 4px 10px;
+}
+
+.fe-editor .fe-textarea {
+	min-height: 220px;
+	line-height: 1.6;
+	resize: vertical;
+}
+
+.fe-hint {
+	margin: -8px 0 16px;
+	color: var(--fe-muted);
+	font-size: 12px;
+}
+
+.fe-field .fe-hint {
+	margin: 0;
+}
+
+.fe-row {
+	display: grid;
+	gap: 0 16px;
+}
+
+.fe-row--2 {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fe-row--3 {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fe-row--street {
+	grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.fe-input-unit {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.fe-disclosure {
+	margin: 0 0 20px;
+	padding: 10px 14px;
+	background: #f6f7f7;
+	border-radius: 6px;
+}
+
+.fe-disclosure summary {
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.fe-disclosure[open] summary {
+	margin-bottom: 12px;
+}
+
+.fe-subhead {
+	margin: 20px 0 10px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: var(--fe-muted);
+}
+
+.fe-subhead-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 20px 0 10px;
+}
+
+.fe-subhead-row .fe-subhead {
+	margin: 0;
+}
+
+.fe-choice-group {
+	margin: 8px 0 0;
+	padding: 16px 0 0;
+	border: 0;
+	border-top: 1px solid var(--fe-divider);
+}
+
+.fe-choice-group legend {
+	float: left;
+	width: 100%;
+	margin-bottom: 10px;
+}
+
+.fe-choices {
+	clear: both;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+	margin-bottom: 16px;
+}
+
+.fe-choice {
+	cursor: pointer;
+}
+
+.fe-choice > input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.fe-choice__card {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	height: 100%;
+	padding: 12px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 8px;
+	box-sizing: border-box;
+	transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.fe-choice__card small {
+	color: var(--fe-muted);
+	line-height: 1.4;
+}
+
+.fe-choice:hover .fe-choice__card {
+	border-color: var(--fe-accent);
+}
+
+.fe-choice > input:checked + .fe-choice__card {
+	background: #f0f6fc;
+	border-color: var(--fe-accent);
+	box-shadow: inset 0 0 0 1px var(--fe-accent);
+}
+
+.fe-choice > input:focus-visible + .fe-choice__card {
+	outline: 2px solid var(--fe-accent);
+	outline-offset: 2px;
+}
+
+.fe-choice__icon {
+	width: 28px;
+	height: 28px;
+	margin-bottom: 6px;
+	background: var(--fe-accent);
+	-webkit-mask: var(--fe-icon) center / contain no-repeat;
+	mask: var(--fe-icon) center / contain no-repeat;
+	opacity: .85;
+}
+
+.fe-choice__icon--hidden { --fe-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5.3 3.3 4 20 20.7 18.7 22l-3.1-3.1A10.6 10.6 0 0 1 12 19.5C6.5 19.5 2.7 15.6 1 12a13 13 0 0 1 4.3-5.2zM12 4.5c5.5 0 9.3 3.9 11 7.5a13 13 0 0 1-3.4 4.5l-3.1-3.1A4.5 4.5 0 0 0 11 7.9L8.6 5.5A10.4 10.4 0 0 1 12 4.5z'/%3E%3C/svg%3E"); }
+.fe-choice__icon--street { --fe-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2h2l-1 20H8zm6 0h2l1 20h-2zM11.5 4h1v3h-1zm0 6h1v4h-1zm0 7h1v4h-1z'/%3E%3C/svg%3E"); }
+.fe-choice__icon--segment { --fe-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18 18 3l3 3L6 21zm4-1 2 2 10-10-2-2z'/%3E%3C/svg%3E"); }
+.fe-choice__icon--radius { --fe-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'/%3E%3C/svg%3E"); }
+
+[data-fe-show-for][hidden] {
+	display: none;
+}
+
+.fe-map-block {
+	padding-top: 16px;
+	border-top: 1px solid var(--fe-divider);
+}
+
+.fe-geometry-status {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	color: #614200;
+}
+
+.fe-geometry-status.is-ok {
+	color: #1e4620;
+}
+
+.fe-inline-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+.fe-inline-actions form {
+	margin: 0;
+}
+
+.fe-empty {
+	padding: 16px;
+	color: var(--fe-muted);
+	text-align: center;
+	background: #f6f7f7;
+	border-radius: 6px;
+}
+
+.fe-chips {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.fe-card__foot {
+	margin: 8px 0 0;
+}
+
+/* Participants as tiles */
+.fe-people {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	gap: 8px;
+}
+
+.fe-person {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	margin: 0;
+	padding: 8px 8px 8px 10px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 200ms ease;
+}
+
+.fe-person:hover {
+	border-color: var(--fe-accent);
+}
+
+.fe-person.is-selected {
+	background: #f0f6fc;
+	border-color: #72aee6;
+	border-left: 4px solid var(--fe-accent);
+}
+
+.fe-person[hidden] {
+	display: none;
+}
+
+.fe-avatar {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #fff;
+	background: #1d2327;
+	border-radius: 50%;
+}
+
+.fe-person.is-selected .fe-avatar {
+	background: var(--fe-accent);
+}
+
+.fe-person__text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.fe-person__text strong {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fe-person__text small {
+	color: var(--fe-muted);
+}
+
+.fe-editor .fe-person__function {
+	min-height: 24px;
+	max-width: 100%;
+	margin-top: 2px;
+	padding: 0 22px 0 6px;
+	font-size: 12px;
+	line-height: 22px;
+	border-color: #dcdcde;
+}
+
+.fe-person form {
+	margin: 0;
+}
+
+.fe-icon-button {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	font-size: 18px;
+	line-height: 1;
+	color: #50575e;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	cursor: pointer;
+	transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.fe-icon-button:hover {
+	color: #b32d2e;
+	border-color: #b32d2e;
+}
+
+.fe-icon-button--add:hover {
+	color: #fff;
+	background: var(--fe-accent);
+	border-color: var(--fe-accent);
+}
+
+.fe-icon-button:focus-visible {
+	outline: 2px solid var(--fe-accent);
+	outline-offset: 2px;
+}
+
+/* Sidebar */
+.fe-facts {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 12px;
+	margin: 0;
+}
+
+.fe-facts dt {
+	color: var(--fe-muted);
+}
+
+.fe-facts dd {
+	margin: 0;
+	font-weight: 500;
+}
+
+.fe-number {
+	font-variant-numeric: tabular-nums;
+}
+
+.fe-checklist {
+	display: flex;
+	flex-direction: column;
+}
+
+.fe-checklist--scroll {
+	max-height: 260px;
+	margin: 8px 0 16px;
+	overflow-y: auto;
+	border: 1px solid var(--fe-divider);
+	border-radius: 6px;
+}
+
+.fe-check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--fe-divider);
+	border-radius: 4px;
+	cursor: pointer;
+	transition: background-color 120ms ease;
+}
+
+.fe-check:hover {
+	background: #f6f7f7;
+}
+
+.fe-check:has(input:checked) {
+	background: #f0f6fc;
+	font-weight: 600;
+}
+
+.fe-check small {
+	margin-left: auto;
+	color: var(--fe-muted);
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+
+.fe-check[hidden] {
+	display: none;
+}
+
+.fe-side-save {
+	width: 100%;
+	justify-content: center;
+	margin-top: 4px !important;
+}
+
+/* Photos */
+.fe-photo-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 8px;
+	margin: 0 0 16px;
+}
+
+.fe-photo-grid img {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: 6px;
+}
+
+.fe-dropzone {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 16px;
+	padding: 20px;
+	background: #f6f9fc;
+	border: 2px dashed #72aee6;
+	border-radius: 8px;
+	transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.fe-dropzone.is-over {
+	background: #e5f0fa;
+	border-color: var(--fe-accent);
+}
+
+.fe-dropzone label {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 180px;
+}
+
+.fe-dropzone label span {
+	color: var(--fe-muted);
+}
+
+.fe-dropzone__icon {
+	width: 32px;
+	height: 32px;
+	background: var(--fe-accent);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3h6l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3zm3 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 3h6l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3zm3 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.fe-more > summary {
+	list-style: none;
+	cursor: pointer;
+}
+
+.fe-more > summary::-webkit-details-marker {
+	display: none;
+}
+
+.fe-more > summary h2 {
+	display: inline;
+	margin: 0;
+}
+
+.fe-more > summary::after {
+	content: "›";
+	display: inline-block;
+	margin-left: 8px;
+	transition: transform 200ms ease;
+}
+
+.fe-more[open] > summary {
+	margin-bottom: 12px;
+}
+
+.fe-more[open] > summary::after {
+	transform: rotate(90deg);
+}
+
+@media screen and (max-width: 1100px) {
+	.fe-editor {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.fe-editor__side {
+		position: static;
+	}
+
+	.fe-choices {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.fe-editor-bar {
+		top: 46px;
+	}
+
+	.fe-row--2,
+	.fe-row--3,
+	.fe-row--street {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ==========================================================================
+   Motion (3.5.1). Short, purposeful, and off for prefers-reduced-motion.
+   ========================================================================== */
+@keyframes fe-rise {
+	from { opacity: 0; transform: translateY(10px); }
+	to { opacity: 1; transform: none; }
+}
+
+@keyframes fe-grow-y {
+	from { transform: scaleY(0); }
+	to { transform: scaleY(1); }
+}
+
+@keyframes fe-grow-x {
+	from { transform: scaleX(0); }
+	to { transform: scaleX(1); }
+}
+
+@keyframes fe-pop {
+	0% { transform: scale(.96); }
+	60% { transform: scale(1.02); }
+	100% { transform: scale(1); }
+}
+
+@keyframes fe-pulse {
+	0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+	50% { box-shadow: 0 0 0 5px transparent; }
+}
+
+@keyframes fe-flash {
+	from { background-color: #fff8e5; }
+	to { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Cards rise in one after another. */
+	.feuer-einsatz-admin .wrap .feuer-einsatz-section,
+	.feuer-einsatz-admin .feuer-einsatz-kpi,
+	.feuer-einsatz-admin .fe-editor-bar {
+		animation: fe-rise 420ms cubic-bezier(.2, .7, .2, 1) both;
+	}
+
+	.feuer-einsatz-admin .wrap :is(.feuer-einsatz-section, .feuer-einsatz-kpi):nth-child(2) { animation-delay: 50ms; }
+	.feuer-einsatz-admin .wrap :is(.feuer-einsatz-section, .feuer-einsatz-kpi):nth-child(3) { animation-delay: 100ms; }
+	.feuer-einsatz-admin .wrap :is(.feuer-einsatz-section, .feuer-einsatz-kpi):nth-child(4) { animation-delay: 150ms; }
+	.feuer-einsatz-admin .wrap :is(.feuer-einsatz-section, .feuer-einsatz-kpi):nth-child(5) { animation-delay: 200ms; }
+	.feuer-einsatz-admin .wrap :is(.feuer-einsatz-section, .feuer-einsatz-kpi):nth-child(n+6) { animation-delay: 250ms; }
+
+	/* Charts grow from their axis. */
+	.feuer-einsatz-column-bar {
+		transform-origin: bottom;
+		animation: fe-grow-y 700ms cubic-bezier(.2, .8, .2, 1) both;
+		animation-delay: calc(200ms + var(--fe-i, 0) * 35ms);
+	}
+
+	.feuer-einsatz-bar {
+		transform-origin: left;
+		animation: fe-grow-x 700ms cubic-bezier(.2, .8, .2, 1) both;
+		animation-delay: calc(250ms + var(--fe-i, 0) * 40ms);
+	}
+
+	.feuer-einsatz-column-bar,
+	.feuer-einsatz-bar {
+		transition: filter 150ms ease;
+	}
+
+	.feuer-einsatz-bars tr:hover .feuer-einsatz-bar {
+		filter: brightness(.88);
+	}
+
+	/* Section tabs: active underline slides in. */
+	.fe-tab {
+		transition: color 150ms ease, box-shadow 220ms ease;
+	}
+
+	/* Cards lift slightly on hover where they are clickable. */
+	.fe-choice:hover .fe-choice__card,
+	.fe-person:hover,
+	.feuer-einsatz-org-choice:hover .feuer-einsatz-org-chip {
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, .06);
+	}
+
+	.fe-choice > input:checked + .fe-choice__card,
+	.feuer-einsatz-org-choice > input:checked + .feuer-einsatz-org-chip {
+		animation: fe-pop 260ms ease;
+	}
+
+	.fe-person.is-selected {
+		animation: fe-rise 320ms ease both;
+	}
+
+	.fe-icon-button:active,
+	.feuer-einsatz-admin .button:active {
+		transform: scale(.96);
+	}
+
+	.feuer-einsatz-admin .button {
+		transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+	}
+
+	/* Status dots breathe while something needs attention. */
+	.fe-status-pill.is-draft .fe-status-dot,
+	.fe-status-pill.is-new .fe-status-dot,
+	.fe-editor-bar__dirty::before {
+		animation: fe-pulse 1.8s ease-in-out infinite;
+	}
+
+	.fe-editor-bar__dirty:not([hidden]) {
+		animation: fe-rise 240ms ease both;
+	}
+
+	/* A section reached through a jump link flashes once. */
+	.fe-card.is-target {
+		animation: fe-flash 1.2s ease both;
+	}
+
+	.fe-disclosure[open] > :not(summary),
+	.fe-more[open] > :not(summary),
+	.feuer-einsatz-chart-table[open] > :not(summary) {
+		animation: fe-rise 260ms ease both;
+	}
+
+	.notice,
+	.feuer-einsatz-admin .updated {
+		animation: fe-rise 320ms ease both;
+	}
+
+	.fe-check,
+	.fe-person[data-fe-term] {
+		transition: background-color 120ms ease, opacity 200ms ease, transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+	}
+}
+
+.fe-editor-bar__dirty::before {
+	content: "";
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 6px;
+	background: currentColor;
+	border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fe-editor-bar,
+	.fe-choice__card,
+	.fe-person,
+	.fe-icon-button,
+	.fe-check,
+	.fe-dropzone,
+	.fe-more > summary::after {
+		transition: none;
+	}
+}
+
+/* ---- Editor, part 2 (3.5.1): callout, live map, team grid, steps ---- */
+.fe-eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--fe-accent); }
+.fe-callout { margin: 0 0 20px; padding: 18px 20px; background: linear-gradient(180deg, #f3f8fd, #fff); border: 1px solid #d5e6f5; border-radius: 10px; }
+.fe-callout h3 { margin: 0 0 6px; font-size: 16px; }
+.fe-callout .fe-hint { margin: 0 0 12px; }
+.fe-choices--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fe-choice__card--row { flex-direction: row; align-items: center; gap: 12px; }
+.fe-choice__card--row > span:last-child { display: flex; flex-direction: column; }
+.fe-choice__icon--pin { --fe-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'/%3E%3C/svg%3E"); margin: 0; width: 26px; height: 26px; flex: none; }
+.fe-choice__icon--house { --fe-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2 12h3v9h6v-6h2v6h6v-9h3z'/%3E%3C/svg%3E"); margin: 0; width: 26px; height: 26px; flex: none; }
+.fe-choice__card--row { height: auto; }
+.fe-row--place { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fe-suggest { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 6px 0 0; }
+.fe-suggest em { font-style: normal; color: #1d2327; }
+.button-link { background: none; border: 0; padding: 0; color: var(--fe-accent); cursor: pointer; font: inherit; text-decoration: underline; }
+.fe-hint--top { margin-top: 0; }
+.fe-livemap { margin: 20px 0 0; padding: 16px; background: #f6f7f7; border: 1px solid var(--fe-divider); border-radius: 10px; }
+.fe-livemap__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.fe-livemap__head h3 { margin: 0 0 4px; font-size: 15px; }
+.fe-livemap__head .fe-hint { margin: 0; }
+.fe-livemap__canvas { height: 360px; border-radius: 8px; overflow: hidden; background: #e8edf1; }
+.fe-livemap__empty { padding: 40% 0; text-align: center; color: var(--fe-muted); }
+.fe-livemap__foot { margin: 8px 0 0; }
+.fe-button-small, .button.button-small { font-size: 12px; }
+.fe-display { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 20px 0 0; padding: 14px 16px; background: #fff; border: 1px solid var(--fe-border); border-radius: 8px; }
+.fe-display__icon { width: 26px; height: 26px; background: var(--fe-accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.fe-display__text { display: flex; flex-direction: column; min-width: 180px; flex: 1; }
+.fe-display .fe-field { margin: 0; min-width: 160px; }
+.fe-steps { display: flex; gap: 6px; margin: 12px 0; padding: 0; list-style: none; counter-reset: step; }
+.fe-steps li { flex: 1; padding: 6px 8px; font-size: 12px; text-align: center; color: var(--fe-muted); background: #f6f7f7; border-radius: 6px; }
+.fe-steps li.is-done { color: #1e4620; background: #edfaef; }
+.fe-steps li.is-current { color: #fff; background: var(--fe-accent); font-weight: 600; }
+.fe-publish { margin: 0 0 12px; }
+.fe-check--plain { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; padding: 0; border: 0; font-size: 12px; }
+.fe-url { word-break: break-all; font-size: 12px; }
+.fe-mapimage { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--fe-divider); }
+.fe-photo-grid { margin-bottom: 16px; }
+.fe-dropzone { flex-direction: column; align-items: flex-start; }
+.fe-dropzone__icon { margin-bottom: 4px; }
+.fe-chip-check { display: none; margin-left: 4px; color: #1e4620; font-weight: 700; }
+.feuer-einsatz-org-choice > input:checked + .feuer-einsatz-org-chip .fe-chip-check { display: inline; }
+.fe-team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 12px 0 16px; }
+.fe-member { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 8px 10px; text-align: left; background: #fff; border: 1px solid #dcdcde; border-radius: 8px; cursor: pointer; font: inherit; color: inherit; transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+.fe-member:hover { border-color: var(--fe-accent); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+.fe-member.is-selected { background: #f0f6fc; border-color: var(--fe-accent); box-shadow: inset 3px 0 0 var(--fe-accent); }
+.fe-member:focus-visible { outline: 2px solid var(--fe-accent); outline-offset: 2px; }
+.fe-member .fe-avatar { background: #8c8f94; }
+.fe-member.is-selected .fe-avatar { background: var(--fe-accent); }
+.fe-team-rows { display: flex; flex-direction: column; gap: 8px; }
+.fe-team-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; background: #fff; border: 1px solid var(--fe-divider); border-radius: 8px; animation: fe-rise 260ms ease both; }
+.fe-team-row .fe-person__text { flex: 1 1 180px; }
+.fe-team-row__select { width: 170px; min-height: 34px; }
+.fe-team-row__chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 100%; }
+.fe-fn { padding: 2px 8px; font-size: 11px; color: #3c434a; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px; transition: background-color 120ms ease, border-color 120ms ease; }
+.fe-fn:hover { border-color: var(--fe-accent); }
+.fe-fn.is-active { color: #fff; background: var(--fe-accent); border-color: var(--fe-accent); }
+.fe-team-note { margin-top: 12px; }
+@media screen and (max-width: 782px) { .fe-row--place { grid-template-columns: minmax(0, 1fr); } .fe-choices--2 { grid-template-columns: minmax(0, 1fr); } }
+
+.fe-team-row[hidden] { display: none; }

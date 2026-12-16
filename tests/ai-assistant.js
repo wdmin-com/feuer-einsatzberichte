@@ -1,0 +1,23 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+let click;
+const button = { addEventListener: (_, fn) => { click = fn; } };
+const question = { value: 'Wie funktioniert die Sicherung?' };
+const answer = { textContent: '' };
+const panel = { dataset: { url: '/ajax', nonce: 'nonce' }, querySelector: (key) => ({ '[data-ai-ask]': button, '#feuer-ai-question': question, '[data-ai-answer]': answer })[key] };
+let response = { ok: false, status: 500, text: async () => 'Vollständiger Serverfehler' };
+const context = { document: { querySelector: () => panel }, FormData: class { append() {} }, fetch: async () => response };
+vm.runInNewContext(fs.readFileSync('assets/js/ai-assistant.js', 'utf8'), context);
+(async () => {
+	await click();
+	assert.match(answer.textContent, /HTTP 500.*Vollständiger Serverfehler/);
+	response = { ok: true, status: 200, text: async () => JSON.stringify({ success: true, data: { text: 'Noch nicht verfügbar.' } }) };
+	await click();
+	assert.equal(answer.textContent, 'Noch nicht verfügbar.');
+	assert.equal(button.disabled, false);
+	question.value = ' ';
+	await click();
+	assert.match(answer.textContent, /Geben Sie eine Frage/);
+	console.log('AI assistant displays answers and complete errors.');
+})().catch((error) => { console.error(error); process.exitCode = 1; });

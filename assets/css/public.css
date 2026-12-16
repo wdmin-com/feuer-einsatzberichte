@@ -1,0 +1,146 @@
+/* Feuer Einsatzberichte · Walter Färber · https://wdmin.com/ */
+.feuer-einsatz-public-inner {
+	width: min(100% - 2rem, 72rem);
+	margin-inline: auto;
+	padding-block: 2rem 4rem;
+}
+
+.feuer-einsatz-public-content {
+	max-width: 70ch;
+}
+
+.feuer-einsatz-photo-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	gap: 1rem;
+	margin-block: 2rem;
+}
+
+.feuer-einsatz-photo-grid img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+}
+
+.feuer-einsatz-photo-grid figure {
+	min-width: 0;
+	margin: 0;
+}
+
+.feuer-einsatz-photo-grid figcaption {
+	margin-top: 0.5rem;
+	overflow-wrap: anywhere;
+}
+.feuer-einsatz-map { margin: 1.5rem 0; border: 1px solid #d9e0e7; border-radius: 12px; padding: 1rem; background: #f6f8fa; }
+.feuer-einsatz-map-open { border: 0; border-radius: 7px; padding: .7rem 1rem; background: #af1f2e; color: #fff; cursor: pointer; font: inherit; }
+.feuer-einsatz-map-open:disabled { opacity: .6; cursor: default; }
+.feuer-einsatz-map-open[hidden], .feuer-einsatz-map-consent[hidden], .feuer-einsatz-map-consent-allow[hidden] { display: none; }
+.feuer-einsatz-map-consent { display: flex; gap: 1rem; align-items: flex-start; margin: .25rem 0 .5rem; padding: 1.25rem 1.35rem; border: 1px solid #e6d3d5; border-left: 4px solid #af1f2e; border-radius: 10px; background: #fff; color: #2b2f33; line-height: 1.55; }
+.feuer-einsatz-map-consent-badge { flex: 0 0 auto; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #fbeced; color: #af1f2e; }
+.feuer-einsatz-map-consent-body { flex: 1 1 auto; min-width: 0; }
+.feuer-einsatz-map-consent-body p { margin: 0 0 .6rem; }
+.feuer-einsatz-map-consent-title { font-size: 1.1em; font-weight: 600; color: #1d2125; }
+.feuer-einsatz-map-consent-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 .9rem; }
+.feuer-einsatz-map-consent-accept, .feuer-einsatz-map-consent-settings { border-radius: 7px; padding: .65rem 1.1rem; cursor: pointer; font: inherit; }
+.feuer-einsatz-map-consent-accept { border: 1px solid #af1f2e; background: #af1f2e; color: #fff; }
+.feuer-einsatz-map-consent-accept:hover { background: #8f1824; border-color: #8f1824; }
+.feuer-einsatz-map-consent-accept:disabled { opacity: .6; cursor: default; }
+.feuer-einsatz-map-consent-settings { border: 1px solid #c9d1d9; background: #fff; color: #2b2f33; }
+.feuer-einsatz-map-consent-settings:hover { border-color: #8a949e; }
+.feuer-einsatz-map-consent-accept:focus-visible, .feuer-einsatz-map-consent-settings:focus-visible, .feuer-einsatz-map-consent a:focus-visible { outline: 3px solid #1d63c4; outline-offset: 2px; }
+.feuer-einsatz-map-consent-body .feuer-einsatz-map-consent-note { margin: 0; font-size: .875em; color: #5b636b; }
+.feuer-einsatz-map-consent a { color: inherit; text-decoration: underline; }
+.feuer-einsatz-map-status:empty { display: none; }
+@media (max-width: 520px) { .feuer-einsatz-map-consent { flex-direction: column; padding: 1rem; } .feuer-einsatz-map-consent-actions button { flex: 1 1 100%; } }
+.feuer-einsatz-map-status, .feuer-einsatz-map-unavailable { margin: .7rem 0; font-size: .95em; }
+.feuer-einsatz-map-canvas { width: 100%; height: min(55vh, 440px); min-height: 280px; border-radius: 8px; background: #e8edf1; }
+.feuer-einsatz-static-map { margin: .7rem 0; }
+.feuer-einsatz-static-map svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.feuer-einsatz-map:has(.feuer-einsatz-map-canvas:not([hidden])) .feuer-einsatz-static-map { display: none; }
+
+/* Overview [feu_einsatz_liste] and keyword pages, same classes and layout as the old plugin. */
+.container.feuer-public-calls { --feuer-ink: #172b3b; --feuer-muted: #647789; --feuer-line: #dce5eb; --feuer-accent: #c9272c; display: grid; grid-template-columns: minmax(0, 2fr) minmax(250px, .82fr); grid-template-areas: "header header" "featured featured" "grid sidebar" "pagination ."; gap: 28px 36px; max-width: 1320px; color: var(--feuer-ink); line-height: 1.5; }
+.container.feuer-public-calls-keyword { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "grid" "pagination"; }
+#main-content .ff-page-content:has(.container.feuer-public-calls) p:has(> code) { display: contents; }
+#main-content .ff-page-content:has(.container.feuer-public-calls) code { display: contents; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; white-space: normal; }
+.feuer-public-calls > .feu-einsatz-overview-header { grid-area: header; margin: 0 !important; }
+.feuer-public-calls > .feu-einsatz-overview-header h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.35rem); font-weight: 750; letter-spacing: -.035em; }
+.feuer-public-calls > .feu-einsatz-overview-header p { color: var(--feuer-muted) !important; }
+.feuer-public-calls > .feuer-calls-featured { grid-area: featured; }
+.feuer-public-calls > .feuer-calls-lower-layout { display: contents; }
+.feuer-calls-grid { grid-area: grid; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
+.feuer-public-calls-sidebar { grid-area: sidebar; min-width: 0; }
+.feuer-calls-pagination { grid-area: pagination; width: 100%; }
+.feuer-calls-pagination ul.page-numbers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.feuer-calls-pagination ul.page-numbers li { margin: 0; padding: 0; }
+.feuer-calls-pagination .page-numbers a, .feuer-calls-pagination .page-numbers span { display: inline-flex; min-width: 40px; height: 40px; align-items: center; justify-content: center; padding: 0 13px; border: 1px solid var(--feuer-line); border-radius: 999px; background: #fff; color: var(--feuer-ink); font-size: .9rem; font-weight: 650; line-height: 1; text-decoration: none; }
+.feuer-calls-pagination .page-numbers a:hover, .feuer-calls-pagination .page-numbers a:focus-visible { border-color: #1e6ca1; color: #14577f; }
+.feuer-calls-pagination .page-numbers span.current { border-color: #14577f; background: #14577f; color: #fff; }
+.feuer-public-calls .feu-einsatz-overview-sidebar { position: sticky; top: 28px; padding: 24px; border: 1px solid #e4e5e6; border-radius: 10px; background: #fff; color: #17191e; box-shadow: 0 7px 24px rgba(20, 24, 31, .045); }
+.feuer-public-calls .feu-einsatz-overview-sidebar .card { margin: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.feuer-public-calls .feu-einsatz-overview-sidebar .card + .card { margin-top: 20px !important; padding-top: 20px; border-top: 1px solid #e4e5e6 !important; }
+.feuer-public-calls .feu-einsatz-overview-sidebar .card-header { padding: 0 0 14px; border: 0; background: transparent !important; }
+.feuer-public-calls .feu-einsatz-overview-sidebar .card-header h2 { margin: 0; font-size: 1.12rem; font-weight: 750; line-height: 1.3; }
+.feuer-public-calls .feu-einsatz-overview-sidebar .card-body { padding: 0; }
+.feuer-public-calls .feu-einsatz-overview-year-form .form-select { width: 100%; min-height: 44px; border: 1px solid #dedfe1; border-radius: 6px; background-color: #fff; }
+.feuer-public-calls .feu-einsatz-overview-year-form .btn { width: 100%; min-height: 42px; margin-top: 10px !important; border: 1px solid #e43c4c; border-radius: 6px; background: #e43c4c; color: #fff; font-weight: 750; }
+.feuer-public-calls .feu-einsatz-overview-stats { display: grid; gap: 14px; }
+.feuer-public-calls .feu-einsatz-overview-stat-item .d-flex { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 6px; font-size: .84rem; }
+.feuer-public-calls .feu-einsatz-overview-stat-item .text-muted { color: #676a70 !important; white-space: nowrap; font-size: .78rem; }
+.feuer-public-calls .feu-einsatz-overview-progress { height: 5px; overflow: hidden; border-radius: 999px; background: #e9eaec; }
+.feuer-public-calls .feu-einsatz-overview-progress .progress-bar { height: 100%; border-radius: inherit; background: #d92037 !important; }
+.feuer-public-calls .feu-einsatz-overview-stats-more { padding-top: 10px; border-top: 1px solid #e4e5e6; }
+.feuer-public-calls .feu-einsatz-overview-stats-more summary { color: #c82035; cursor: pointer; font-size: .84rem; font-weight: 700; }
+.feuer-public-calls .feu-einsatz-overview-stats-more[open] summary { margin-bottom: 14px; }
+.feuer-public-calls .feuer-call-featured { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr); min-height: 380px; overflow: hidden; border: 1px solid var(--feuer-line); border-radius: 6px; background: #fff; box-shadow: 0 14px 36px rgba(23, 43, 59, .07); }
+.feuer-public-calls .feuer-call-featured-media { display: block; min-height: 300px; overflow: hidden; background: #eaf0f4; }
+.feuer-call-featured-image { display: block; width: 100%; height: 100%; min-height: 300px; object-fit: cover; }
+.feuer-call-featured-body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(28px, 4vw, 52px); }
+.feuer-call-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; color: var(--feuer-muted); font-size: .76rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.feuer-call-category { display: inline-flex; align-items: center; width: fit-content; padding: 6px 11px; border-radius: 999px; background: #fff1f1; color: #a61e24; font-size: .76rem; font-weight: 750; }
+.feuer-call-featured h2 { margin: 0 0 14px; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.12; letter-spacing: -.03em; }
+.feuer-call-featured h2 a, .feuer-call-card h2 a { color: inherit; text-decoration: none; }
+.feuer-call-featured-date { color: var(--feuer-muted); font-size: .9rem; }
+.feuer-call-featured-excerpt { color: #485d6e; line-height: 1.65; }
+.feuer-call-read-more { display: inline-flex; align-items: center; gap: 18px; margin-top: 10px; color: var(--feuer-accent); font-weight: 750; text-decoration: none; }
+.feuer-call-card { min-width: 0; overflow: hidden; border: 1px solid var(--feuer-line); border-radius: 15px; background: #fff; box-shadow: 0 5px 18px rgba(23, 43, 59, .045); }
+.feuer-call-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); }
+.feuer-call-number { display: flex; flex-direction: column; justify-content: center; padding: 18px; border-right: 1px solid var(--feuer-line); background: #f6f9fb; color: var(--feuer-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+.feuer-call-number strong { color: var(--feuer-ink); font-size: 1.05rem; letter-spacing: 0; }
+.feuer-call-row-content { padding: 18px 21px; }
+.feuer-call-card h2 { margin: 10px 0 6px; font-size: 1.18rem; line-height: 1.35; }
+.feu-einsatz-compact-excerpt { margin: 0 0 6px; color: #485d6e; }
+.feuer-call-row-date { margin: 0; color: var(--feuer-muted); font-size: .9rem; }
+@media (max-width: 991px) {
+	.container.feuer-public-calls { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "featured" "grid" "pagination" "sidebar"; }
+	.feuer-public-calls .feuer-call-featured { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+	.feuer-public-calls .feu-einsatz-overview-sidebar { position: static; }
+}
+@media (max-width: 575px) { .feuer-call-row { grid-template-columns: minmax(0, 1fr); } .feuer-call-number { flex-direction: row; gap: 8px; border-right: 0; border-bottom: 1px solid var(--feuer-line); } }
+
+/* Motion (3.5.1): calm, short, off for prefers-reduced-motion. */
+@keyframes feuer-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes feuer-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+	.feuer-call-featured, .feuer-call-card, .feuer-einsatz-public-content, .feuer-einsatz-map, .feuer-einsatz-photo-grid img { animation: feuer-rise 520ms cubic-bezier(.2, .7, .2, 1) both; }
+	.feuer-calls-grid > :nth-child(2) { animation-delay: 60ms; }
+	.feuer-calls-grid > :nth-child(3) { animation-delay: 120ms; }
+	.feuer-calls-grid > :nth-child(4) { animation-delay: 180ms; }
+	.feuer-calls-grid > :nth-child(n+5) { animation-delay: 240ms; }
+	@supports (animation-timeline: view()) {
+		.feuer-calls-grid > :nth-child(n+4), .feuer-einsatz-photo-grid img { animation-delay: 0s; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+	}
+	.feuer-call-card, .feuer-call-featured { transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease; }
+	.feuer-call-card:hover, .feuer-call-featured:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(23, 43, 59, .1); }
+	.feuer-call-read-more { transition: gap 200ms ease; }
+	.feuer-call-read-more:hover { gap: 24px; }
+	.feuer-einsatz-photo-grid { overflow: visible; }
+	.feuer-einsatz-photo-grid img { transition: transform 300ms ease, box-shadow 300ms ease; border-radius: 8px; }
+	.feuer-einsatz-photo-grid img:hover { transform: scale(1.03); box-shadow: 0 10px 26px rgba(0, 0, 0, .15); }
+	.feuer-einsatz-map-consent, .feuer-einsatz-map-canvas:not([hidden]) { animation: feuer-fade 360ms ease both; }
+	.feuer-einsatz-map-open, .feuer-einsatz-map-consent-accept, .feuer-einsatz-map-consent-settings { transition: background-color 150ms ease, transform 100ms ease, box-shadow 150ms ease; }
+	.feuer-einsatz-map-open:hover, .feuer-einsatz-map-consent-accept:hover { box-shadow: 0 4px 12px rgba(175, 31, 46, .3); }
+	.feuer-einsatz-map-open:active, .feuer-einsatz-map-consent-accept:active { transform: scale(.97); }
+}

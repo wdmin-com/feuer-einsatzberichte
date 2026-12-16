@@ -1,0 +1,42 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const handlers = {};
+const generate = { addEventListener: (_, fn) => { handlers.generate = fn; } };
+const insert = { addEventListener: (_, fn) => { handlers.insert = fn; } };
+const status = { textContent: '' };
+const result = { hidden: false };
+const preview = { value: 'Bereits überarbeiteter Entwurf', disabled: false };
+const content = { value: '', dispatchEvent() {}, focus() {} };
+const elements = { '[data-ai-generate]': generate, '[data-ai-insert]': insert, '[data-ai-status]': status, '[data-ai-result]': result, '#feuer-ai-preview': preview, '[data-ai-location]': { checked: false }, '[data-ai-datetime]': { checked: false } };
+const panel = { dataset: { url: '/ajax', report: '7', nonce: 'nonce' }, querySelector: (key) => elements[key], querySelectorAll: () => [] };
+let confirm = true;
+let response = { ok: false, status: 500, text: async () => 'Vollständiger Serverfehler <details>' };
+const context = { document: { querySelector: (key) => key === '.feuer-ai-editor' ? panel : key === '#feuer-einsatz-content' ? content : null, querySelectorAll: () => [] }, window: { confirm: () => confirm }, FormData: class { append() {} }, Event: class {}, fetch: async () => response };
+vm.runInNewContext(fs.readFileSync('assets/js/ai-editor.js', 'utf8'), context);
+
+(async () => {
+	await handlers.generate();
+	assert.equal(preview.value, 'Bereits überarbeiteter Entwurf');
+	assert.equal(result.hidden, false);
+	assert.match(status.textContent, /HTTP 500.*Vollständiger Serverfehler <details>/);
+	assert.equal(preview.disabled, false);
+	response = { ok: false, status: 400, text: async () => JSON.stringify({ success: false, data: { messages: ['Fehler eins', 'Fehler zwei'] } }) };
+	await handlers.generate();
+	assert.match(status.textContent, /Fehler eins Fehler zwei/);
+	assert.equal(preview.value, 'Bereits überarbeiteter Entwurf');
+	response = { ok: false, status: 500, text: async () => 'null' };
+	await handlers.generate();
+	assert.match(status.textContent, /Serverantwort: null/);
+	confirm = false;
+	response = { ok: true, status: 200, text: async () => JSON.stringify({ success: true, data: { text: 'Neuer Entwurf' } }) };
+	await handlers.generate();
+	assert.equal(preview.value, 'Bereits überarbeiteter Entwurf');
+	confirm = true;
+	await handlers.generate();
+	assert.equal(preview.value, 'Neuer Entwurf');
+	assert.equal(result.hidden, false);
+	assert.equal(insert.disabled, false);
+	console.log('AI editor preserves drafts and reports complete errors.');
+})().catch((error) => { console.error(error); process.exitCode = 1; });
